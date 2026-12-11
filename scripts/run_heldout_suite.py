@@ -6,7 +6,8 @@ baselines used the single-call DeepSeek agent. This suite:
 
 * runs on the held-out test split (default: one seeded query per protected test group, n=61,
   built with `prepare-pilot --part test`), which no method was tuned on;
-* adds agent-matched controls (`bm25-smurfs`, `tiered-smurfs`) so memory and agent effects separate;
+* adds agent-matched controls (`bm25-smurfs`, `tiered-smurfs`) so memory and agent effects separate,
+  and a clean `evirecall-validity-only-off` ablation (pipeline kept, validity signals removed);
 * runs every condition from the same git commit (recorded in the run snapshot);
 * reports per-condition accuracy with group-level bootstrap 95% CIs, and paired exact McNemar tests
   against `bm25-smurfs` (memory effect) and `bm25` (memory+agent effect).
@@ -50,6 +51,8 @@ CORE_CONDITIONS: list[dict[str, str]] = [
      "memory": "evirecall.memory.tiered:make_evirecall_memory"},
     {"name": "evirecall-no-validity", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
      "memory": "evirecall.memory.tiered:make_evirecall_no_validity_memory"},
+    {"name": "evirecall-validity-only-off", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
+     "memory": "evirecall.memory.tiered:make_evirecall_validity_only_off_memory"},
     {"name": "evirecall-no-recovery", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
      "memory": "evirecall.memory.tiered:make_evirecall_no_recovery_memory"},
 ]
