@@ -75,6 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     pilot.add_argument('--output', type=Path, required=True)
     pilot.add_argument('--max-questions', type=int, default=1)
     pilot.add_argument('--seed', type=int, default=0)
+    pilot.add_argument('--part', choices=('dev', 'test'), default='dev', help='Split part to sample from; test is the frozen held-out set')
     export = commands.add_parser('export-longmemeval', help='Export official QA judge inputs without API calls')
     export.add_argument('run', type=Path)
     export.add_argument('--references', type=Path, required=True)
@@ -123,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == 'prepare-pilot':
                 from evirecall.tasks.pilot import prepare_pilot
                 summary = prepare_pilot(args.prepared, args.split, args.output,
-                                        max_questions=args.max_questions, seed=args.seed)
+                                        max_questions=args.max_questions, seed=args.seed, part=args.part)
             elif args.command == 'export-longmemeval':
                 from evirecall.evaluation.longmemeval import export_predictions
                 summary = export_predictions(args.run, args.references, args.output)

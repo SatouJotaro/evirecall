@@ -43,6 +43,17 @@ class PilotTests(unittest.TestCase):
         refs = list(map(json.loads, (self.root / 'pilot/evaluator/references.jsonl').read_text().splitlines()))
         self.assertEqual([r['task_id'] for r in refs], selected)
 
+    def test_heldout_part_selects_only_test_groups(self):
+        manifest = self.run_pilot('heldout', max_questions=1, seed=0, part='test')
+        assignments = json.loads((self.split / 'manifest.json').read_text())['assignments']
+        self.assertEqual(manifest['split_part'], 'test')
+        self.assertTrue(all(assignments[t] == 'test' for t in manifest['task_ids']))
+        self.assertEqual(self.run_pilot()['split_part'], 'dev')
+        with self.assertRaises(ValueError):
+            self.run_pilot('bad', part='unused')
+        with self.assertRaises(ValueError):
+            self.run_pilot('toomany', max_questions=2, part='test')
+
     def test_invalid_counts_and_existing_output(self):
         for value in (0, -1, True, 1.5, 4):
             with self.subTest(value=value), self.assertRaises(ValueError):
