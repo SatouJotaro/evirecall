@@ -262,7 +262,66 @@ def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[s
     for qtype, d in sorted(by_type.items()):
         lines.append(f"| {qtype} | " + " | ".join(f"{sum(d[n])}/{len(d[n])}" for n in names) + " |")
     (runs_dir / "comparison.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (runs_dir / "comparison.tex").write_text(latex_table(report), encoding="utf-8")
+    (runs_dir / "fig_heldout_accuracy.svg").write_text(accuracy_svg(report), encoding="utf-8")
     return report
+
+
+def accuracy_svg(report: dict[str, Any]) -> str:
+    """Static poster/report figure: horizontal accuracy bars with 95% CI whiskers (one series)."""
+    rows = report["conditions"]
+    bar, gap, left, right, top = 18, 10, 170, 60, 40
+    plot_w = 300
+    height = top + len(rows) * (bar + gap) + 52
+    width = left + plot_w + right
+    x = lambda v: left + v * plot_w
+    ink, ink2, grid, fill = "#191919", "#666666", "#e5e5e5", "#257de0"
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'viewBox="0 0 {width} {height}" font-family="Helvetica, Arial, sans-serif">',
+           f'<rect width="{width}" height="{height}" fill="#ffffff"/>',
+           f'<text x="{left}" y="18" font-size="13" fill="{ink}">Held-out accuracy (n={report["n"]}), '
+           f'95% bootstrap CI</text>']
+    for t in (0, 0.25, 0.5, 0.75, 1.0):
+        out.append(f'<line x1="{x(t):.1f}" y1="{top - 6}" x2="{x(t):.1f}" y2="{height - 46}" stroke="{grid}"/>')
+        out.append(f'<text x="{x(t):.1f}" y="{height - 32}" font-size="10" fill="{ink2}" '
+                   f'text-anchor="middle">{int(t * 100)}%</text>')
+    for i, r in enumerate(rows):
+        y = top + i * (bar + gap)
+        w = max(0.0, r["accuracy"] * plot_w - 2)
+        out.append(f'<text x="{left - 8}" y="{y + bar * 0.7:.1f}" font-size="11" fill="{ink}" '
+                   f'text-anchor="end">{r["condition"]}</text>')
+        out.append(f'<path d="M{left},{y} h{w:.1f} a4,4 0 0 1 4,4 v{bar - 8} a4,4 0 0 1 -4,4 h{-w:.1f} z" '
+                   f'fill="{fill}"><title>{r["condition"]}: {r["correct"]}/{r["planned"]}</title></path>')
+        lo, hi = r["ci95"]
+        cy = y + bar / 2
+        out.append(f'<path d="M{x(lo):.1f},{cy} H{x(hi):.1f} M{x(lo):.1f},{cy - 4} v8 M{x(hi):.1f},{cy - 4} v8" '
+                   f'stroke="{ink}" stroke-width="1.5" fill="none"/>')
+        out.append(f'<text x="{x(hi) + 6:.1f}" y="{cy + 4:.1f}" font-size="10" fill="{ink2}">'
+                   f'{100 * r["accuracy"]:.0f}%</text>')
+    out.append(f'<text x="8" y="{height - 16}" font-size="9" fill="{ink2}">Judge: DeepSeek with the official '
+               'LongMemEval prompt (protocol variant, not gpt-4o).</text>')
+    out.append(f'<text x="8" y="{height - 4}" font-size="9" fill="{ink2}">Failed or unjudged questions count '
+               'as incorrect.</text>')
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def latex_table(report: dict[str, Any]) -> str:
+    """Booktabs table for the report: accuracy with CI, paired delta vs bm25-smurfs, requests, cost."""
+    vs = {p["condition"]: p for p in report["paired"] if p["reference"] == "bm25-smurfs"}
+    esc = lambda s: s.replace("_", r"\_")
+    out = [r"\begin{tabular}{lrrrr}", r"\toprule",
+           r"Condition & Acc.\ \% [95\% CI] & $\Delta$ vs BM25+S (p) & Req./q & \$/q \\", r"\midrule"]
+    for r in report["conditions"]:
+        n = r["planned"] or 1
+        p = vs.get(r["condition"])
+        delta = f"{100 * p['delta']:+.1f} ({p['p_value']:.2f})" if p else "--"
+        cost = f"{r['exec_cost_usd'] / n:.5f}" if r["exec_cost_usd"] is not None else "unk."
+        out.append(f"{esc(r['condition'])} & {100 * r['accuracy']:.1f} "
+                   f"[{100 * r['ci95'][0]:.1f}, {100 * r['ci95'][1]:.1f}] & {delta} & "
+                   f"{r['requests'] / n:.2f} & {cost} \\\\")
+    out += [r"\bottomrule", r"\end{tabular}", ""]
+    return "\n".join(out)
 
 
 def main() -> None:
