@@ -384,6 +384,51 @@ class SmurfsEvidenceAgentTests(unittest.TestCase):
         self.assertEqual(calls["n"], 1)  # Verifier cleanly skipped on unmodified history
         self.assertEqual(out.prediction, "Portland")
 
+    def test_smurfs_agent_runs_on_bm25_control_without_deepsearch(self) -> None:
+        """Agent-matched control: Smurfs roles over plain BM25 memory (no search_extra -> no DeepSearch)."""
+        from evirecall.memory.baselines import BM25Memory
+
+        calls = {"n": 0}
+
+        def fake_transport(endpoint: str, body: bytes, api_key: str | None, timeout_s: float) -> dict:
+            calls["n"] += 1
+            return {
+                "model": "deepseek-chat-test",
+                "choices": [{"message": {"role": "assistant", "content": "Portland"}}],
+                "usage": {"prompt_tokens": 80, "completion_tokens": 5},
+            }
+
+        cfg = OpenAICompatibleConfig(
+            endpoint="http://127.0.0.1:9999/v1/chat/completions",
+            model="deepseek-chat",
+            api_key_env=None,
+        )
+        agent = SmurfsEvidenceAgent(cfg, verify_mode="selective", transport=fake_transport)
+        memory = BM25Memory()
+        self.addCleanup(memory.close)
+        memory.reset(MemoryScope("r1", "bm25", "unit", "g9", store_path=str(self.root / "store-bm25")))
+        task = TaskInput(
+            dataset="unit",
+            task_id="smurfs-bm25",
+            group_id="g9",
+            session_id="s1",
+            query="Where did I buy the bicycle?",
+            events=(_obs("u1", "I bought a vintage bicycle in Portland.", role="user"),),
+        )
+        ledger = CallLedger(self.root / "calls-bm25.jsonl", {"run_id": "r1"})
+        ctx = RuntimeContext(
+            task,
+            lambda *a: None,
+            lambda *a: None,
+            {e.source_id: e for e in task.events},
+            ledger,
+            self.root / "store-bm25",
+            ExecutionLimits(max_attempts=1, max_calls=5, max_cost_usd=None),
+        )
+        out = agent.run(task, memory, RetrievalBudget(max_items=2, max_characters=400), ctx)
+        self.assertEqual(out.prediction, "Portland")
+        self.assertGreaterEqual(calls["n"], 1)
+
     def test_bounded_deepsearch_recovers_missing_multi_session_fact(self) -> None:
         stages: list[str] = []
 

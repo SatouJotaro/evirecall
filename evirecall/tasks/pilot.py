@@ -1,4 +1,4 @@
-"""Offline bounded dev pilots with unchanged public task payloads."""
+"""Offline bounded dev pilots and held-out test subsets with unchanged public task payloads."""
 import hashlib
 import json
 from pathlib import Path
@@ -31,10 +31,12 @@ def _rows(raw):
     return {row['task_id']: row for row in rows}
 
 
-def prepare_pilot(prepared_dir, split_dir, output_dir, *, max_questions=1, seed=0):
-    """Select one neutral-ID query per sampled dev group; never execute models."""
+def prepare_pilot(prepared_dir, split_dir, output_dir, *, max_questions=1, seed=0, part='dev'):
+    """Select one neutral-ID query per sampled protected group of one split part; never execute models."""
     if type(max_questions) is not int or max_questions <= 0 or type(seed) is not int:
         raise ValueError('count must be a positive integer and seed an integer')
+    if part not in ('dev', 'test'):
+        raise ValueError("part must be 'dev' or 'test'")
     if Path(output_dir).exists():
         raise FileExistsError(output_dir)
     prepared, split = Path(prepared_dir), Path(split_dir)
@@ -56,25 +58,25 @@ def prepare_pilot(prepared_dir, split_dir, output_dir, *, max_questions=1, seed=
     groups, memberships = {}, {}
     for task_id, task in tasks.items():
         TaskInput.from_dict(task)
-        part = assignments[task_id]
-        if part not in ('dev', 'test', 'unused'):
+        assigned = assignments[task_id]
+        if assigned not in ('dev', 'test', 'unused'):
             raise ValueError('unknown split assignment')
         group = inventory[task_id].get('split_group_id')
         if not isinstance(group, str) or not group:
             raise ValueError('missing protected group')
-        memberships.setdefault(group, set()).add(part)
-        if part == 'dev':
+        memberships.setdefault(group, set()).add(assigned)
+        if assigned == part:
             groups.setdefault(group, []).append(task_id)
     if any(len(parts) != 1 for parts in memberships.values()):
         raise ValueError('protected group crosses split assignments')
-    for part in ('dev', 'test', 'unused'):
-        expected = {tid for tid, value in assignments.items() if value == part}
-        for name, originals in ((f'{part}/tasks.jsonl', tasks), (f'evaluator/{part}/references.jsonl', refs)):
+    for split_part in ('dev', 'test', 'unused'):
+        expected = {tid for tid, value in assignments.items() if value == split_part}
+        for name, originals in ((f'{split_part}/tasks.jsonl', tasks), (f'evaluator/{split_part}/references.jsonl', refs)):
             rows = _rows(split_artifacts[name])
             if set(rows) != expected or any(row != originals[tid] for tid, row in rows.items()):
                 raise ValueError('split payloads differ from prepared assignments')
     if max_questions > len(groups):
-        raise ValueError('count exceeds available dev protected groups')
+        raise ValueError(f'count exceeds available {part} protected groups')
     order = sorted(groups)
     random.Random(seed).shuffle(order)
     selected_groups = order[:max_questions]
@@ -84,7 +86,7 @@ def prepare_pilot(prepared_dir, split_dir, output_dir, *, max_questions=1, seed=
         # A separate stable stream keeps candidate choice independent of group size/order.
         random.Random(f'{seed}:{group}').shuffle(candidates)
         selected.append(candidates[0])
-    manifest = dict(format_version=1, dataset=source_manifest.get('dataset'), source_manifest_sha256=_sha(source_raw), split_manifest_sha256=_sha(split_raw), strategy='seeded uniform dev groups; one seeded query per protected group', seed=seed, max_questions=max_questions, task_count=len(selected), task_ids=selected, selected_split_group_ids=selected_groups, public_tasks='public/tasks.jsonl', evaluator_references='evaluator/references.jsonl')
+    manifest = dict(format_version=1, dataset=source_manifest.get('dataset'), source_manifest_sha256=_sha(source_raw), split_manifest_sha256=_sha(split_raw), strategy=f'seeded uniform {part} groups; one seeded query per protected group', split_part=part, seed=seed, max_questions=max_questions, task_count=len(selected), task_ids=selected, selected_split_group_ids=selected_groups, public_tasks='public/tasks.jsonl', evaluator_references='evaluator/references.jsonl')
     def write(directory):
         _jsonl(directory / 'public/tasks.jsonl', [tasks[tid] for tid in selected])
         _jsonl(directory / 'evaluator/references.jsonl', [refs[tid] for tid in selected])
