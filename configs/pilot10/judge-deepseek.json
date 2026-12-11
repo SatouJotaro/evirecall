@@ -1,0 +1,21 @@
+{
+  "endpoint": "https://api.deepseek.com/v1/chat/completions",
+  "api_key_env": "DEEPSEEK_API_KEY",
+  "model": "deepseek-chat",
+  "official_source_dir": "../../vendor/longmemeval",
+  "request_timeout_s": 45,
+  "pricing": {
+    "source": "deepseek-api-docs-declared-2026",
+    "input_usd_per_million": 0.28,
+    "output_usd_per_million": 0.42
+  },
+  "limits": {
+    "episode_timeout_s": 60,
+    "run_timeout_s": 600,
+    "max_calls": 20,
+    "max_events_per_episode": 1000,
+    "max_attempts": 1,
+    "retry_backoff_s": 0.5,
+    "max_cost_usd": 0.2
+  }
+}

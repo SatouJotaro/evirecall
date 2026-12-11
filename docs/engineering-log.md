@@ -66,6 +66,6 @@ Structured record of engineering bottlenecks, protocol quirks, and implementatio
 - **Fix / Mitigation**: Upgraded `EviRecallMemory` to v2:
   1. Restrict write-time supersession strictly to explicit authoritative `kind="update"` / `apply_update()` events (never heuristically invalidate ordinary `kind="observation"` turns at write time).
   2. Anchor retrieval on query-relevant BM25 hits first, then apply query-scoped temporal/validity tagging (`current` vs `uncertain`) only within the relevant candidate set so irrelevant turns never hijack the retrieval budget.
-- **Verification**: Offline unit suite (`tests.test_wp1_evirecall`, `tests.test_wp1_baselines`) passing; re-running `pilot-10` with v2 to verify recovery and compare against `bm25` / `tiered-summary` / ablations.
+- **Verification**: Offline unit suite (`tests.test_wp1_evirecall`, `tests.test_wp1_baselines`) 14/14 passing; on `pilot-10` (LongMemEval_S cleaned, DeepSeek, budget=8 items / 8000 chars), `evirecall-full` v2 jumped from **1/10 (10.0%) → 5/10 (50.0%)**, achieving **3/3 (100%) on `knowledge-update`** and outperforming `recent-history` (0/10), `tiered-summary` (3/10), `bm25` (4/10), `-validity` (4/10), and `-recovery` (3/10) at `$0.01088` total execution cost (18 requests).
 - **Report Note**: Direct empirical confirmation of the over-invalidation trade-off predicted in `docs/proposal.md §4.1`; keep the v1 (10%) vs `-validity` (40%) vs v2 comparison for the Error Analysis / Design Lessons subsection.
 
