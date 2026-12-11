@@ -142,6 +142,8 @@ def parse_jev_usage(payload: dict[str, Any], config: JevConfig) -> dict[str, Any
         "input_tokens": inp,
         "output_tokens": out,
         "cost_usd": cost,
+        "cached_input_tokens": 0,
+        "uncached_cost_usd": cost,
         "cost_basis": "declared_estimate" if cost is not None else "unknown",
         "provider_billed_cost_usd": None,
         "pricing_source": config.pricing_source if cost is not None else None,
