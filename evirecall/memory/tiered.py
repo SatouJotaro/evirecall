@@ -471,17 +471,9 @@ class EviRecallMemory(TieredSummaryMemory):
         if event.kind == "update":
             self.apply_update(event)
             return
-        auth = _is_authoritative(event.writer_role, self.authoritative_roles)
-        # Flush before an authoritative turn that looks like a natural-language update/correction
-        # so it forms its own clean provenance unit instead of being merged with older turns.
-        if self.enable_validity and auth and _has_update_cue(event.text):
-            self._flush_pending_summary()
-            seq = self._insert_raw(event, authoritative=True)
-            if seq is None or not event.text.strip():
-                return
-            self._create_summary_from_sources((event.source_id,), validity="current")
-            self._mark_affected_summaries(event, seq)
-            return
+        # Write-time invalidation is restricted to explicit authoritative updates (kind="update" /
+        # apply_update). Ordinary observations are never heuristically invalidated at write time,
+        # preventing over-invalidation across long multi-session chat histories (see ENG-005).
         super().observe(event)
 
     def apply_update(self, event: Observation) -> None:
@@ -581,12 +573,16 @@ class EviRecallMemory(TieredSummaryMemory):
             ordered = current_rows + [r for r in affected_rows if r["validity"] == "uncertain"] + unreviewed_rows
             return self._pack_summaries(ordered, budget, terms, route=self._base_route())
 
-        # Full EviRecall: validity filtering + bounded raw evidence recovery.
-        # Build prioritized raw candidate list:
-        # 1) Authoritative superseding raw observations from affected summaries (validity="current")
-        # 2) Raw sources behind "current" summaries (validity="current")
-        # 3) Top BM25 raw hits (preferring authoritative newer observations over stale ones)
-        # 4) Original raw records of uncertain/superseded summaries (explicitly tagged for auditability)
+        # Full EviRecall (v2): query-scoped validity filtering + bounded raw evidence recovery.
+        # 1) Always anchor on query-relevant BM25 raw hits so irrelevant turns never hijack the budget.
+        # 2) If any query-relevant summary was explicitly superseded/uncertain via authoritative
+        #    apply_update(), promote its superseding raw observation(s) ("current") and demote the
+        #    superseded raw source(s) (preserving them with validity="superseded" if budget allows).
+        # 3) On implicit-update histories (ordinary observations without explicit kind="update"),
+        #    when multiple query-relevant authoritative turns span different timestamps/sequences,
+        #    mark the newest relevant authoritative turn(s) "current" and earlier overlapping ones
+        #    "uncertain" so downstream Answer/Verifier roles attend to temporal recency without
+        #    evicting relevant BM25 matches.
         superseded_sources: set[str] = set()
         uncertain_sources: set[str] = set()
         superseding_ids: list[str] = []
@@ -618,27 +614,40 @@ class EviRecallMemory(TieredSummaryMemory):
         for sid in uncertain_sources:
             validity_map.setdefault(sid, "uncertain")
 
-        # Prioritize superseding & current authoritative evidence first, then non-superseded BM25 raw hits,
-        # then audited superseded/uncertain raw records if budget remains.
+        # Query-scoped temporal recency tagging among top relevant authoritative hits
+        # (handles implicit knowledge-update histories without evicting high-BM25 hits).
+        top_window = raw_hits[: max(budget.max_items, 8)]
+        auth_top = [
+            r for r in top_window
+            if r["is_authoritative"] == 1 and r["source_id"] not in superseded_sources
+        ]
+        distinct_times = {
+            (r["timestamp"] or r["source_time_raw"])
+            for r in auth_top
+            if (r["timestamp"] or r["source_time_raw"])
+        }
+        has_temporal_span = len(distinct_times) >= 2
+        if has_temporal_span and auth_top:
+            newest_seq = max(int(r["seq"]) for r in auth_top)
+            for r in auth_top:
+                sid = r["source_id"]
+                if sid in validity_map:
+                    continue
+                if int(r["seq"]) == newest_seq:
+                    validity_map[sid] = "current"
+                elif _has_update_cue(r["text"]):
+                    validity_map[sid] = "uncertain"
+
         prioritized_ids: list[str] = []
+        # First: explicit authoritative superseding updates + current summaries (if any).
         for sid in superseding_ids + current_source_ids:
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 
-        # Split raw BM25 hits into active vs superseded/non-authoritative.
-        active_auth_hits = [
-            r["source_id"] for r in raw_hits
-            if r["source_id"] not in superseded_sources and r["is_authoritative"] == 1
-        ]
-        active_other_hits = [
-            r["source_id"] for r in raw_hits
-            if r["source_id"] not in superseded_sources and r["is_authoritative"] == 0
-        ]
-        stale_hits = [
-            r["source_id"] for r in raw_hits
-            if r["source_id"] in superseded_sources
-        ]
-        for sid in active_auth_hits + active_other_hits + stale_hits:
+        # Second: query-relevant BM25 raw hits (non-superseded first, preserving BM25 relevance order).
+        active_hits = [r["source_id"] for r in raw_hits if r["source_id"] not in superseded_sources]
+        stale_hits = [r["source_id"] for r in raw_hits if r["source_id"] in superseded_sources]
+        for sid in active_hits + stale_hits:
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 

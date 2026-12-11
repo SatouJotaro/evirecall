@@ -55,3 +55,17 @@ Structured record of engineering bottlenecks, protocol quirks, and implementatio
 - **Fix / Mitigation**: Confirm whether an external gateway exposes a compatible TypeSafe `noul` endpoint; if not, implement an honestly named native SQLite+FTS5 tiered provenance baseline (`TieredSummaryMemory`) and EviRecall intervention (`EviRecallMemory`) without mislabeling it as unmodified Jev.
 - **Verification**: Confirmed by direct inspection of `vendor/tiermem/jev_tiermem/providers.py` and `config.py`.
 - **Report Note**: Consistent with `docs/proposal.md §2.2` and `docs/plan.md`: distinguish TierMem's trained router, `jev_tiermem`'s TypeSafe judgment service, and any native LLM/heuristic replacement.
+
+---
+
+## ENG-005: Write-time heuristic update cues caused over-invalidation on 500-turn LongMemEval histories
+
+- **Date / Branch / Scope**: 2026-12-11 | `xiaochen/memory-smurfs` & `solo/full-pipeline` | `evirecall/memory/tiered.py` (`EviRecallMemory`)
+- **Symptom**: On `pilot-10` (10 real LongMemEval_S questions, ~500 turns/question), `evirecall-full` v1 scored only **1/10 (10.0%)**, whereas `bm25` scored **4/10 (40.0%)** and the `-validity` ablation (`evirecall-no-validity`) immediately recovered to **4/10 (40.0%)**.
+- **Root Cause**: v1 `observe()` triggered write-time invalidation whenever an ordinary authoritative turn matched high-frequency English cue words (`"new"`, `"now"`, `"actually"`, `"change"`). Across 500-turn chat histories, dozens of unrelated turns were marked `"current"` and superseded genuinely relevant earlier summaries; during retrieval, those irrelevant `"superseding_ids"` were placed ahead of BM25 relevance hits and consumed the 8-item budget.
+- **Fix / Mitigation**: Upgraded `EviRecallMemory` to v2:
+  1. Restrict write-time supersession strictly to explicit authoritative `kind="update"` / `apply_update()` events (never heuristically invalidate ordinary `kind="observation"` turns at write time).
+  2. Anchor retrieval on query-relevant BM25 hits first, then apply query-scoped temporal/validity tagging (`current` vs `uncertain`) only within the relevant candidate set so irrelevant turns never hijack the retrieval budget.
+- **Verification**: Offline unit suite (`tests.test_wp1_evirecall`, `tests.test_wp1_baselines`) passing; re-running `pilot-10` with v2 to verify recovery and compare against `bm25` / `tiered-summary` / ablations.
+- **Report Note**: Direct empirical confirmation of the over-invalidation trade-off predicted in `docs/proposal.md §4.1`; keep the v1 (10%) vs `-validity` (40%) vs v2 comparison for the Error Analysis / Design Lessons subsection.
+
