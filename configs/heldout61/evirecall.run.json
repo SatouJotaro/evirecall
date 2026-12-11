@@ -1,0 +1,21 @@
+{
+  "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
+  "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+  "condition": "heldout61-evirecall",
+  "tasks": "../../data/processed/longmemeval-s-heldout-61/public/tasks.jsonl",
+  "budget": {
+    "max_items": 8,
+    "max_characters": 8000
+  },
+  "limits": {
+    "episode_timeout_s": 180,
+    "run_timeout_s": 5490,
+    "max_calls": 488,
+    "max_events_per_episode": 1000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 1.22
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}

@@ -1,0 +1,21 @@
+{
+  "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+  "memory_backend": "evirecall.memory.baselines:make_bm25_memory",
+  "condition": "rq3-bm25-b4",
+  "tasks": "../../data/processed/longmemeval-s-pilot-10/public/tasks.jsonl",
+  "budget": {
+    "max_items": 4,
+    "max_characters": 4000
+  },
+  "limits": {
+    "episode_timeout_s": 120,
+    "run_timeout_s": 600,
+    "max_calls": 50,
+    "max_events_per_episode": 1000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 0.5
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}

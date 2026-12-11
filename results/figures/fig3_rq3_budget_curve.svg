@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360" width="720" height="360" role="img">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}</style>
+<rect width="720" height="360" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="600" fill="#191919">RQ3: Accuracy Across Retrieval Budgets (LongMemEval pilot-10)</text>
+<text x="24" y="49" font-size="12" fill="#666666">BM25 vs EviRecall under identical DeepSeek answer model (n = 10); cost noted per point</text>
+<line x1="24" y1="69" x2="44" y2="69" stroke="#257de0" stroke-width="2.5"/>
+<circle cx="34" cy="69" r="4" fill="#257de0" stroke="#ffffff" stroke-width="1.5"/>
+<text x="52" y="73" font-size="12" fill="#191919">EviRecall (Full v2)</text>
+<line x1="190" y1="69" x2="210" y2="69" stroke="#f47230" stroke-width="2.5"/>
+<circle cx="200" cy="69" r="4" fill="#f47230" stroke="#ffffff" stroke-width="1.5"/>
+<text x="218" y="73" font-size="12" fill="#191919">BM25 (SQLite FTS5)</text>
+<line x1="62" y1="286.0" x2="600" y2="286.0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="52" y="290.0" text-anchor="end" font-size="11" fill="#666666">0%</text>
+<line x1="62" y1="247.2" x2="600" y2="247.2" stroke="#e5e7eb" stroke-width="1"/>
+<text x="52" y="251.2" text-anchor="end" font-size="11" fill="#666666">20%</text>
+<line x1="62" y1="208.4" x2="600" y2="208.4" stroke="#e5e7eb" stroke-width="1"/>
+<text x="52" y="212.4" text-anchor="end" font-size="11" fill="#666666">40%</text>
+<line x1="62" y1="169.6" x2="600" y2="169.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="52" y="173.6" text-anchor="end" font-size="11" fill="#666666">60%</text>
+<line x1="62" y1="130.8" x2="600" y2="130.8" stroke="#e5e7eb" stroke-width="1"/>
+<text x="52" y="134.8" text-anchor="end" font-size="11" fill="#666666">80%</text>
+<line x1="62" y1="92.0" x2="600" y2="92.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="52" y="96.0" text-anchor="end" font-size="11" fill="#666666">100%</text>
+<text x="112.0" y="306" text-anchor="middle" font-size="11.5" fill="#191919">2 items / 2k chars</text>
+<text x="331.0" y="306" text-anchor="middle" font-size="11.5" fill="#191919">4 items / 4k chars</text>
+<text x="560.0" y="306" text-anchor="middle" font-size="11.5" fill="#191919">8 items / 8k chars</text>
+<polyline fill="none" stroke="#257de0" stroke-width="2.5" points="112.0,208.4 331.0,208.4 560.0,189.0"/>
+<circle cx="112.0" cy="208.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="112.0" y="196.4" text-anchor="middle" font-size="11" fill="#191919">40% ($0.0021)</text>
+<circle cx="331.0" cy="208.4" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="331.0" y="228.4" text-anchor="middle" font-size="11" fill="#191919">40% ($0.0052)</text>
+<circle cx="560.0" cy="189.0" r="5" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="560.0" y="177.0" text-anchor="middle" font-size="11" fill="#191919">50% ($0.0109)</text>
+<text x="572.0" y="193.0" font-size="11.5" font-weight="600" fill="#191919">EviRecall (Full v2)</text>
+<polyline fill="none" stroke="#f47230" stroke-width="2.5" points="112.0,208.4 331.0,189.0 560.0,208.4"/>
+<circle cx="112.0" cy="208.4" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="112.0" y="228.4" text-anchor="middle" font-size="11" fill="#191919">40% ($0.0017)</text>
+<circle cx="331.0" cy="189.0" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="331.0" y="177.0" text-anchor="middle" font-size="11" fill="#191919">50% ($0.0032)</text>
+<circle cx="560.0" cy="208.4" r="5" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="560.0" y="228.4" text-anchor="middle" font-size="11" fill="#191919">40% ($0.0056)</text>
+<text x="572.0" y="212.4" font-size="11.5" font-weight="600" fill="#191919">BM25 (FTS5)</text>
+<text x="24" y="346" font-size="11" fill="#666666">Caveat: n = 10 pilot subset; single y-axis shows accuracy, parenthetical figures show total 10-question execution cost (USD).</text>
+</svg>
