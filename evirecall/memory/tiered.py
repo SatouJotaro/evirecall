@@ -409,6 +409,10 @@ class EviRecallMemory(TieredSummaryMemory):
     Ablation switches:
     - enable_validity=False (-validity): disables authority-based supersession/uncertainty marking.
     - enable_recovery=False (-recovery): disables bounded raw evidence recovery on affected summaries.
+    - keep_pipeline_without_validity=True with enable_validity=False (-validity-only): keeps the full
+      retrieval pipeline (raw anchors, summary fusion, neighbor expansion, DeepSearch) but drops every
+      validity signal, so the ablation isolates validity. The legacy -validity ablation instead falls
+      back to plain BM25 raw hits and therefore also removes fusion/neighbors (see docs/review-wp1.md).
     """
 
     def __init__(
@@ -419,15 +423,19 @@ class EviRecallMemory(TieredSummaryMemory):
         authoritative_roles: frozenset[str] = AUTHORITATIVE_ROLES,
         window_turns: int = 4,
         summary_max_chars: int = 640,
+        keep_pipeline_without_validity: bool = False,
     ) -> None:
         super().__init__(window_turns=window_turns, summary_max_chars=summary_max_chars)
         self.enable_validity = bool(enable_validity)
+        self.keep_pipeline_without_validity = bool(keep_pipeline_without_validity)
         self.enable_recovery = bool(enable_recovery)
         self.authoritative_roles = frozenset(r.strip().lower() for r in authoritative_roles)
 
     def _base_route(self) -> str:
         if self.enable_validity and self.enable_recovery:
             return "evirecall"
+        if not self.enable_validity and self.enable_recovery and self.keep_pipeline_without_validity:
+            return "evirecall-validity-only-off"
         if not self.enable_validity and self.enable_recovery:
             return "evirecall-no-validity"
         if self.enable_validity and not self.enable_recovery:
@@ -535,7 +543,7 @@ class EviRecallMemory(TieredSummaryMemory):
             sid = row["source_id"]
             if validity_map and sid in validity_map:
                 validity = validity_map[sid]
-            elif row["kind"] == "update" and row["is_authoritative"]:
+            elif self.enable_validity and row["kind"] == "update" and row["is_authoritative"]:
                 validity = "current"
             else:
                 validity = "unreviewed"
@@ -616,18 +624,22 @@ class EviRecallMemory(TieredSummaryMemory):
 
         summary_rows = self._search_summaries(terms, max(budget.max_items * 4, 20))
 
-        # Check if validity filtering is disabled (-validity ablation).
-        if not self.enable_validity:
+        # Check if validity filtering is disabled (legacy -validity ablation).
+        if not self.enable_validity and not self.keep_pipeline_without_validity:
             if not self.enable_recovery:
                 return self._pack_summaries(summary_rows, budget, terms, route=self._base_route())
             # Without validity filtering, recover raw hits by ordinary BM25 without supersession logic.
             raw_rows = self._search_raw(terms, max(budget.max_items * 4, 20))
             return self._pack_raw(raw_rows, budget, terms, route=self._base_route())
 
-        # Validity filtering is ENABLED.
-        affected_rows = [r for r in summary_rows if r["validity"] in ("superseded", "uncertain")]
-        current_rows = [r for r in summary_rows if r["validity"] == "current"]
-        unreviewed_rows = [r for r in summary_rows if r["validity"] == "unreviewed"]
+        # Validity filtering is ENABLED (or the -validity-only ablation, which treats every summary as
+        # unreviewed so the remaining pipeline runs unchanged without validity signals).
+        if self.enable_validity:
+            affected_rows = [r for r in summary_rows if r["validity"] in ("superseded", "uncertain")]
+            current_rows = [r for r in summary_rows if r["validity"] == "current"]
+            unreviewed_rows = [r for r in summary_rows if r["validity"] == "unreviewed"]
+        else:
+            affected_rows, current_rows, unreviewed_rows = [], [], list(summary_rows)
 
         # If recovery is disabled (-recovery ablation), filter out superseded summaries
         # and return current/uncertain/unreviewed summaries only (no raw record lookup).
@@ -689,7 +701,7 @@ class EviRecallMemory(TieredSummaryMemory):
             if (r["timestamp"] or r["source_time_raw"])
         }
         has_temporal_span = len(distinct_times) >= 2
-        if has_temporal_span and auth_top:
+        if self.enable_validity and has_temporal_span and auth_top:
             newest_seq = max(int(r["seq"]) for r in auth_top)
             for r in auth_top:
                 sid = r["source_id"]
@@ -831,6 +843,11 @@ def make_evirecall_memory() -> EviRecallMemory:
 def make_evirecall_no_validity_memory() -> EviRecallMemory:
     """Ablation factory: EviRecall without validity filtering (-validity)."""
     return EviRecallMemory(enable_validity=False, enable_recovery=True)
+
+
+def make_evirecall_validity_only_off_memory() -> EviRecallMemory:
+    """Clean ablation: full EviRecall pipeline with all validity signals removed (-validity-only)."""
+    return EviRecallMemory(enable_validity=False, enable_recovery=True, keep_pipeline_without_validity=True)
 
 
 def make_evirecall_no_recovery_memory() -> EviRecallMemory:

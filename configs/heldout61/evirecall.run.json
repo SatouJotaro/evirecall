@@ -14,7 +14,7 @@
     "max_events_per_episode": 1000,
     "max_attempts": 2,
     "retry_backoff_s": 1.0,
-    "max_cost_usd": 1.22
+    "max_cost_usd": 12.81
   },
   "repetition": 1,
   "history_mode": "independent"

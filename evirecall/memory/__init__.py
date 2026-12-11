@@ -18,6 +18,7 @@ from evirecall.memory.tiered import (
     make_evirecall_memory,
     make_evirecall_no_recovery_memory,
     make_evirecall_no_validity_memory,
+    make_evirecall_validity_only_off_memory,
     make_tiered_summary_memory,
 )
 
@@ -33,6 +34,7 @@ __all__ = [
     "make_evirecall_memory",
     "make_evirecall_no_recovery_memory",
     "make_evirecall_no_validity_memory",
+    "make_evirecall_validity_only_off_memory",
     "make_recent_history_memory",
     "make_tiered_summary_memory",
     "normalize_jev_endpoint",
