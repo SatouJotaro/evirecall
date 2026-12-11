@@ -89,7 +89,10 @@ def load_env(base: dict[str, str]) -> dict[str, str]:
     return env
 
 
-def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget: dict[str, int]):
+def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget: dict[str, int],
+                  env: dict[str, str] | None = None):
+    env = env or {}
+    cap_scale = 7.0 if env.get("EVIRECALL_PRICE_CURRENCY", "USD").upper() == "CNY" else 1.0
     config_dir.mkdir(parents=True, exist_ok=True)
     rel_tasks = os.path.relpath(tasks_dir / "public" / "tasks.jsonl", config_dir).replace(os.sep, "/")
     rel_vendor = os.path.relpath(REPO_ROOT / "vendor" / "longmemeval", config_dir).replace(os.sep, "/")
@@ -109,7 +112,8 @@ def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget:
                 "max_events_per_episode": 1000,
                 "max_attempts": 2,
                 "retry_backoff_s": 1.0,
-                "max_cost_usd": round(max(0.5, 0.02 * n), 2),
+                # Cap in the pricing currency (prices are declared per run via EVIRECALL_* env).
+                "max_cost_usd": round(cap_scale * max(0.5, 0.03 * n), 2),
             },
             "repetition": 1,
             "history_mode": "independent",
@@ -117,19 +121,23 @@ def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget:
         path = config_dir / f"{cond['name']}.run.json"
         path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
         paths[cond["name"]] = path
+    # The judge uses the same provider as the answer roles unless EVIRECALL_JUDGE_* overrides it.
     judge = {
-        "endpoint": "https://api.deepseek.com/v1/chat/completions",
-        "api_key_env": "DEEPSEEK_API_KEY",
-        "model": "deepseek-chat",
+        "endpoint": env.get("EVIRECALL_JUDGE_ENDPOINT") or env.get("EVIRECALL_LLM_ENDPOINT")
+        or "https://api.deepseek.com/v1/chat/completions",
+        "api_key_env": env.get("EVIRECALL_JUDGE_API_KEY_ENV") or env.get("EVIRECALL_LLM_API_KEY_ENV")
+        or "DEEPSEEK_API_KEY",
+        "model": env.get("EVIRECALL_JUDGE_MODEL") or env.get("EVIRECALL_LLM_MODEL") or "deepseek-chat",
         "official_source_dir": rel_vendor,
         "request_timeout_s": 45,
-        "pricing": {"source": PRICING_ENV["EVIRECALL_PRICING_SOURCE"],
-                    "input_usd_per_million": 0.28, "output_usd_per_million": 0.42},
+        "pricing": {"source": env.get("EVIRECALL_PRICING_SOURCE", PRICING_ENV["EVIRECALL_PRICING_SOURCE"]),
+                    "input_usd_per_million": float(env.get("EVIRECALL_INPUT_USD_PER_M", "0.28")),
+                    "output_usd_per_million": float(env.get("EVIRECALL_OUTPUT_USD_PER_M", "0.42"))},
         "limits": {"episode_timeout_s": 60, "run_timeout_s": max(900, 30 * n), "max_calls": 2 * n,
                    "max_events_per_episode": 1000, "max_attempts": 1, "retry_backoff_s": 0.5,
-                   "max_cost_usd": round(max(0.2, 0.004 * n), 3)},
+                   "max_cost_usd": round(cap_scale * max(0.2, 0.004 * n), 3)},
     }
-    judge_path = config_dir / "judge-deepseek.json"
+    judge_path = config_dir / "judge.json"
     judge_path.write_text(json.dumps(judge, indent=2) + "\n", encoding="utf-8")
     return paths, judge_path
 
@@ -178,7 +186,7 @@ def mcnemar_exact(a: list[int], b: list[int]) -> dict[str, Any]:
 
 # ---------------------------------------------------------------- summary
 
-def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[str, Any]:
+def summarize(conditions, runs_dir: Path, refs_path: Path, title: str, currency: str = "USD") -> dict[str, Any]:
     refs = {r["task_id"]: r for r in read_jsonl(refs_path)}
     qid_to_tid = {r["question_id"]: tid for tid, r in refs.items()}
     task_ids = list(refs)
@@ -228,7 +236,7 @@ def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[s
             paired.append({"condition": name, "reference": ref,
                            "delta": (sum(vec) - sum(base)) / len(task_ids), "delta_ci95": [lo, hi],
                            **mcnemar_exact(vec, base)})
-    report = {"title": title, "n": len(task_ids), "conditions": rows, "paired": paired,
+    report = {"title": title, "n": len(task_ids), "currency": currency, "conditions": rows, "paired": paired,
               "per_type": {k: {n: [sum(v), len(v)] for n, v in d.items()} for k, d in by_type.items()},
               "per_question": [{"task_id": t, "question_type": refs[t].get("question_type"),
                                 "scores": {n: sc[t] for n, sc in scores.items()}} for t in task_ids]}
@@ -237,9 +245,9 @@ def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[s
     pct = lambda x: f"{100 * x:.1f}"
     lines = [f"# {title}", "",
              f"n = {len(task_ids)} questions (one per protected held-out group). Unjudged or failed tasks "
-             "count as incorrect. Judge: DeepSeek with the official LongMemEval prompt (protocol variant, "
+             "count as incorrect. Judge: the answer API model with the official LongMemEval prompt (protocol variant, "
              "not gpt-4o). 95% CIs: percentile bootstrap over questions (10k reps).", "",
-             "| Condition | Agent | Correct | Acc % [95% CI] | Reqs | In tok | Out tok | Exec $ | Wall s |",
+             f"| Condition | Agent | Correct | Acc % [95% CI] | Reqs | In tok | Out tok | Exec {currency} | Wall s |",
              "|---|---|---:|---|---:|---:|---:|---:|---:|"]
     for r in rows:
         agent = r["agent"].rsplit(":", 1)[-1].replace("make_", "").replace("_agent", "")
@@ -298,7 +306,7 @@ def accuracy_svg(report: dict[str, Any]) -> str:
                    f'stroke="{ink}" stroke-width="1.5" fill="none"/>')
         out.append(f'<text x="{x(hi) + 6:.1f}" y="{cy + 4:.1f}" font-size="10" fill="{ink2}">'
                    f'{100 * r["accuracy"]:.0f}%</text>')
-    out.append(f'<text x="8" y="{height - 16}" font-size="9" fill="{ink2}">Judge: DeepSeek with the official '
+    out.append(f'<text x="8" y="{height - 16}" font-size="9" fill="{ink2}">Judge: answer API model, official '
                'LongMemEval prompt (protocol variant, not gpt-4o).</text>')
     out.append(f'<text x="8" y="{height - 4}" font-size="9" fill="{ink2}">Failed or unjudged questions count '
                'as incorrect.</text>')
@@ -311,7 +319,7 @@ def latex_table(report: dict[str, Any]) -> str:
     vs = {p["condition"]: p for p in report["paired"] if p["reference"] == "bm25-smurfs"}
     esc = lambda s: s.replace("_", r"\_")
     out = [r"\begin{tabular}{lrrrr}", r"\toprule",
-           r"Condition & Acc.\ \% [95\% CI] & $\Delta$ vs BM25+S (p) & Req./q & \$/q \\", r"\midrule"]
+           r"Condition & Acc.\ \% [95\% CI] & $\Delta$ vs BM25+S (p) & Req./q & " + report.get("currency", "USD") + r"/q \\", r"\midrule"]
     for r in report["conditions"]:
         n = r["planned"] or 1
         p = vs.get(r["condition"])
@@ -352,20 +360,22 @@ def main() -> None:
              f"budget {args.max_items} items / {args.max_characters} chars)")
 
     if args.summarize_only:
-        summarize(CORE_CONDITIONS + [JEV_CONDITION], runs_dir, refs_path, title)
+        summarize(CORE_CONDITIONS + [JEV_CONDITION], runs_dir, refs_path, title,
+                  load_env(os.environ).get("EVIRECALL_PRICE_CURRENCY", "USD"))
         print((runs_dir / "comparison.md").read_text(encoding="utf-8"))
         return
 
     env = load_env(os.environ)
     budget = {"max_items": args.max_items, "max_characters": args.max_characters}
-    run_cfgs, judge_cfg = write_configs(conditions, tasks_dir, config_dir, n, budget)
+    run_cfgs, judge_cfg = write_configs(conditions, tasks_dir, config_dir, n, budget, env)
     for cond in conditions:
         print(f"=== [{cond['name']}] preflight", flush=True)
         run_cli(["preflight", "--config", str(run_cfgs[cond["name"]])], env)
     if args.check:
         print(f"Offline check OK: {len(conditions)} conditions, n={n}; configs in {config_dir}")
         return
-    missing = [k for k in ("DEEPSEEK_API_KEY",) + (("JEV_API_KEY",) if args.with_jev else ())
+    llm_key_env = env.get("EVIRECALL_LLM_API_KEY_ENV") or "DEEPSEEK_API_KEY"
+    missing = [k for k in (llm_key_env,) + (("JEV_API_KEY",) if args.with_jev else ())
                if not env.get(k) and not (k == "JEV_API_KEY" and env.get("TYPESAFE_API_KEY"))]
     if missing:
         raise SystemExit(f"Missing credentials {missing}: set them in the environment or {ENV_PATHS[0]}")
@@ -389,7 +399,7 @@ def main() -> None:
         except RuntimeError as exc:  # keep going; failed conditions are reported, not hidden
             failures.append(name)
             print(f"!!! [{name}] failed:\n{exc}", flush=True)
-    summarize(conditions, runs_dir, refs_path, title)
+    summarize(conditions, runs_dir, refs_path, title, env.get("EVIRECALL_PRICE_CURRENCY", "USD"))
     print((runs_dir / "comparison.md").read_text(encoding="utf-8"))
     if failures:
         raise SystemExit(f"Failed conditions: {failures}")
