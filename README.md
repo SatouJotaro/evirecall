@@ -6,7 +6,7 @@
 
 **Evidence-aware memory for long-horizon multi-agent tasks.** A three-person NLP course project investigating evidence reuse, stale-memory propagation, and recovery under limited resources.
 
-**Stage (2026-12-11): WP1 memory & Smurfs backends implemented (115/115 offline tests passing); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md). Full held-out LongMemEval `test` (102 questions) expansion is next.
+**Stage (2026-12-11, `solo/full-pipeline`): WP1 memory, TypeSafe Jev client, and Smurfs multi-role backends implemented (117/117 offline tests passing with `PYTHONUTF8=1`); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md); WP1 handoff checklist in [`docs/team-handoff.md`](docs/team-handoff.md) (X-01..X-03).
 
 ### Implemented WP1 Backends (`module:factory_name`)
 
@@ -14,13 +14,14 @@
   - `evirecall.memory.baselines:make_recent_history_memory` — Recent-history baseline
   - `evirecall.memory.baselines:make_bm25_memory` — Immutable SQLite + FTS5 BM25 baseline (WAL + deferred flush)
   - `evirecall.memory.tiered:make_tiered_summary_memory` — Native SQLite + FTS5 tiered provenance summary baseline
-  - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity filtering + bounded raw evidence recovery)
+  - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity filtering + cross-session fusion + bounded raw evidence recovery)
   - `evirecall.memory.tiered:make_evirecall_no_validity_memory` — Ablation (`-validity`)
   - `evirecall.memory.tiered:make_evirecall_no_recovery_memory` — Ablation (`-recovery`)
   - `evirecall.memory.jev_client:JevClient` — Zero-dependency TypeSafe System One client (`ensure_ascii=True`, `RuntimeContext.call` accounting)
 - **Agents (`evirecall/agents/`)**:
   - `evirecall.agents.llm:make_deepseek_agent` — OpenAI-compatible DeepSeek/Qwen answer agent routed through `RuntimeContext.call`
-  - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → Verifier → bounded Recovery`)
+  - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → bounded DeepSearch → Verifier → Recovery`)
+  - `evirecall.agents.smurfs:make_smurfs_jev_agent` — Smurfs multi-role agent with TypeSafe Jev System One (`jev-1.14.0`) sufficiency/staleness gate
 
 ### Latest Archived Results (`results/eval-registry.json`)
 
@@ -121,7 +122,7 @@ The proposal is finalized for submission to [Natural Language Processing (CSC505
 
 EviRecall 是三人合作的自然语言处理课程项目，研究长程多智能体任务中的证据复用、过期记忆传播和资源受限下的恢复。项目背景、方法与实验设计见[英文提案](docs/proposal.md)（[提交 PDF](output/pdf/EviRecall_Project_Proposal.pdf) · [LaTeX](docs/proposal.tex)），分工与里程碑见[执行计划](docs/plan.md)。[参考文献索引](docs/references.md)和 [BibTeX](docs/references.bib)提供相关资料，早期中文文档保留在[归档](archive/README.md)。
 
-**当前状态（2026-12-11）：WP1 记忆与 Smurfs 多角色后端已实现（115/115 离线测试通过），并在 DeepSeek 上完成三组真实实验闭环：** LongMemEval `pilot-10` 6 组对照与消融（RQ1）、受控跨角色 Update/No-Update 配对压力测试（RQ2）、以及检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑与系统调优记录见 [`docs/engineering-log.md`](docs/engineering-log.md)。Windows 运行单测与 CLI 时建议设置 `PYTHONUTF8=1`。
+**当前状态（2026-12-11，`solo/full-pipeline`）：WP1 记忆后端、TypeSafe Jev 客户端与 Smurfs 多角色交接适配器已升级至 v3（117/117 离线测试通过，含跨 session 融合、有界 DeepSearch 与 `make_smurfs_jev_agent`），并已完成三组真实实验闭环：** LongMemEval `pilot-10`（RQ1 + 消融）、受控跨角色 Update/No-Update 配对压力测试（RQ2）与检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑记录见 [`docs/engineering-log.md`](docs/engineering-log.md)，WP1 验收条目见 [`docs/team-handoff.md`](docs/team-handoff.md)。Windows 运行单测与 CLI 时请设置 `PYTHONUTF8=1`。
 
 ### 安装与离线运行
 

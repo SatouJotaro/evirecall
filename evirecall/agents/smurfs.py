@@ -57,6 +57,70 @@ RECOVERY_SYSTEM_PROMPT = (
 )
 RECOVERY_PROMPT_SHA256 = hashlib.sha256(RECOVERY_SYSTEM_PROMPT.encode("utf-8")).hexdigest()
 
+DEEPSEARCH_PLANNER_PROMPT = (
+    "You are the Planner role in an evidence-aware memory assistant.\n"
+    "The initial memory retrieval did not contain enough information to answer the user's question.\n"
+    "Generate up to 3 short lexical search queries (synonyms, related entities, concrete nouns, or alternate phrasings) "
+    "to search the local conversation history.\n"
+    'Return STRICT JSON only: {"queries": ["query 1", "query 2", "query 3"]}.'
+)
+DEEPSEARCH_PROMPT_SHA256 = hashlib.sha256(DEEPSEARCH_PLANNER_PROMPT.encode("utf-8")).hexdigest()
+
+_INSUFFICIENT_RE = re.compile(
+    r"not\s+enough\s+information|insufficient\s+information|does\s+not\s+(?:specify|mention|contain|provide)|"
+    r"cannot\s+(?:determine|answer)|no\s+(?:information|mention|record)|don't\s+have\s+enough\s+information|"
+    r"isn't\s+enough\s+information",
+    re.IGNORECASE,
+)
+
+
+def _looks_insufficient(answer: str) -> bool:
+    return bool(_INSUFFICIENT_RE.search(answer))
+
+
+def _parse_queries_json(text: str) -> list[str]:
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = re.sub(r"^```(?:json)?\s*", "", cleaned)
+        cleaned = re.sub(r"\s*```$", "", cleaned)
+    start = cleaned.find("{")
+    end = cleaned.rfind("}")
+    if start != -1 and end != -1 and end > start:
+        try:
+            parsed = json.loads(cleaned[start : end + 1])
+            if isinstance(parsed, dict) and isinstance(parsed.get("queries"), list):
+                return [q.strip()[:200] for q in parsed["queries"] if isinstance(q, str) and q.strip()][:3]
+        except ValueError:
+            pass
+    return []
+
+
+def _merge_evidence_within_budget(
+    primary: EvidencePacket,
+    extra: EvidencePacket,
+    budget: RetrievalBudget,
+    *,
+    route: str,
+) -> EvidencePacket:
+    """Merge extra DeepSearch items ahead of tail items while strictly respecting RetrievalBudget."""
+    combined: list[Any] = []
+    seen: set[str] = set()
+    used = 0
+    # Interleave: keep top half of primary + new extra items, then remaining primary.
+    half = max(1, budget.max_items // 2)
+    ordered = list(primary.items[:half]) + list(extra.items) + list(primary.items[half:])
+    for item in ordered:
+        if item.evidence_id in seen:
+            continue
+        if len(combined) >= budget.max_items:
+            break
+        if used + len(item.text) > budget.max_characters:
+            continue
+        seen.add(item.evidence_id)
+        combined.append(item)
+        used += len(item.text)
+    return EvidencePacket(tuple(combined), route=route)
+
 VerifyMode = Literal["selective", "always", "never"]
 
 
@@ -147,6 +211,7 @@ class SmurfsEvidenceAgent:
         transport: Transport | None = None,
         jev_client: JevClient | None = None,
         jev_stale_threshold: float = 0.5,
+        enable_deepsearch: bool = True,
     ) -> None:
         if verify_mode not in ("selective", "always", "never"):
             raise ContractError(f"Unsupported verify_mode: {verify_mode}")
@@ -155,6 +220,7 @@ class SmurfsEvidenceAgent:
         self._transport = transport
         self._jev_client = jev_client
         self.jev_stale_threshold = jev_stale_threshold
+        self.enable_deepsearch = bool(enable_deepsearch)
 
     def _active_config(self) -> OpenAICompatibleConfig:
         return self._config if self._config is not None else resolve_deepseek_config_from_env()
@@ -302,7 +368,8 @@ class SmurfsEvidenceAgent:
         elif self.verify_mode == "selective":
             should_verify, verify_reason = _needs_selective_verification(evidence)
 
-        # Optional Jev System One fast gate before LLM Verifier when JevClient is attached.
+        # Optional Jev System One fast gate before LLM Verifier / DeepSearch when JevClient is attached.
+        jev_insufficient = False
         if self._jev_client is not None and evidence.items and self.verify_mode != "never":
             jev_state = {
                 "question": task.query,
@@ -322,7 +389,7 @@ class SmurfsEvidenceAgent:
                 state=jev_state,
                 questions={
                     "stale_risk": "Does the draft answer rely on outdated or superseded evidence?",
-                    "supported": "Is the draft answer fully supported by the newest authoritative evidence?",
+                    "supported": "Is the draft answer fully supported by the retrieved evidence without missing facts?",
                 },
                 emit=emit,
                 role="verifier",
@@ -336,9 +403,69 @@ class SmurfsEvidenceAgent:
                 "supported_prob": support_prob,
                 "model_drift": jev_res.model_drift,
             })
-            if stale_prob >= self.jev_stale_threshold or support_prob < (1.0 - self.jev_stale_threshold):
+            if stale_prob >= self.jev_stale_threshold:
                 should_verify = True
                 verify_reason = f"jev_gate(stale={stale_prob:.2f},sup={support_prob:.2f})"
+            if support_prob < 0.7:
+                jev_insufficient = True
+
+        # 3b. Bounded 1-round DeepSearch when initial draft or Jev gate indicates insufficient evidence
+        #     (only when memory supports search_extra and recovery is enabled).
+        can_deepsearch = (
+            self.enable_deepsearch
+            and callable(getattr(memory, "search_extra", None))
+            and getattr(memory, "enable_recovery", True)
+            and (_looks_insufficient(draft_answer) or jev_insufficient)
+        )
+        if can_deepsearch:
+            plan_prompt = (
+                f"Question: {task.query}\n"
+                f"Initial draft answer: {draft_answer}\n"
+                "Generate up to 3 short lexical queries to find missing facts in local history."
+            )
+            plan_raw, plan_usage = self._chat_call(
+                config=config,
+                emit=emit,
+                role="planner",
+                operation="chat.completions.expand_query",
+                system_prompt=DEEPSEARCH_PLANNER_PROMPT,
+                prompt_sha256=DEEPSEARCH_PROMPT_SHA256,
+                user_prompt=plan_prompt,
+                max_tokens=128,
+            )
+            usages.append(plan_usage)
+            extra_queries = _parse_queries_json(plan_raw)
+            seen_ids = {sid for item in evidence.items for sid in item.source_ids}
+            extra_packet = (
+                memory.search_extra(extra_queries, exclude_ids=seen_ids, budget=budget)
+                if extra_queries
+                else EvidencePacket((), route="deepsearch-empty")
+            )
+            emit("planner", "smurfs.deepsearch", {
+                "queries": extra_queries,
+                "new_items": len(extra_packet.items),
+                "jev_triggered": jev_insufficient,
+            })
+            if extra_packet.items:
+                merged = _merge_evidence_within_budget(
+                    evidence, extra_packet, budget, route=f"{evidence.route}+deepsearch"
+                )
+                ds_prompt = format_evidence_for_prompt(task, merged)
+                ds_answer, ds_usage = self._chat_call(
+                    config=config,
+                    emit=emit,
+                    role="answer",
+                    operation="chat.completions.deepsearch_answer",
+                    system_prompt=ANSWER_SYSTEM_PROMPT,
+                    prompt_sha256=ANSWER_PROMPT_SHA256,
+                    user_prompt=ds_prompt,
+                )
+                usages.append(ds_usage)
+                draft_answer = ds_answer
+                final_answer = ds_answer
+                final_evidence = merged
+                evidence = merged
+                answer_prompt = ds_prompt
 
         emit("verifier", "smurfs.handoff", {
             "from_role": "answer",
@@ -438,3 +565,8 @@ def make_smurfs_agent() -> SmurfsEvidenceAgent:
 def make_smurfs_always_verify_agent() -> SmurfsEvidenceAgent:
     """Zero-argument top-level factory for always-verify SmurfsEvidenceAgent."""
     return SmurfsEvidenceAgent(verify_mode="always")
+
+
+def make_smurfs_jev_agent() -> SmurfsEvidenceAgent:
+    """Zero-argument top-level factory for SmurfsEvidenceAgent with TypeSafe Jev System One gate."""
+    return SmurfsEvidenceAgent(verify_mode="selective", jev_client=JevClient(), enable_deepsearch=True)
