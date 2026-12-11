@@ -47,6 +47,16 @@ CONDITIONS: list[dict[str, str]] = [
         "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
         "memory_backend": "evirecall.memory.tiered:make_evirecall_no_recovery_memory",
     },
+    {
+        "name": "evirecall-v3",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
+        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+    },
+    {
+        "name": "evirecall-v3-jev",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_jev_agent",
+        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+    },
 ]
 
 

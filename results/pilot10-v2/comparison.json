@@ -209,6 +209,76 @@
           "accuracy": 0.3333333333333333
         }
       }
+    },
+    {
+      "condition": "evirecall-v3",
+      "completed": 10,
+      "planned": 10,
+      "accuracy": 0.6,
+      "correct": 6,
+      "requests": 28,
+      "input_tokens": 46688,
+      "output_tokens": 1518,
+      "exec_cost_usd": 0.011742584000000002,
+      "judge_cost_usd": 0.00048608000000000006,
+      "wall_s": 340.19,
+      "per_category": {
+        "single-session-user": {
+          "n": 2,
+          "accuracy": 1.0
+        },
+        "single-session-preference": {
+          "n": 1,
+          "accuracy": 0.0
+        },
+        "single-session-assistant": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "multi-session": {
+          "n": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "knowledge-update": {
+          "n": 3,
+          "accuracy": 0.6666666666666666
+        }
+      }
+    },
+    {
+      "condition": "evirecall-v3-jev",
+      "completed": 10,
+      "planned": 10,
+      "accuracy": 0.7,
+      "correct": 7,
+      "requests": 42,
+      "input_tokens": 76110,
+      "output_tokens": 2000,
+      "exec_cost_usd": 0.006621579999999999,
+      "judge_cost_usd": 0.00047712000000000004,
+      "wall_s": 387.83,
+      "per_category": {
+        "single-session-user": {
+          "n": 2,
+          "accuracy": 1.0
+        },
+        "single-session-preference": {
+          "n": 1,
+          "accuracy": 0.0
+        },
+        "single-session-assistant": {
+          "n": 1,
+          "accuracy": 1.0
+        },
+        "multi-session": {
+          "n": 3,
+          "accuracy": 0.3333333333333333
+        },
+        "knowledge-update": {
+          "n": 3,
+          "accuracy": 1.0
+        }
+      }
     }
   ],
   "per_question": [
@@ -222,7 +292,9 @@
         "tiered-summary": true,
         "evirecall-full": true,
         "evirecall-no-validity": true,
-        "evirecall-no-recovery": true
+        "evirecall-no-recovery": true,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer this question. The retrieved evidence only contains conversations about rewriting weight-loss ",
@@ -230,7 +302,9 @@
         "tiered-summary": "Based on the retrieved memory, your most recent family trip was to **Paris** — mentioned on 2023/05/28 as having happened \"last month.\" (An earlier family trip ",
         "evirecall-full": "Based on the retrieved memory, the most recent family trip mentioned is to **Paris** (referenced on 2023/05/28). An earlier family trip to **Hawaii** is also me",
         "evirecall-no-validity": "Based on the retrieved memory, the most recent family trip mentioned is to **Paris** (referenced on 2023/05/28). An earlier mention (2023/05/26) refers to a fam",
-        "evirecall-no-recovery": "Based on the retrieved memory, your most recent family trip was to **Paris** — mentioned on 2023/05/28 as having happened \"last month,\" where you said your kids"
+        "evirecall-no-recovery": "Based on the retrieved memory, your most recent family trip was to **Paris** — mentioned on 2023/05/28 as having happened \"last month,\" where you said your kids",
+        "evirecall-v3": "Based on the retrieved memory, the most recent family trip mentioned is to **Paris** (referenced on 2023/05/28). An earlier family trip to **Hawaii** is also me",
+        "evirecall-v3-jev": "Based on the retrieved memory, the most recent family trip mentioned is to **Paris** (referenced on 2023/05/28). An earlier mention (2023/05/26) refers to a fam"
       }
     },
     {
@@ -243,7 +317,9 @@
         "tiered-summary": false,
         "evirecall-full": true,
         "evirecall-no-validity": true,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer this. The evidence contains unrelated conversations about website favorites features, motivati",
@@ -251,7 +327,9 @@
         "tiered-summary": "Based on the retrieved memory, you've accumulated enough points for **a single free night's stay** at any Hilton property (as of 2023/05/29). The evidence does ",
         "evirecall-full": "You have enough points for **two free night's stays** at any Hilton property (per your update on 2023/05/30).",
         "evirecall-no-validity": "Based on the retrieved memory, you have enough points for **two free night's stays** at any Hilton property (as stated on 2023/05/30). Note that an earlier stat",
-        "evirecall-no-recovery": "Based on the retrieved memory, you've accumulated enough points for **a single free night's stay** at any Hilton property (evidence [1], dated 2023/05/29). The "
+        "evirecall-no-recovery": "Based on the retrieved memory, you've accumulated enough points for **a single free night's stay** at any Hilton property (evidence [1], dated 2023/05/29). The ",
+        "evirecall-v3": "You have enough points for **two free night's stays** at any Hilton property (per your statement on 2023/05/30).",
+        "evirecall-v3-jev": "Based on the most recent evidence, you have accumulated enough points for **two free night's stays** at any Hilton property (stated on 2023/05/30). Note that an"
       }
     },
     {
@@ -264,7 +342,9 @@
         "tiered-summary": true,
         "evirecall-full": false,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": true
+        "evirecall-no-recovery": true,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer that. The retrieved evidence covers pottery, raku clay, watercolor painting framing, and displ",
@@ -272,7 +352,9 @@
         "tiered-summary": "You attended a production of **The Glass Menagerie** at the local community theater.",
         "evirecall-full": "The retrieved memory does not specify the name of the play you attended. You mentioned going to a play at the local community theater and being impressed by the",
         "evirecall-no-validity": "The retrieved memory does not specify the name of the play you attended. Evidence [1] mentions you went to a play at the local community theater and were impres",
-        "evirecall-no-recovery": "You attended a production of **The Glass Menagerie** at the local community theater."
+        "evirecall-no-recovery": "You attended a production of **The Glass Menagerie** at the local community theater.",
+        "evirecall-v3": "You attended a production of **The Glass Menagerie** at the local community theater.",
+        "evirecall-v3-jev": "You attended a production of **The Glass Menagerie** at the local community theater."
       }
     },
     {
@@ -285,7 +367,9 @@
         "tiered-summary": false,
         "evirecall-full": false,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": false,
+        "evirecall-v3-jev": false
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer this. The retrieved evidence is entirely about baby gifts, baby gyms, and playmats—it contains",
@@ -293,7 +377,9 @@
         "tiered-summary": "Based on the retrieved memory, I don't have enough information to suggest accessories for your photography setup. The evidence mentions that you use a Sony A7R ",
         "evirecall-full": "There isn't enough information in the retrieved memory to suggest accessories for your photography setup. The evidence mentions candle photography props/backdro",
         "evirecall-no-validity": "There is not enough information in the retrieved memory to suggest accessories for your photography setup. The evidence mentions candle photography props/backdr",
-        "evirecall-no-recovery": "There isn't enough information in the retrieved memory to suggest accessories for your photography setup. The evidence mentions you use a Sony A7R IV and discus"
+        "evirecall-no-recovery": "There isn't enough information in the retrieved memory to suggest accessories for your photography setup. The evidence mentions you use a Sony A7R IV and discus",
+        "evirecall-v3": "Based on the retrieved memory, there isn’t enough information to suggest accessories that complement your current photography setup. The evidence mentions photo",
+        "evirecall-v3-jev": "Based on the retrieved memory, there isn't enough information to suggest accessories for your photography setup. The evidence mentions a Sony 24-70mm f/2.8 lens"
       }
     },
     {
@@ -306,7 +392,9 @@
         "tiered-summary": false,
         "evirecall-full": true,
         "evirecall-no-validity": true,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer that. The retrieved conversations cover candle-making, macrame, and fabric crafts, but none me",
@@ -314,7 +402,9 @@
         "tiered-summary": "There is not enough information in the retrieved memory to answer that. None of the retrieved evidence mentions a game you beat last weekend.",
         "evirecall-full": "You finally beat the last boss in the **Dark Souls 3 DLC** last weekend.",
         "evirecall-no-validity": "You finally beat the last boss in the **Dark Souls 3 DLC** last weekend.",
-        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer that. The evidence mentions Dark Souls 3 and a Lakers game, but nothing indicates a game you \""
+        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer that. The evidence mentions Dark Souls 3 and a Lakers game, but nothing indicates a game you \"",
+        "evirecall-v3": "You finally beat the last boss in the **Dark Souls 3 DLC** last weekend.",
+        "evirecall-v3-jev": "You finally beat the last boss in the **Dark Souls 3 DLC** last weekend."
       }
     },
     {
@@ -327,7 +417,9 @@
         "tiered-summary": true,
         "evirecall-full": false,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": true
+        "evirecall-no-recovery": true,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer how many days you took social media breaks in total. The retrieved evidence only contains a co",
@@ -335,7 +427,9 @@
         "tiered-summary": "Based on the retrieved memory, you took a **10-day** social media break (mentioned at 14:59) and a **week-long** break (mentioned at 15:01). That totals **17 da",
         "evirecall-full": "There is not enough information in the retrieved memory to answer how many days you took social media breaks in total. The evidence only contains general advice",
         "evirecall-no-validity": "There is not enough information in the retrieved memory to answer how many days you took social media breaks in total. The evidence only contains general advice",
-        "evirecall-no-recovery": "Based on the retrieved memory, you took a **10-day break** and a **week-long (7-day) break** from social media — totaling **17 days**."
+        "evirecall-no-recovery": "Based on the retrieved memory, you took a **10-day break** and a **week-long (7-day) break** from social media — totaling **17 days**.",
+        "evirecall-v3": "You took two social media breaks: a **week-long break in mid-January** and a **10-day break in mid-February** — totaling **17 days**.",
+        "evirecall-v3-jev": "You took **17 days** total: a **7-day** break in mid-January and a **10-day** break in mid-February."
       }
     },
     {
@@ -348,7 +442,9 @@
         "tiered-summary": false,
         "evirecall-full": false,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": false,
+        "evirecall-v3-jev": false
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer this question. The retrieved evidence covers car buying, premium gas, and vehicle recommendati",
@@ -356,7 +452,9 @@
         "tiered-summary": "There is not enough information in the retrieved memory to answer how many bikes you serviced or planned to service in March. The evidence mentions bike racks a",
         "evirecall-full": "There is not enough information in the retrieved memory to answer how many bikes you serviced or planned to service in March. The evidence mentions bike mainten",
         "evirecall-no-validity": "There is not enough information in the retrieved memory to answer how many bikes you serviced or planned to service in March. The evidence mentions bike chain c",
-        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer how many bikes you serviced or planned to service in March. The evidence mentions bike racks a"
+        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer how many bikes you serviced or planned to service in March. The evidence mentions bike racks a",
+        "evirecall-v3": "Based on the retrieved memory, there is evidence of **one** bike being serviced or planned for service in March: the user's road bike, which was serviced at Ped",
+        "evirecall-v3-jev": "Based on the retrieved memory, you serviced or planned to service **one bike** in March: your road bike. It was serviced at Pedal Power on **March 10th** (brake"
       }
     },
     {
@@ -369,7 +467,9 @@
         "tiered-summary": false,
         "evirecall-full": true,
         "evirecall-no-validity": true,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": true,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer this. The retrieved evidence covers topics like semiconductor investment, sanctions, and nucle",
@@ -377,7 +477,9 @@
         "tiered-summary": "The retrieved memory only shows the start of that recommendation list (Duolingo, Rosetta Stone…), and it does not include the app that uses mnemonics for memori",
         "evirecall-full": "The app that uses mnemonics to help learners memorize words, phrases, and grammatical concepts is **Memrise**.",
         "evirecall-no-validity": "The app that uses mnemonics to help learners memorize words, phrases, and grammatical concepts is **Memrise**.",
-        "evirecall-no-recovery": "The retrieved memory does not contain enough information to answer this. The only relevant evidence is a truncated list of language app recommendations (Duoling"
+        "evirecall-no-recovery": "The retrieved memory does not contain enough information to answer this. The only relevant evidence is a truncated list of language app recommendations (Duoling",
+        "evirecall-v3": "The app that uses mnemonics to help learners memorize words, phrases, and grammatical concepts is **Memrise**.",
+        "evirecall-v3-jev": "The app that uses mnemonics to help learners memorize words and phrases is **Memrise**."
       }
     },
     {
@@ -390,7 +492,9 @@
         "tiered-summary": false,
         "evirecall-full": true,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": false,
+        "evirecall-v3-jev": true
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer what time you wake up on Saturday mornings. The evidence only mentions a suggested jog start t",
@@ -398,7 +502,9 @@
         "tiered-summary": "You wake up around **8:30 am on Saturdays**, based on your statement in the retrieved memory (2023/05/23). Note that you also mentioned a general weekend target",
         "evirecall-full": "Based on the retrieved memory, your stated goal is to wake up at **8:00 am on weekends** (including Saturday). However, your actual Saturday wake-up times have ",
         "evirecall-no-validity": "Based on the retrieved memory, your **desired** Saturday/weekend wake-up time is **8:00 am** (stated on 2023/05/23). However, your actual Saturday wake-ups have",
-        "evirecall-no-recovery": "You wake up around 8:30 am on Saturday mornings."
+        "evirecall-no-recovery": "You wake up around 8:30 am on Saturday mornings.",
+        "evirecall-v3": "Based on the retrieved memory, your stated goal is to wake up at **8:00 am on weekends** (evidence [3]). However, the evidence also notes that your actual Satur",
+        "evirecall-v3-jev": "Based on the retrieved memory, your stated goal is to wake up at **8:00 am on weekends** (including Saturday). However, your actual Saturday wake-up times have "
       }
     },
     {
@@ -411,7 +517,9 @@
         "tiered-summary": false,
         "evirecall-full": false,
         "evirecall-no-validity": false,
-        "evirecall-no-recovery": false
+        "evirecall-no-recovery": false,
+        "evirecall-v3": false,
+        "evirecall-v3-jev": false
       },
       "predictions": {
         "recent-history": "There is not enough information in the retrieved memory to answer how many siblings you have. The evidence discusses grief, mortality, and seeking a therapist, ",
@@ -419,7 +527,9 @@
         "tiered-summary": "There is not enough information in the retrieved memory to answer how many siblings you have. The retrieved evidence contains only unrelated math problems and d",
         "evirecall-full": "There is not enough information in the retrieved memory to answer how many siblings you have. The evidence consists of unrelated conversations about demographic",
         "evirecall-no-validity": "There is not enough information in the retrieved memory to answer how many siblings you have. The evidence contains unrelated conversations about demographics, ",
-        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer how many siblings you have. The retrieved evidence contains only unrelated math and demographi"
+        "evirecall-no-recovery": "There is not enough information in the retrieved memory to answer how many siblings you have. The retrieved evidence contains only unrelated math and demographi",
+        "evirecall-v3": "Based on the retrieved memory, you mentioned coming from a family with **3 sisters** [7]. That indicates at least 3 siblings, but the evidence doesn't state whe",
+        "evirecall-v3-jev": "Based on the retrieved memory, there is not enough information to determine your total number of siblings. The only relevant detail is in evidence [7], where yo"
       }
     }
   ]

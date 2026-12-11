@@ -1,36 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 370" width="720" height="370" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" width="720" height="440" role="img">
 <style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}</style>
-<rect width="720" height="370" fill="#ffffff"/>
+<rect width="720" height="440" fill="#ffffff"/>
 <text x="24" y="32" font-size="16" font-weight="600" fill="#191919">LongMemEval pilot-10: Overall Accuracy by Memory Condition</text>
 <text x="24" y="52" font-size="12" fill="#666666">Fixed DeepSeek answer model; budget = 8 items / 8,000 chars (n = 10 dev questions)</text>
-<line x1="185.0" y1="68" x2="185.0" y2="308" stroke="#cbd5e1" stroke-width="1"/>
-<text x="185.0" y="326" text-anchor="middle" font-size="11" fill="#666666">0%</text>
-<line x1="278.0" y1="68" x2="278.0" y2="308" stroke="#e5e7eb" stroke-width="1"/>
-<text x="278.0" y="326" text-anchor="middle" font-size="11" fill="#666666">20%</text>
-<line x1="371.0" y1="68" x2="371.0" y2="308" stroke="#e5e7eb" stroke-width="1"/>
-<text x="371.0" y="326" text-anchor="middle" font-size="11" fill="#666666">40%</text>
-<line x1="464.0" y1="68" x2="464.0" y2="308" stroke="#e5e7eb" stroke-width="1"/>
-<text x="464.0" y="326" text-anchor="middle" font-size="11" fill="#666666">60%</text>
-<line x1="557.0" y1="68" x2="557.0" y2="308" stroke="#e5e7eb" stroke-width="1"/>
-<text x="557.0" y="326" text-anchor="middle" font-size="11" fill="#666666">80%</text>
-<line x1="650.0" y1="68" x2="650.0" y2="308" stroke="#e5e7eb" stroke-width="1"/>
-<text x="650.0" y="326" text-anchor="middle" font-size="11" fill="#666666">100%</text>
-<text x="173" y="90.0" text-anchor="end" font-size="12" fill="#191919">EviRecall (Full v2)</text>
-<path d="M 185.0 74.0 L 413.5 74.0 Q 417.5 74.0 417.5 78.0 L 417.5 94.0 Q 417.5 98.0 413.5 98.0 L 185.0 98.0 Z" fill="#257de0"/>
-<text x="425.5" y="90.0" font-size="12" font-weight="500" fill="#191919">50% (5/10) · $0.0109</text>
-<text x="173" y="128.0" text-anchor="end" font-size="12" fill="#191919">BM25 (SQLite FTS5)</text>
-<path d="M 185.0 112.0 L 367.0 112.0 Q 371.0 112.0 371.0 116.0 L 371.0 132.0 Q 371.0 136.0 367.0 136.0 L 185.0 136.0 Z" fill="#94a3b8"/>
-<text x="379.0" y="128.0" font-size="12" font-weight="500" fill="#191919">40% (4/10) · $0.0056</text>
-<text x="173" y="166.0" text-anchor="end" font-size="12" fill="#191919">Ablation: -validity</text>
-<path d="M 185.0 150.0 L 367.0 150.0 Q 371.0 150.0 371.0 154.0 L 371.0 170.0 Q 371.0 174.0 367.0 174.0 L 185.0 174.0 Z" fill="#f47230"/>
-<text x="379.0" y="166.0" font-size="12" font-weight="500" fill="#191919">40% (4/10) · $0.0061</text>
-<text x="173" y="204.0" text-anchor="end" font-size="12" fill="#191919">Tiered Summary</text>
-<path d="M 185.0 188.0 L 320.5 188.0 Q 324.5 188.0 324.5 192.0 L 324.5 208.0 Q 324.5 212.0 320.5 212.0 L 185.0 212.0 Z" fill="#94a3b8"/>
-<text x="332.5" y="204.0" font-size="12" font-weight="500" fill="#191919">30% (3/10) · $0.0063</text>
-<text x="173" y="242.0" text-anchor="end" font-size="12" fill="#191919">Ablation: -recovery</text>
-<path d="M 185.0 226.0 L 320.5 226.0 Q 324.5 226.0 324.5 230.0 L 324.5 246.0 Q 324.5 250.0 320.5 250.0 L 185.0 250.0 Z" fill="#f47230"/>
-<text x="332.5" y="242.0" font-size="12" font-weight="500" fill="#191919">30% (3/10) · $0.0060</text>
-<text x="173" y="280.0" text-anchor="end" font-size="12" fill="#191919">Recent History</text>
-<text x="193.0" y="280.0" font-size="12" font-weight="500" fill="#191919">0% (0/10) · $0.0060</text>
-<text x="24" y="356" font-size="11" fill="#666666">Caveat: n = 10 pilot subset; judge = deepseek-flash (protocol variant). EviRecall v1 over-invalidation reference: 10% (1/10).</text>
+<line x1="195.0" y1="68" x2="195.0" y2="378" stroke="#cbd5e1" stroke-width="1"/>
+<text x="195.0" y="396" text-anchor="middle" font-size="11" fill="#666666">0%</text>
+<line x1="286.0" y1="68" x2="286.0" y2="378" stroke="#e5e7eb" stroke-width="1"/>
+<text x="286.0" y="396" text-anchor="middle" font-size="11" fill="#666666">20%</text>
+<line x1="377.0" y1="68" x2="377.0" y2="378" stroke="#e5e7eb" stroke-width="1"/>
+<text x="377.0" y="396" text-anchor="middle" font-size="11" fill="#666666">40%</text>
+<line x1="468.0" y1="68" x2="468.0" y2="378" stroke="#e5e7eb" stroke-width="1"/>
+<text x="468.0" y="396" text-anchor="middle" font-size="11" fill="#666666">60%</text>
+<line x1="559.0" y1="68" x2="559.0" y2="378" stroke="#e5e7eb" stroke-width="1"/>
+<text x="559.0" y="396" text-anchor="middle" font-size="11" fill="#666666">80%</text>
+<line x1="650.0" y1="68" x2="650.0" y2="378" stroke="#e5e7eb" stroke-width="1"/>
+<text x="650.0" y="396" text-anchor="middle" font-size="11" fill="#666666">100%</text>
+<text x="183" y="90.0" text-anchor="end" font-size="12" fill="#191919">EviRecall v3 + Jev</text>
+<path d="M 195.0 74.0 L 509.5 74.0 Q 513.5 74.0 513.5 78.0 L 513.5 94.0 Q 513.5 98.0 509.5 98.0 L 195.0 98.0 Z" fill="#257de0"/>
+<text x="521.5" y="90.0" font-size="12" font-weight="500" fill="#191919">70% (7/10) · $0.0066</text>
+<text x="183" y="128.0" text-anchor="end" font-size="12" fill="#191919">EviRecall v3 (DeepSearch)</text>
+<path d="M 195.0 112.0 L 464.0 112.0 Q 468.0 112.0 468.0 116.0 L 468.0 132.0 Q 468.0 136.0 464.0 136.0 L 195.0 136.0 Z" fill="#00b894"/>
+<text x="476.0" y="128.0" font-size="12" font-weight="500" fill="#191919">60% (6/10) · $0.0117</text>
+<text x="183" y="166.0" text-anchor="end" font-size="12" fill="#191919">EviRecall v2 (base)</text>
+<path d="M 195.0 150.0 L 418.5 150.0 Q 422.5 150.0 422.5 154.0 L 422.5 170.0 Q 422.5 174.0 418.5 174.0 L 195.0 174.0 Z" fill="#6aabf1"/>
+<text x="430.5" y="166.0" font-size="12" font-weight="500" fill="#191919">50% (5/10) · $0.0109</text>
+<text x="183" y="204.0" text-anchor="end" font-size="12" fill="#191919">BM25 (SQLite FTS5)</text>
+<path d="M 195.0 188.0 L 373.0 188.0 Q 377.0 188.0 377.0 192.0 L 377.0 208.0 Q 377.0 212.0 373.0 212.0 L 195.0 212.0 Z" fill="#94a3b8"/>
+<text x="385.0" y="204.0" font-size="12" font-weight="500" fill="#191919">40% (4/10) · $0.0056</text>
+<text x="183" y="242.0" text-anchor="end" font-size="12" fill="#191919">Ablation: -validity</text>
+<path d="M 195.0 226.0 L 373.0 226.0 Q 377.0 226.0 377.0 230.0 L 377.0 246.0 Q 377.0 250.0 373.0 250.0 L 195.0 250.0 Z" fill="#f47230"/>
+<text x="385.0" y="242.0" font-size="12" font-weight="500" fill="#191919">40% (4/10) · $0.0061</text>
+<text x="183" y="280.0" text-anchor="end" font-size="12" fill="#191919">Tiered Summary</text>
+<path d="M 195.0 264.0 L 327.5 264.0 Q 331.5 264.0 331.5 268.0 L 331.5 284.0 Q 331.5 288.0 327.5 288.0 L 195.0 288.0 Z" fill="#94a3b8"/>
+<text x="339.5" y="280.0" font-size="12" font-weight="500" fill="#191919">30% (3/10) · $0.0063</text>
+<text x="183" y="318.0" text-anchor="end" font-size="12" fill="#191919">Ablation: -recovery</text>
+<path d="M 195.0 302.0 L 327.5 302.0 Q 331.5 302.0 331.5 306.0 L 331.5 322.0 Q 331.5 326.0 327.5 326.0 L 195.0 326.0 Z" fill="#f47230"/>
+<text x="339.5" y="318.0" font-size="12" font-weight="500" fill="#191919">30% (3/10) · $0.0060</text>
+<text x="183" y="356.0" text-anchor="end" font-size="12" fill="#191919">Recent History</text>
+<text x="203.0" y="356.0" font-size="12" font-weight="500" fill="#191919">0% (0/10) · $0.0060</text>
+<text x="24" y="426" font-size="11" fill="#666666">Caveat: n = 10 pilot subset; judge = deepseek-flash (protocol variant). EviRecall v1 over-invalidation reference: 10% (1/10).</text>
 </svg>

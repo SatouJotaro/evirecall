@@ -90,9 +90,11 @@ def _svg_wrap(width: int, height: int, body: list[str]) -> str:
 
 
 def plot_fig1_pilot10(pilot10_data: dict[str, Any]) -> Path:
-    """Horizontal bar chart: LongMemEval pilot-10 accuracy across baselines, EviRecall, and ablations."""
+    """Horizontal bar chart: LongMemEval pilot-10 accuracy across baselines, EviRecall v3+Jev, and ablations."""
     order = [
-        ("evirecall-full", "EviRecall (Full v2)", BLUE),
+        ("evirecall-v3-jev", "EviRecall v3 + Jev", BLUE),
+        ("evirecall-v3", "EviRecall v3 (DeepSearch)", AQUA),
+        ("evirecall-full", "EviRecall v2 (base)", "#6aabf1"),
         ("bm25", "BM25 (SQLite FTS5)", MUTED_BAR),
         ("evirecall-no-validity", "Ablation: -validity", ORANGE),
         ("tiered-summary", "Tiered Summary", MUTED_BAR),
@@ -100,9 +102,10 @@ def plot_fig1_pilot10(pilot10_data: dict[str, Any]) -> Path:
         ("recent-history", "Recent History", MUTED_BAR),
     ]
     by_cond = {c["condition"]: c for c in pilot10_data["conditions"]}
+    order = [item for item in order if item[0] in by_cond]
 
-    w, h = 720, 370
-    left, right, top, bottom = 185, 650, 74, 308
+    w, h = 720, 440
+    left, right, top, bottom = 195, 650, 74, 378
     chart_w = right - left
     bar_h = 24
     gap = 14

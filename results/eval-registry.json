@@ -5,7 +5,7 @@
     {
       "eval_id": "pilot10-v2",
       "archived_date": "2026-12-11",
-      "git_commit": "761c579",
+      "git_commit": "810d189",
       "dataset": "LongMemEval_S cleaned (pilot-10 dev subset, n=10)",
       "answer_model": "deepseek-chat (actual: deepseek-flash)",
       "judge": "deepseek-flash (protocol_variant)",
@@ -17,7 +17,7 @@
     {
       "eval_id": "stress-v1",
       "archived_date": "2026-12-11",
-      "git_commit": "761c579",
+      "git_commit": "810d189",
       "dataset": "Controlled Cross-Role Update/No-Update Stress Suite (10 pairs = 20 episodes)",
       "answer_model": "deepseek-chat (actual: deepseek-flash)",
       "judge": "deterministic offline scorer",
@@ -29,7 +29,7 @@
     {
       "eval_id": "rq3-budget-v1",
       "archived_date": "2026-12-11",
-      "git_commit": "761c579",
+      "git_commit": "810d189",
       "dataset": "RQ3 Budget Sensitivity on LongMemEval pilot-10 (n=10)",
       "answer_model": "deepseek-chat (actual: deepseek-flash)",
       "judge": "deepseek-flash (protocol_variant)",
