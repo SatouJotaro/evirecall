@@ -1,0 +1,287 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=254mm,paperheight=142.875mm,margin=10mm,top=8mm,bottom=8mm]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{array}
+
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{coral}{HTML}{DC2626}
+\definecolor{slate}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{cardbg}{HTML}{F8FAFC}
+\definecolor{border}{HTML}{CBD5E1}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\newcommand{\slideheader}[3]{%
+  \noindent\begin{minipage}{\textwidth}
+    {\fontsize{10}{12}\selectfont\bfseries\color{teal}#1 \hfill \color{muted}Slide #2 / 7}\par
+    \vspace{1mm}
+    {\fontsize{21}{24}\selectfont\bfseries\color{navy}#3}\par
+    \vspace{1.2mm}
+    \textcolor{accent}{\rule{\textwidth}{1.5pt}}
+  \end{minipage}\par\vspace{3.5mm}%
+}
+
+\newcommand{\slidefooter}{%
+  \vfill
+  \noindent\textcolor{border}{\rule{\textwidth}{0.6pt}}\par
+  \vspace{1mm}
+  {\fontsize{8.5}{10}\selectfont\color{muted}EviRecall \;\textbar\; CSC5051 / CSC6052 / MDS5110 NLP Fall 2026 \;\textbar\; CUHK-Shenzhen \hfill \texttt{github.com/SatouJotaro/evirecall}}%
+}
+
+\newcommand{\kpi}[3]{%
+  \fcolorbox{#1}{cardbg}{%
+    \begin{minipage}{\dimexpr0.235\textwidth-2\fboxsep-2\fboxrule\relax}
+      \centering
+      \vspace{2.5mm}
+      {\fontsize{22}{25}\selectfont\bfseries\color{#1}#2}\par
+      \vspace{1.2mm}
+      {\fontsize{9.5}{12}\selectfont\bfseries\color{navy}#3}\par
+      \vspace{2.5mm}
+    \end{minipage}%
+  }%
+}
+
+\begin{document}
+\setlength{\fboxsep}{5pt}
+\setlength{\fboxrule}{1pt}
+
+% ==================== SLIDE 1: TITLE ====================
+\colorbox{navy}{%
+  \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}
+    \vspace{5mm}
+    \hspace{6mm}{\fontsize{10.5}{13}\selectfont\bfseries\color{teal!60!white}CSC5051 / CSC6052 / MDS5110 NATURAL LANGUAGE PROCESSING \;\textbar\; FALL 2026 \;\textbar\; CUHK-SHENZHEN}\par
+    \vspace{4mm}
+    \hspace{6mm}{\fontsize{28}{32}\selectfont\bfseries\color{white}EviRecall: Provenance-Governed Tiered Memory}\par
+    \hspace{6mm}{\fontsize{22}{26}\selectfont\bfseries\color{white}\& Dual-Process Verification for Multi-Agent LLMs}\par
+    \vspace{5mm}
+    \hspace{6mm}{\fontsize{12.5}{16}\selectfont\color{white!85!black}\textbf{Bijun Zeng} (226020337) \quad\textbf{Chengyu Tang} (226010320) \quad\textbf{Xiaochen Bai} (225040170)}\par
+    \hspace{6mm}{\fontsize{10}{13}\selectfont\color{teal!45!white}\texttt{github.com/SatouJotaro/evirecall} \;\textbar\; Frozen v4 Snapshot \texttt{b007e92} \;\textbar\; 125/125 Unit Tests}\par
+    \vspace{5mm}
+  \end{minipage}%
+}
+
+\vspace{4mm}
+\begin{center}
+  \fcolorbox{accent}{cardbg}{%
+    \begin{minipage}{0.96\textwidth}
+      \centering\vspace{2mm}
+      {\fontsize{13.5}{17}\selectfont\bfseries\color{navy}Core Thesis: \textcolor{accent}{Retrieval authorizes inspection, not use.}}\par
+      \vspace{1mm}
+      {\fontsize{10.5}{14}\selectfont\color{slate}Long-horizon multi-agent systems fail from \textbf{lossy summary compression} AND \textbf{stale cross-role false consensus}. Grounding requires immutable raw turns, authority-aware validity governance, and selective System One verification.}
+      \vspace{2mm}
+    \end{minipage}%
+  }
+\end{center}
+
+\vspace{3.5mm}
+\kpi{accent}{76.5\% / 77.8\%}{LongMemEval Test-102\\(+8.8\,pp vs BM25, $p=0.049$)}\hfill
+\kpi{teal}{$\kappa = 0.885$}{Dual-Provider Judge\\(94.2\% on 816 judgments)}\hfill
+\kpi{amber}{$-40.7\%$}{Verifier Calls Saved\\(51 vs 86 via Jev Gate)}\hfill
+\kpi{coral}{100\% / 0\%}{Stress v2 Upd / Stale\\(Summaries drop to 0\%)}
+
+\newpage
+
+% ==================== SLIDE 2: ARCHITECTURE ====================
+\slideheader{METHODOLOGY (0:25 -- 1:10)}{2}{EviRecall Architecture: Tiered Ledger + Dual-Process Gate}
+
+{\centering
+  \includegraphics[width=0.67\textwidth]{../../results/figures/fig0_architecture.pdf}\par
+}
+
+\vspace{2mm}
+\begin{minipage}[t]{0.315\textwidth}
+  \fcolorbox{accent}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{accent}1. Provenance \& Authority}\\
+    {\fontsize{9.5}{12.5}\selectfont Append-only SQLite FTS5 raw turns + authority bit ($\alpha=1$ user/env vs $\alpha=0$ planner/exec) + pointer-linked summaries.}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \fcolorbox{teal}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{teal}2. Fusion + DeepSearch}\\
+    {\fontsize{9.5}{12.5}\selectfont Slot-quota raw/summary fusion, $\pm 1$ neighbor recovery, superseded filtering, and multi-hop entity/date DeepSearch.}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.315\textwidth}
+  \fcolorbox{amber}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{13}\selectfont\bfseries\color{amber}3. Jev Gate $\rightarrow$ Verifier}\\
+    {\fontsize{9.5}{12.5}\selectfont TypeSafe \texttt{jev-1.14.0} System One bypasses verifier on low-risk queries (\textbf{-41\%}) and escalates targeted raw recovery on conflict.}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+\newpage
+
+% ==================== SLIDE 3: RQ1 MAIN RESULTS ====================
+\slideheader{RQ1: LONG-HORIZON ACCURACY (1:10 -- 1:55)}{3}{Held-Out LongMemEval\_S Test ($N=102$, Dual-Provider Judged)}
+
+\begin{minipage}[t]{0.55\textwidth}
+\vspace{0pt}
+  \includegraphics[width=\linewidth]{../../results/figures/fig1_test102_ablation.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.43\textwidth}
+\vspace{0pt}
+  \includegraphics[width=\linewidth]{../../results/figures/fig2_test102_categories.pdf}
+  \vspace{2mm}
+  \fcolorbox{accent}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10}{13.5}\selectfont
+    \textbf{Protocol:} Fixed DeepSeek (\texttt{deepseek-flash}), 8 items / 8k chars, zero test tuning, 0/816 failures.\par
+    \textbf{Result:} \textbf{76.5\% micro / 77.8\% macro} vs BM25 67.6\% (\textbf{+8.8\,pp}, exact McNemar $p=0.049$).\par
+    \textbf{Cross-Provider Check:} Independent TypeSafe \texttt{jev-1.14.0} judge agrees on \textbf{94.2\%} ($\kappa=0.885$), preserving rankings.\par
+    \textbf{Top Gains:} \texttt{temporal-reasoning} \textbf{+21.7\,pp} (87.0\% vs 65.2\%); \texttt{multi-session} \textbf{+10.0\,pp}.}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+\newpage
+
+% ==================== SLIDE 4: ABLATIONS & JEV EFFICIENCY ====================
+\slideheader{RQ1: CONTROLLED ABLATIONS (1:55 -- 2:30)}{4}{Every Architectural Component Contributes Quantifiably}
+
+\vspace{2mm}
+\begin{center}
+\fontsize{9.5}{13}\selectfont
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+\textbf{Condition (Test $N=102$)} & \textbf{DS Micro} & \textbf{DS Macro} & \textbf{Jev Micro} & \textbf{$\kappa$} & \textbf{GoldRec} & \textbf{Verif} & \textbf{Billed \$} & \textbf{Uncached \$} & \textbf{McNemar $p$} \\
+\midrule
+\texttt{recent-history}         & 9.8\%  & 11.4\% & 5.9\%  & 0.730 & 3.9\%  &  0 & 0.0603 & 0.0603 & $1.2\times 10^{-19}$ \\
+\texttt{tiered-summary}         & 36.3\% & 38.4\% & 29.4\% & 0.845 & 78.4\% &  0 & 0.0607 & 0.0636 & $5.8\times 10^{-9}$  \\
+\texttt{bm25} (SQLite FTS5)     & 67.6\% & 69.8\% & 61.8\% & 0.872 & 83.3\% &  0 & 0.0623 & 0.0623 & \textbf{0.0490}      \\
+\midrule
+\texttt{evirecall-no-recovery}  & 35.3\% & 38.0\% & 26.5\% & 0.795 & 78.4\% &  0 & 0.0605 & 0.0637 & $1.3\times 10^{-9}$  \\
+\texttt{evirecall-no-deepsearch}& 68.6\% & 70.5\% & 62.7\% & 0.870 & 84.3\% & 83 & 0.0339 & 0.0952 & \textbf{0.0386}      \\
+\texttt{evirecall-no-validity}  & 71.6\% & 72.0\% & 70.6\% & 0.928 & 87.3\% & 28 & 0.0982 & 0.1034 & 0.1797               \\
+\texttt{evirecall-no-jev}       & \textbf{76.5\%} & 76.6\% & \textbf{72.5\%} & 0.845 & 90.2\% & 86 & 0.0585 & 0.1176 & 1.0000      \\
+\textbf{\texttt{evirecall-full} (+Jev)} & \textbf{76.5\%} & \textbf{77.8\%} & 70.6\% & 0.850 & \textbf{91.2\%} & \textbf{51} & 0.1160 & 0.1210 & --- \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\vspace{4mm}
+\begin{minipage}[t]{0.485\textwidth}
+  \fcolorbox{coral}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{14}\selectfont\bfseries\color{coral}Lossless Grounding \& Multi-Hop Recall}\par
+    {\fontsize{9.8}{13.5}\selectfont
+    $\bullet$ \textbf{-Raw Recovery:} \textbf{$-41.2$\,pp} collapse despite 95.1\% any-session recall $\Rightarrow$ summaries route, raw turns ground.\par
+    $\bullet$ \textbf{-DeepSearch:} \textbf{$-7.8$\,pp} ($p=0.039$); GoldRec drops 91.2\% $\rightarrow$ 84.3\%.\par
+    $\bullet$ \textbf{-Validity:} \textbf{$-4.9$\,pp} micro / \textbf{$-5.8$\,pp} macro.}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  \fcolorbox{teal}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{14}\selectfont\bfseries\color{teal}System One Efficiency (TypeSafe Jev)}\par
+    {\fontsize{9.8}{13.5}\selectfont
+    $\bullet$ Bypasses LLM verifier on \textbf{67/102} low-risk episodes.\par
+    $\bullet$ Cuts verifier calls by \textbf{40.7\%} (51 vs 86 for \texttt{-jev}).\par
+    $\bullet$ Triggers 22 targeted DeepSearch expansions lifting \texttt{SS-Pref} (+9.1\,pp) \& \texttt{SS-Asst} (+7.7\,pp) at \textbf{\$0.0012/question} uncached.}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+\newpage
+
+% ==================== SLIDE 5: RQ2 STRESS SUITE V2 ====================
+\slideheader{RQ2: CROSS-ROLE STALENESS (2:30 -- 3:05)}{5}{Stress Suite v2 ($N=40$): Solving Truncation \& Implicit Conflict}
+
+\begin{minipage}[t]{0.60\textwidth}
+\vspace{0pt}
+  \includegraphics[width=\linewidth]{../../results/figures/fig3_stress_v2.pdf}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.38\textwidth}
+\vspace{0pt}
+  \fcolorbox{coral}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{14}\selectfont\bfseries\color{coral}Two Orthogonal Failure Modes}\par
+    \vspace{1mm}
+    {\fontsize{9.8}{13.5}\selectfont
+    \textbf{1. Summary-Truncation Collapse:}\\
+    \texttt{tiered-summary} \& \texttt{-recovery} fall to \textbf{0\%} (0/5) on \texttt{long\_update\_truncation} (25\% stale propagation) when updates sit late in verbose turns.\par
+    \vspace{2mm}
+    \textbf{2. Implicit Conflict Override:}\\
+    \texttt{bm25} \& \texttt{-validity} drop to \textbf{80\%} on \texttt{implicit\_conflict} as late non-authoritative echoes confuse implicit corrections.\par
+    \vspace{2mm}
+    \textbf{EviRecall Full:}\\
+    \textbf{100\% update / 100\% no-update / 0\% stale propagation}, with \textbf{37\% fewer verifier calls} than \texttt{-jev} (17 vs 27).}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+\newpage
+
+% ==================== SLIDE 6: RQ3 SCALING & CACHE NORMALIZATION ====================
+\slideheader{RQ3: SYSTEMS SCALING \& COST (3:05 -- 3:35)}{6}{8k Budget Sweet Spot, $1.6\times$ Speedup \& KV-Cache Normalization}
+
+{\centering
+  \includegraphics[width=0.59\textwidth]{../../results/figures/fig4_rq3_budget_cost.pdf}\par
+}
+
+\vspace{1mm}
+\begin{minipage}[t]{0.485\textwidth}
+  \fcolorbox{accent}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10}{13.5}\selectfont\bfseries\color{accent}Budget Sensitivity ($N=24$ Stratified Test)}\par
+    {\fontsize{9.5}{13}\selectfont
+    $\bullet$ At 4k chars: EviRecall ties BM25 (62.5\%).\\
+    $\bullet$ At 8k chars: EviRecall jumps to \textbf{75.0\%} vs BM25 66.7\%.\\
+    $\bullet$ At 16k chars: BM25 \emph{degrades} to 62.5\% from raw noise; EviRecall stays rock-solid at \textbf{75.0\%}.}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.485\textwidth}
+  \fcolorbox{teal}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10}{13.5}\selectfont\bfseries\color{teal}Concurrency \& Cache-Neutral Accounting}\par
+    {\fontsize{9.5}{13}\selectfont
+    $\bullet$ $w=1 \rightarrow 4$ boosts throughput \textbf{1.6$\times$} (33.1 $\rightarrow$ 52.7 tasks/min) with batch fsync \& $O(\Delta)$ tail checks.\\
+    $\bullet$ Sequential KV-caching dropped billed cost \textbf{4.5$\times$} (\$0.0065 $\rightarrow$ \$0.0014); \texttt{uncached\_cost\_usd} stays invariant (\textbf{\$0.0074}).}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+\newpage
+
+% ==================== SLIDE 7: ERROR ANALYSIS & TAKEAWAY ====================
+\slideheader{WP2 ERROR ANALYSIS \& TAKEAWAYS (3:35 -- 4:00)}{7}{Where Errors Drop, Honest Limits \& Next Steps}
+
+\begin{minipage}[t]{0.48\textwidth}
+\vspace{0pt}
+  {\fontsize{10.5}{13}\selectfont\bfseries\color{navy}Offline WP2 Error Taxonomy ($N=102$)}\par
+  \vspace{2mm}
+  \fontsize{9}{12.5}\selectfont
+  \begin{tabular}{lrrrrr}
+    \toprule
+    \textbf{Error Bucket} & \textbf{BM25} & \textbf{Sum.} & \textbf{-DS} & \textbf{-Val} & \textbf{Full} \\
+    \midrule
+    Abstention False Neg. & 23 & 50 & 24 & 15 & \textbf{10} \\
+    Retrieval Miss & 2 & 7 & 2 & 5 & 5 \\
+    Multi-Session Agg. & 3 & 1 & 2 & 4 & \textbf{1} \\
+    Knowledge-Update Stale & 3 & 1 & 0 & 1 & 3 \\
+    Answer / Temporal / FP & 2 & 6 & 4 & 4 & 5 \\
+    \midrule
+    \textbf{Total Errors / 102} & 33 & 65 & 32 & 29 & \textbf{24} \\
+    \bottomrule
+  \end{tabular}
+  \vspace{3mm}
+  \fcolorbox{accent}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{9.2}{12.5}\selectfont
+    \textbf{Case Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts for TikTok).}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}
+\vspace{0pt}
+  \fcolorbox{navy}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
+    {\fontsize{10.5}{14}\selectfont\bfseries\color{navy}Key Takeaways \& Honest Limitations}\par
+    {\fontsize{9.6}{13.5}\selectfont
+    \textbf{1.} Lossless raw recovery (+41.2\,pp) + DeepSearch (+7.8\,pp) + validity governance (+4.9\,pp; 0\% stale prop) beat BM25 significantly ($p=0.049$).\par
+    \textbf{2.} Jev System One cuts LLM verifier calls by \textbf{40.7\%} while lifting macro accuracy.\par
+    \textbf{3.} Always report \texttt{uncached\_cost\_usd} alongside billed cost.\par
+    \vspace{1.5mm}
+    \textbf{Remaining Limits:} Lexical FTS5 ceiling on paraphrased \texttt{multi-session} (50\%); 3 subtle updates where Jev bypassed verifier (81.8\% \texttt{-jev} vs 72.7\% Full); short horizon on Stress v2.\par
+    \vspace{1.5mm}
+    \textbf{Thank you! Questions?}}
+  \end{minipage}}
+\end{minipage}
+\slidefooter
+
+\end{document}

@@ -1,0 +1,215 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=594mm,paperheight=841mm,margin=13mm]{geometry}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{array}
+
+\definecolor{navy}{HTML}{0F172A}
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{teal}{HTML}{0D9488}
+\definecolor{amber}{HTML}{D97706}
+\definecolor{coral}{HTML}{DC2626}
+\definecolor{slate}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{cardbg}{HTML}{F8FAFC}
+\definecolor{border}{HTML}{CBD5E1}
+\definecolor{highlightbg}{HTML}{EFF6FF}
+\definecolor{tealbg}{HTML}{F0FDFA}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% Reusable poster card macro
+\newcommand{\postercard}[3]{%
+  \fcolorbox{#1}{cardbg}{%
+    \begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \vspace{1mm}
+      {\fontsize{21}{25}\selectfont\bfseries\color{#1}#2}\par
+      \vspace{1.2mm}
+      \textcolor{#1}{\rule{\linewidth}{1.4pt}}\par
+      \vspace{2mm}
+      {\fontsize{14.5}{18.5}\selectfont\color{navy}#3}
+      \vspace{1mm}
+    \end{minipage}%
+  }%
+}
+
+\newcommand{\kpibox}[3]{%
+  \fcolorbox{#1}{white}{%
+    \begin{minipage}{\dimexpr0.238\textwidth-2\fboxsep-2\fboxrule\relax}
+      \centering
+      \vspace{2mm}
+      {\fontsize{33}{37}\selectfont\bfseries\color{#1}#2}\par
+      \vspace{1.5mm}
+      {\fontsize{13.5}{17}\selectfont\bfseries\color{navy}#3}\par
+      \vspace{2mm}
+    \end{minipage}%
+  }%
+}
+
+\begin{document}
+\setlength{\fboxsep}{6.5pt}
+\setlength{\fboxrule}{1.3pt}
+
+% ================= HEADER BANNER =================
+\colorbox{navy}{%
+  \begin{minipage}{\dimexpr\textwidth-2\fboxsep\relax}
+    \vspace{4mm}
+    \begin{minipage}{0.76\textwidth}
+      \hspace{4mm}{\fontsize{14}{18}\selectfont\bfseries\color{teal!60!white}CSC5051 / CSC6052 / MDS5110 NATURAL LANGUAGE PROCESSING \;\textbar\; CUHK-SHENZHEN \;\textbar\; FALL 2026}\par
+      \vspace{3mm}
+      \hspace{4mm}{\fontsize{40}{45}\selectfont\bfseries\color{white}EviRecall: Provenance-Governed Tiered Memory}\par
+      \hspace{4mm}{\fontsize{30}{35}\selectfont\bfseries\color{white}\& Dual-Process Verification for Multi-Agent LLMs}\par
+      \vspace{3mm}
+      \hspace{4mm}{\fontsize{17}{21}\selectfont\color{white!85!black}\textbf{Bijun Zeng} (226020337) \quad\textbf{Chengyu Tang} (226010320) \quad\textbf{Xiaochen Bai} (225040170)}\par
+      \hspace{4mm}{\fontsize{14}{18}\selectfont\color{teal!45!white}\texttt{github.com/SatouJotaro/evirecall} \;\textbar\; Frozen v4 Snapshot \texttt{b007e92} \;\textbar\; 125/125 Unit Tests Passing}
+    \end{minipage}\hfill
+    \begin{minipage}{0.21\textwidth}
+      \centering
+      \fcolorbox{teal}{navy!85!white}{%
+        \begin{minipage}{0.92\linewidth}
+          \centering
+          \vspace{2mm}
+          {\fontsize{13.5}{17}\selectfont\bfseries\color{teal!60!white}KEY THESIS}\par
+          \vspace{1.5mm}
+          {\fontsize{14}{18.5}\selectfont\color{white}Retrieval authorizes \textbf{inspection}, not \textbf{use}. Grounding requires immutable raw turns, authority-aware validity, and selective verification.}
+          \vspace{2mm}
+        \end{minipage}%
+      }
+    \end{minipage}
+    \vspace{4mm}
+  \end{minipage}%
+}
+
+\vspace{4.5mm}
+
+% ================= KPI STRIP =================
+\kpibox{accent}{76.5\% / 77.8\%}{LongMemEval Test-102 Micro / Macro\\(+8.8\,pp vs BM25, $p=0.049$)}\hfill
+\kpibox{teal}{$\kappa = 0.885$}{Cross-Provider Judge Agreement\\(94.2\% across 816 judgments)}\hfill
+\kpibox{amber}{$-40.7\%$}{LLM Verifier Calls Saved by Jev\\(51 vs 86 calls; +1.2\,pp Macro)}\hfill
+\kpibox{coral}{100\% / 0\%}{Stress v2 Update Acc / Stale Prop\\(Summaries collapse to 0\%)}
+
+\vspace{4.5mm}
+
+% ================= FULL-WIDTH ARCHITECTURE =================
+\postercard{accent}{1. Problem Motivation \& EviRecall Architecture}{%
+  \begin{minipage}{0.36\linewidth}
+    \textbf{Why Long-Horizon Multi-Agent Memory Fails:}
+    \begin{itemize}
+      \item \textbf{Compression Loss:} Summarizing 400--600 turns discards exact dates, entities, and late-turn updates, causing over-cautious abstention (\textbf{50/102} errors on Tiered Summary).
+      \item \textbf{Cross-Role False Consensus:} After an authoritative user/env update, downstream planner/executor echoes repeat the old value and outrank or bury the update.
+      \item \textbf{Verification Overhead:} Running an LLM verifier on every query doubles latency/cost and risks over-correction.
+    \end{itemize}
+    \textbf{EviRecall Solution:} Training-free SQLite FTS5 raw ledger + tiered summaries + deterministic validity tags + DeepSearch + TypeSafe \texttt{jev-1.14.0} System One gate driving conditional Smurfs verification.
+  \end{minipage}\hfill
+  \begin{minipage}{0.62\linewidth}
+    \centering
+    \includegraphics[width=0.92\linewidth]{../../results/figures/fig0_architecture.pdf}
+  \end{minipage}
+}
+
+\vspace{4.5mm}
+
+% ================= TWO-COLUMN MAIN RESULTS =================
+\begin{minipage}[t]{0.492\textwidth}
+\vspace{0pt}
+  \postercard{accent}{2. RQ1: Held-Out LongMemEval Test ($N=102$)}{%
+    Fixed DeepSeek answerer (\texttt{deepseek-flash}), 8 items / 8,000 chars, zero test tuning, 0 failed episodes across 816 runs. Primary DeepSeek official-prompt judge cross-validated by TypeSafe \texttt{jev-1.14.0}.
+
+    \vspace{2mm}
+    \centering
+    \includegraphics[width=0.88\linewidth]{../../results/figures/fig1_test102_ablation.pdf}
+
+    \vspace{2mm}
+    \includegraphics[width=0.88\linewidth]{../../results/figures/fig2_test102_categories.pdf}
+    \raggedright
+
+    \vspace{2mm}
+    \textbf{Ablation Takeaways (Exact McNemar vs Full):}
+    \begin{itemize}
+      \item \textbf{-Raw Recovery:} collapses \textbf{$-41.2$\,pp} ($p=1.3\times 10^{-9}$) even with 95.1\% any-session recall $\Rightarrow$ summaries route, raw turns ground.
+      \item \textbf{-DeepSearch:} drops \textbf{$-7.8$\,pp} ($p=0.039$); drives \textbf{+21.7\,pp} on \texttt{temporal-reasoning} (87.0\% vs 65.2\%) and \textbf{+10.0\,pp} on \texttt{multi-session}.
+      \item \textbf{-Validity:} drops \textbf{$-4.9$\,pp} micro / \textbf{$-5.8$\,pp} macro.
+      \item \textbf{Jev System One Gate:} bypasses verification on 67/102 episodes (\textbf{$-40.7\%$} verifier calls: 51 vs 86) while lifting macro accuracy (77.8\% vs 76.6\%) at \$0.0012/question uncached.
+    \end{itemize}
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\textwidth}
+\vspace{0pt}
+  \postercard{coral}{3. RQ2: Cross-Role Staleness Stress Suite v2 ($N=40$)}{%
+    20 paired \texttt{update}/\texttt{no-update} multi-agent episodes across \texttt{explicit\_short} (10), \texttt{long\_update\_truncation} (5), and \texttt{implicit\_conflict} (5).
+
+    \vspace{2mm}
+    \centering
+    \includegraphics[width=0.84\linewidth]{../../results/figures/fig3_stress_v2.pdf}
+    \raggedright
+
+    \vspace{1.5mm}
+    \begin{itemize}
+      \item \textbf{Summary-Truncation Collapse:} \texttt{tiered-summary} and \texttt{-recovery} fall to \textbf{0\%} (0/5) on \texttt{long\_update\_truncation} (25\% stale propagation).
+      \item \textbf{Implicit Conflict Override:} \texttt{bm25} and \texttt{-validity} drop to \textbf{80\%} on \texttt{implicit\_conflict} as late agent echoes confuse implicit updates.
+      \item \textbf{EviRecall Full:} \textbf{100\% update / 100\% no-update / 0\% stale propagation} with \textbf{37\% fewer verifier calls} than \texttt{-jev} (17 vs 27).
+    \end{itemize}
+  }
+
+  \vspace{4.5mm}
+
+  \postercard{teal}{4. RQ3: Budget Scaling, Concurrency \& Cost Accounting}{%
+    \centering
+    \includegraphics[width=0.86\linewidth]{../../results/figures/fig4_rq3_budget_cost.pdf}
+    \raggedright
+
+    \vspace{1.5mm}
+    \begin{itemize}
+      \item \textbf{8k Pareto Sweet Spot ($N=24$):} At 16k chars, BM25 \emph{degrades} ($66.7\% \rightarrow 62.5\%$) from raw distractor noise; EviRecall holds \textbf{75.0\%}.
+      \item \textbf{Concurrency ($w=1 \rightarrow 4$):} $1.6\times$ speedup (33.1 $\rightarrow$ 52.7 tasks/min) via worker-isolated logs, batch fsync, and $O(\Delta)$ byte-offset checks.
+      \item \textbf{KV-Cache Trap Fixed:} Provider KV caching cuts billed cost \textbf{$4.5\times$} on repeat prompts (\$0.0065 $\rightarrow$ \$0.0014); our \texttt{uncached\_cost\_usd} stays invariant (\$0.0074) for fair comparison.
+    \end{itemize}
+  }
+\end{minipage}
+
+\vspace{4.5mm}
+
+% ================= BOTTOM SUMMARY ROW =================
+\begin{minipage}[t]{0.492\textwidth}
+\vspace{0pt}
+  \postercard{slate}{5. WP2 Error Taxonomy \& Qualitative Evidence ($N=102$)}{%
+    \begin{center}
+    \fontsize{13.5}{17}\selectfont
+    \begin{tabular}{lrrrrr}
+      \toprule
+      \textbf{Error Bucket (count)} & \textbf{BM25} & \textbf{Sum.} & \textbf{-DS} & \textbf{-Val} & \textbf{Full} \\
+      \midrule
+      Abstention False Negative & 23 & 50 & 24 & 15 & \textbf{10} \\
+      Retrieval Miss (Full/Partial) & 2 & 7 & 2 & 5 & 5 \\
+      Multi-Session Aggregation & 3 & 1 & 2 & 4 & \textbf{1} \\
+      Knowledge-Update Stale & 3 & 1 & 0 & 1 & 3 \\
+      Answer / Temporal / Abs FP & 2 & 6 & 4 & 4 & 5 \\
+      \midrule
+      \textbf{Total Errors / 102} & 33 & 65 & 32 & 29 & \textbf{24} \\
+      \bottomrule
+    \end{tabular}
+    \end{center}
+    \vspace{1mm}
+    \textbf{Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts for TikTok). \textbf{Next:} hybrid dense+sparse retrieval \& update-aware Jev threshold tuning.
+  }
+\end{minipage}\hfill
+\begin{minipage}[t]{0.492\textwidth}
+\vspace{0pt}
+  \postercard{navy}{6. Key Takeaways \& Individual Contributions}{%
+    \begin{itemize}
+      \item \textbf{Takeaway 1:} Tiered summaries are routing indexes, not ground truth—lossless raw recovery is worth \textbf{+41.2\,pp}.
+      \item \textbf{Takeaway 2:} Explicit authority + validity tagging stops cross-role false consensus without harming non-update precision.
+      \item \textbf{Takeaway 3:} Dual-process System One gating (\texttt{jev-1.14.0}) retains full accuracy while cutting LLM verifier calls by \textbf{40.7\%}.
+      \item \textbf{Takeaway 4:} Always log cache-neutral \texttt{uncached\_cost\_usd} alongside billed cost when benchmarking API memory agents.
+    \end{itemize}
+    \vspace{1mm}
+    \textbf{Team Contributions:} \textbf{Xiaochen Bai} (memory layer, validity, DeepSearch, Jev gate, Smurfs hooks); \textbf{Bijun Zeng} (Stress Suite v2, label boundary, WP2 error taxonomy); \textbf{Chengyu Tang} (concurrent runner, dual-provider judge, cost normalization, RQ3 scaling).
+  }
+\end{minipage}
+
+\end{document}

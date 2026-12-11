@@ -1,0 +1,619 @@
+{
+  "eval_id": "lme-test102-v4",
+  "git_commit": "b007e92",
+  "dataset": "LongMemEval_S cleaned held-out test split (N=102, 6 categories + 3 abstention)",
+  "budget": {
+    "max_items": 8,
+    "max_characters": 8000
+  },
+  "primary_judge": "deepseek-chat (actual: deepseek-flash, official-prompt protocol_variant)",
+  "secondary_judge": "typesafe/jev-1.14.0 (independent cross-provider)",
+  "qwen_probe_note": "QWEN_API_KEY in .env returned HTTP 401 invalid_api_key on both DashScope CN and INTL endpoints",
+  "cross_provider_agreement": {
+    "total_judgments": 816,
+    "agreement": 0.9424019607843137,
+    "cohens_kappa": 0.8848039215686274,
+    "confusion": {
+      "both_yes": 406,
+      "both_no": 363,
+      "deepseek_only_yes": 45,
+      "jev_only_yes": 2
+    }
+  },
+  "mcnemar_vs_evirecall_full": {
+    "recent-history": {
+      "delta_micro": 0.6667,
+      "full_only_correct": 69,
+      "other_only_correct": 1,
+      "mcnemar_exact_p": 1.2027867851011065e-19
+    },
+    "tiered-summary": {
+      "delta_micro": 0.402,
+      "full_only_correct": 47,
+      "other_only_correct": 6,
+      "mcnemar_exact_p": 5.805322444984995e-09
+    },
+    "evirecall-no-recovery": {
+      "delta_micro": 0.4118,
+      "full_only_correct": 47,
+      "other_only_correct": 5,
+      "mcnemar_exact_p": 1.2848229147266466e-09
+    },
+    "bm25": {
+      "delta_micro": 0.0882,
+      "full_only_correct": 13,
+      "other_only_correct": 4,
+      "mcnemar_exact_p": 0.049041748046875
+    },
+    "evirecall-no-deepsearch": {
+      "delta_micro": 0.0784,
+      "full_only_correct": 10,
+      "other_only_correct": 2,
+      "mcnemar_exact_p": 0.03857421875
+    },
+    "evirecall-no-validity": {
+      "delta_micro": 0.049,
+      "full_only_correct": 7,
+      "other_only_correct": 2,
+      "mcnemar_exact_p": 0.1796875
+    },
+    "evirecall-no-jev": {
+      "delta_micro": 0.0,
+      "full_only_correct": 4,
+      "other_only_correct": 4,
+      "mcnemar_exact_p": 1.0
+    }
+  },
+  "rows": [
+    {
+      "condition": "recent-history",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.09803921568627451,
+      "macro_acc": 0.11388973345495085,
+      "abstention_acc": 1.0,
+      "categories": {
+        "single-session-user": 0.07692307692307693,
+        "single-session-preference": 0.2727272727272727,
+        "single-session-assistant": 0.15384615384615385,
+        "multi-session": 0.0,
+        "temporal-reasoning": 0.043478260869565216,
+        "knowledge-update": 0.13636363636363635
+      },
+      "gold_session_recall_any": 0.06862745098039216,
+      "gold_session_recall_all": 0.0392156862745098,
+      "requests": 102,
+      "input_tokens": 207600,
+      "cached_input_tokens": 0,
+      "output_tokens": 5244,
+      "cost_usd": 0.06033047999999999,
+      "uncached_cost_usd": 0.06033047999999999,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005475624,
+      "judge_uncached_cost_usd": 0.00566916,
+      "wall_s": 79.56,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 0,
+        "deepsearch_found_items": 0,
+        "verifier_triggered": 0,
+        "verifier_flagged": 0,
+        "recovery_reanswers": 0,
+        "recovery_revised": 0
+      },
+      "evidence_stats": {
+        "avg_items": 7.22,
+        "avg_chars": 6893.5,
+        "avg_distinct_sessions": 1.21,
+        "authoritative_item_ratio": 0.459,
+        "validity_counts": {
+          "unreviewed": 736
+        }
+      },
+      "error_buckets": {
+        "retrieval_complete_miss": 89,
+        "abstention_false_negative": 3
+      },
+      "jev_micro_acc": 0.058823529411764705,
+      "jev_macro_acc": 0.06027667984189724,
+      "jev_agreement": 0.9607843137254902,
+      "jev_kappa": 0.7301587301587301,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.6667,
+        "full_only_correct": 69,
+        "other_only_correct": 1,
+        "mcnemar_exact_p": 1.2027867851011065e-19
+      }
+    },
+    {
+      "condition": "bm25",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.6764705882352942,
+      "macro_acc": 0.6975068409851019,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.9230769230769231,
+        "single-session-preference": 0.6363636363636364,
+        "single-session-assistant": 0.8461538461538461,
+        "multi-session": 0.4,
+        "temporal-reasoning": 0.6521739130434783,
+        "knowledge-update": 0.7272727272727273
+      },
+      "gold_session_recall_any": 0.9901960784313726,
+      "gold_session_recall_all": 0.8333333333333334,
+      "requests": 102,
+      "input_tokens": 214576,
+      "cached_input_tokens": 0,
+      "output_tokens": 5200,
+      "cost_usd": 0.06226528000000001,
+      "uncached_cost_usd": 0.06226528000000001,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.0053351200000000005,
+      "judge_uncached_cost_usd": 0.005657680000000001,
+      "wall_s": 105.72,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 0,
+        "deepsearch_found_items": 0,
+        "verifier_triggered": 0,
+        "verifier_flagged": 0,
+        "recovery_reanswers": 0,
+        "recovery_revised": 0
+      },
+      "evidence_stats": {
+        "avg_items": 7.1,
+        "avg_chars": 7096.9,
+        "avg_distinct_sessions": 3.52,
+        "authoritative_item_ratio": 0.486,
+        "validity_counts": {
+          "unreviewed": 724
+        }
+      },
+      "error_buckets": {
+        "abstention_false_negative": 23,
+        "retrieval_complete_miss": 1,
+        "multi_session_aggregation_error": 3,
+        "temporal_reasoning_error": 1,
+        "retrieval_partial_miss": 1,
+        "knowledge_update_stale_error": 3,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.6176470588235294,
+      "jev_macro_acc": 0.6157469342251951,
+      "jev_agreement": 0.9411764705882353,
+      "jev_kappa": 0.8716981132075472,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.0882,
+        "full_only_correct": 13,
+        "other_only_correct": 4,
+        "mcnemar_exact_p": 0.049041748046875
+      }
+    },
+    {
+      "condition": "tiered-summary",
+      "completed": 101,
+      "failed": 0,
+      "micro_acc": 0.3627450980392157,
+      "macro_acc": 0.3835740346609912,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.5384615384615384,
+        "single-session-preference": 0.6363636363636364,
+        "single-session-assistant": 0.23076923076923078,
+        "multi-session": 0.05,
+        "temporal-reasoning": 0.391304347826087,
+        "knowledge-update": 0.45454545454545453
+      },
+      "gold_session_recall_any": 0.9509803921568627,
+      "gold_session_recall_all": 0.7843137254901961,
+      "requests": 102,
+      "input_tokens": 219202,
+      "cached_input_tokens": 11392,
+      "output_tokens": 5338,
+      "cost_usd": 0.060747736000000004,
+      "uncached_cost_usd": 0.06361852000000001,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005373199999999999,
+      "judge_uncached_cost_usd": 0.005695759999999999,
+      "wall_s": 110.16,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 0,
+        "deepsearch_found_items": 0,
+        "verifier_triggered": 0,
+        "verifier_flagged": 0,
+        "recovery_reanswers": 0,
+        "recovery_revised": 0
+      },
+      "evidence_stats": {
+        "avg_items": 7.66,
+        "avg_chars": 4806.2,
+        "avg_distinct_sessions": 5.75,
+        "authoritative_item_ratio": 0.995,
+        "validity_counts": {
+          "unreviewed": 781
+        }
+      },
+      "error_buckets": {
+        "abstention_false_negative": 50,
+        "retrieval_complete_miss": 5,
+        "answer_reasoning_error": 5,
+        "multi_session_aggregation_error": 1,
+        "retrieval_partial_miss": 2,
+        "knowledge_update_stale_error": 1,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.29411764705882354,
+      "jev_macro_acc": 0.2897511908381474,
+      "jev_agreement": 0.9313725490196079,
+      "jev_kappa": 0.8452535760728219,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.402,
+        "full_only_correct": 47,
+        "other_only_correct": 6,
+        "mcnemar_exact_p": 5.805322444984995e-09
+      }
+    },
+    {
+      "condition": "evirecall-full",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.7647058823529411,
+      "macro_acc": 0.7783774196817674,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.9230769230769231,
+        "single-session-preference": 0.7272727272727273,
+        "single-session-assistant": 0.9230769230769231,
+        "multi-session": 0.5,
+        "temporal-reasoning": 0.8695652173913043,
+        "knowledge-update": 0.7272727272727273
+      },
+      "gold_session_recall_any": 0.9803921568627451,
+      "gold_session_recall_all": 0.9117647058823529,
+      "requests": 361,
+      "input_tokens": 596762,
+      "cached_input_tokens": 19712,
+      "output_tokens": 18131,
+      "cost_usd": 0.11603102000000004,
+      "uncached_cost_usd": 0.12099844400000001,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005306280000000002,
+      "judge_uncached_cost_usd": 0.005563320000000002,
+      "wall_s": 141.73,
+      "role_stats": {
+        "jev_calls": 102,
+        "jev_bypassed": 67,
+        "jev_escalated": 4,
+        "jev_triggered_deepsearch": 31,
+        "deepsearch_calls": 52,
+        "deepsearch_found_items": 52,
+        "verifier_triggered": 51,
+        "verifier_flagged": 2,
+        "recovery_reanswers": 2,
+        "recovery_revised": 2
+      },
+      "evidence_stats": {
+        "avg_items": 7.98,
+        "avg_chars": 5054.4,
+        "avg_distinct_sessions": 4.16,
+        "authoritative_item_ratio": 0.607,
+        "validity_counts": {
+          "unreviewed": 563,
+          "current": 68,
+          "uncertain": 183
+        }
+      },
+      "error_buckets": {
+        "answer_reasoning_error": 3,
+        "retrieval_complete_miss": 2,
+        "retrieval_partial_miss": 3,
+        "abstention_false_negative": 10,
+        "multi_session_aggregation_error": 1,
+        "temporal_reasoning_error": 1,
+        "knowledge_update_stale_error": 3,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.7058823529411765,
+      "jev_macro_acc": 0.6977044694435999,
+      "jev_agreement": 0.9411764705882353,
+      "jev_kappa": 0.8495575221238938
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.7647058823529411,
+      "macro_acc": 0.7655569068612547,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.9230769230769231,
+        "single-session-preference": 0.6363636363636364,
+        "single-session-assistant": 0.8461538461538461,
+        "multi-session": 0.5,
+        "temporal-reasoning": 0.8695652173913043,
+        "knowledge-update": 0.8181818181818182
+      },
+      "gold_session_recall_any": 0.9803921568627451,
+      "gold_session_recall_all": 0.9019607843137255,
+      "requests": 251,
+      "input_tokens": 396289,
+      "cached_input_tokens": 234610,
+      "output_tokens": 15917,
+      "cost_usd": 0.05852434000000002,
+      "uncached_cost_usd": 0.11764606,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005248488000000002,
+      "judge_uncached_cost_usd": 0.005570040000000002,
+      "wall_s": 129.8,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 30,
+        "deepsearch_found_items": 30,
+        "verifier_triggered": 86,
+        "verifier_flagged": 3,
+        "recovery_reanswers": 3,
+        "recovery_revised": 3
+      },
+      "evidence_stats": {
+        "avg_items": 7.98,
+        "avg_chars": 4936.8,
+        "avg_distinct_sessions": 4.17,
+        "authoritative_item_ratio": 0.627,
+        "validity_counts": {
+          "unreviewed": 552,
+          "uncertain": 194,
+          "current": 68
+        }
+      },
+      "error_buckets": {
+        "answer_reasoning_error": 4,
+        "retrieval_complete_miss": 2,
+        "retrieval_partial_miss": 3,
+        "abstention_false_negative": 8,
+        "multi_session_aggregation_error": 3,
+        "temporal_reasoning_error": 1,
+        "knowledge_update_stale_error": 2,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.7254901960784313,
+      "jev_macro_acc": 0.7117690280733759,
+      "jev_agreement": 0.9411764705882353,
+      "jev_kappa": 0.8454545454545453,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.0,
+        "full_only_correct": 4,
+        "other_only_correct": 4,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    {
+      "condition": "evirecall-no-deepsearch",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.6862745098039216,
+      "macro_acc": 0.7050825985608594,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.9230769230769231,
+        "single-session-preference": 0.6363636363636364,
+        "single-session-assistant": 0.8461538461538461,
+        "multi-session": 0.4,
+        "temporal-reasoning": 0.6521739130434783,
+        "knowledge-update": 0.7727272727272727
+      },
+      "gold_session_recall_any": 0.9901960784313726,
+      "gold_session_recall_all": 0.8431372549019608,
+      "requests": 188,
+      "input_tokens": 321331,
+      "cached_input_tokens": 242930,
+      "output_tokens": 12362,
+      "cost_usd": 0.03394636000000001,
+      "uncached_cost_usd": 0.09516472000000004,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005199992,
+      "judge_uncached_cost_usd": 0.005553799999999999,
+      "wall_s": 111.0,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 0,
+        "deepsearch_found_items": 0,
+        "verifier_triggered": 83,
+        "verifier_flagged": 3,
+        "recovery_reanswers": 3,
+        "recovery_revised": 3
+      },
+      "evidence_stats": {
+        "avg_items": 7.99,
+        "avg_chars": 4683.1,
+        "avg_distinct_sessions": 4.26,
+        "authoritative_item_ratio": 0.663,
+        "validity_counts": {
+          "unreviewed": 536,
+          "uncertain": 208,
+          "current": 71
+        }
+      },
+      "error_buckets": {
+        "answer_reasoning_error": 3,
+        "abstention_false_negative": 24,
+        "retrieval_partial_miss": 1,
+        "retrieval_complete_miss": 1,
+        "multi_session_aggregation_error": 2,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.6274509803921569,
+      "jev_macro_acc": 0.6209916894699504,
+      "jev_agreement": 0.9411764705882353,
+      "jev_kappa": 0.8700084961767205,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.0784,
+        "full_only_correct": 10,
+        "other_only_correct": 2,
+        "mcnemar_exact_p": 0.03857421875
+      }
+    },
+    {
+      "condition": "evirecall-no-validity",
+      "completed": 102,
+      "failed": 0,
+      "micro_acc": 0.7156862745098039,
+      "macro_acc": 0.7196741664132968,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.9230769230769231,
+        "single-session-preference": 0.5454545454545454,
+        "single-session-assistant": 0.8461538461538461,
+        "multi-session": 0.45,
+        "temporal-reasoning": 0.8260869565217391,
+        "knowledge-update": 0.7272727272727273
+      },
+      "gold_session_recall_any": 0.9705882352941176,
+      "gold_session_recall_all": 0.8725490196078431,
+      "requests": 196,
+      "input_tokens": 352948,
+      "cached_input_tokens": 20864,
+      "output_tokens": 10979,
+      "cost_usd": 0.09817889199999998,
+      "uncached_cost_usd": 0.10343662000000003,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.005324144,
+      "judge_uncached_cost_usd": 0.005709200000000001,
+      "wall_s": 112.8,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 33,
+        "deepsearch_found_items": 33,
+        "verifier_triggered": 28,
+        "verifier_flagged": 0,
+        "recovery_reanswers": 0,
+        "recovery_revised": 0
+      },
+      "evidence_stats": {
+        "avg_items": 7.27,
+        "avg_chars": 6921.4,
+        "avg_distinct_sessions": 3.53,
+        "authoritative_item_ratio": 0.501,
+        "validity_counts": {
+          "unreviewed": 742
+        }
+      },
+      "error_buckets": {
+        "abstention_false_negative": 15,
+        "retrieval_complete_miss": 3,
+        "retrieval_partial_miss": 2,
+        "multi_session_aggregation_error": 4,
+        "answer_reasoning_error": 2,
+        "temporal_reasoning_error": 1,
+        "knowledge_update_stale_error": 1,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.7058823529411765,
+      "jev_macro_acc": 0.7124277896017026,
+      "jev_agreement": 0.9705882352941176,
+      "jev_kappa": 0.9284712482468442,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.049,
+        "full_only_correct": 7,
+        "other_only_correct": 2,
+        "mcnemar_exact_p": 0.1796875
+      }
+    },
+    {
+      "condition": "evirecall-no-recovery",
+      "completed": 101,
+      "failed": 0,
+      "micro_acc": 0.35294117647058826,
+      "macro_acc": 0.3804854565724131,
+      "abstention_acc": 0.6666666666666666,
+      "categories": {
+        "single-session-user": 0.5384615384615384,
+        "single-session-preference": 0.6363636363636364,
+        "single-session-assistant": 0.3076923076923077,
+        "multi-session": 0.0,
+        "temporal-reasoning": 0.391304347826087,
+        "knowledge-update": 0.4090909090909091
+      },
+      "gold_session_recall_any": 0.9509803921568627,
+      "gold_session_recall_all": 0.7843137254901961,
+      "requests": 102,
+      "input_tokens": 219404,
+      "cached_input_tokens": 12928,
+      "output_tokens": 5477,
+      "cost_usd": 0.06047560400000001,
+      "uncached_cost_usd": 0.06373345999999999,
+      "judge_model": "deepseek-flash",
+      "judge_protocol_variant": true,
+      "judge_cost_usd": 0.0053156320000000016,
+      "judge_uncached_cost_usd": 0.005734960000000001,
+      "wall_s": 102.94,
+      "role_stats": {
+        "jev_calls": 0,
+        "jev_bypassed": 0,
+        "jev_escalated": 0,
+        "jev_triggered_deepsearch": 0,
+        "deepsearch_calls": 0,
+        "deepsearch_found_items": 0,
+        "verifier_triggered": 0,
+        "verifier_flagged": 0,
+        "recovery_reanswers": 0,
+        "recovery_revised": 0
+      },
+      "evidence_stats": {
+        "avg_items": 7.66,
+        "avg_chars": 4806.2,
+        "avg_distinct_sessions": 5.75,
+        "authoritative_item_ratio": 0.995,
+        "validity_counts": {
+          "unreviewed": 781
+        }
+      },
+      "error_buckets": {
+        "retrieval_complete_miss": 5,
+        "answer_reasoning_error": 7,
+        "abstention_false_negative": 47,
+        "multi_session_aggregation_error": 1,
+        "temporal_reasoning_error": 1,
+        "retrieval_partial_miss": 3,
+        "knowledge_update_stale_error": 1,
+        "abstention_false_positive": 1
+      },
+      "jev_micro_acc": 0.2647058823529412,
+      "jev_macro_acc": 0.2586905847775413,
+      "jev_agreement": 0.9117647058823529,
+      "jev_kappa": 0.7951807228915663,
+      "vs_full_mcnemar": {
+        "delta_micro": 0.4118,
+        "full_only_correct": 47,
+        "other_only_correct": 5,
+        "mcnemar_exact_p": 1.2848229147266466e-09
+      }
+    }
+  ]
+}

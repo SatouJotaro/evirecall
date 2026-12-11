@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 385" width="820" height="385" role="img">
+<style>text{font-family:"DejaVu Sans",Arial,Helvetica,sans-serif;}</style>
+<rect width="820" height="385" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="700" fill="#18181b">Cross-Role Staleness Stress Suite v2 (20 Pairs = 40 Episodes)</text>
+<text x="24" y="48" font-size="11.5" fill="#52525b">Left: Update accuracy by stress regime (No-Update precision = 100% for all). Right: Cross-role propagation &amp; verifier calls.</text>
+<rect x="58" y="58" width="10" height="10" rx="2" fill="#1d4ed8"/>
+<text x="72" y="67" font-size="10.2" fill="#18181b">EviRecall Full</text>
+<rect x="179" y="58" width="10" height="10" rx="2" fill="#0f766e"/>
+<text x="193" y="67" font-size="10.2" fill="#18181b">EviRecall -Jev</text>
+<rect x="300" y="58" width="10" height="10" rx="2" fill="#64748b"/>
+<text x="314" y="67" font-size="10.2" fill="#18181b">BM25 (FTS5)</text>
+<rect x="421" y="58" width="10" height="10" rx="2" fill="#d97706"/>
+<text x="435" y="67" font-size="10.2" fill="#18181b">Ablation: -Validity</text>
+<rect x="542" y="58" width="10" height="10" rx="2" fill="#94a3b8"/>
+<text x="556" y="67" font-size="10.2" fill="#18181b">Tiered Summary</text>
+<rect x="663" y="58" width="10" height="10" rx="2" fill="#dc2626"/>
+<text x="677" y="67" font-size="10.2" fill="#18181b">Ablation: -Recovery</text>
+<line x1="58" y1="315.0" x2="560" y2="315.0" stroke="#a1a1aa" stroke-width="1"/>
+<text x="50" y="319.0" text-anchor="end" font-size="10.5" fill="#52525b">0%</text>
+<line x1="58" y1="257.2" x2="560" y2="257.2" stroke="#e4e4e7" stroke-width="1"/>
+<text x="50" y="261.2" text-anchor="end" font-size="10.5" fill="#52525b">25%</text>
+<line x1="58" y1="199.5" x2="560" y2="199.5" stroke="#e4e4e7" stroke-width="1"/>
+<text x="50" y="203.5" text-anchor="end" font-size="10.5" fill="#52525b">50%</text>
+<line x1="58" y1="141.8" x2="560" y2="141.8" stroke="#e4e4e7" stroke-width="1"/>
+<text x="50" y="145.8" text-anchor="end" font-size="10.5" fill="#52525b">75%</text>
+<line x1="58" y1="84.0" x2="560" y2="84.0" stroke="#e4e4e7" stroke-width="1"/>
+<text x="50" y="88.0" text-anchor="end" font-size="10.5" fill="#52525b">100%</text>
+<rect x="80.2" y="84.0" width="18" height="231.0" rx="2" fill="#1d4ed8"/>
+<rect x="101.2" y="84.0" width="18" height="231.0" rx="2" fill="#0f766e"/>
+<rect x="122.2" y="84.0" width="18" height="231.0" rx="2" fill="#64748b"/>
+<rect x="143.2" y="84.0" width="18" height="231.0" rx="2" fill="#d97706"/>
+<rect x="164.2" y="84.0" width="18" height="231.0" rx="2" fill="#94a3b8"/>
+<rect x="185.2" y="84.0" width="18" height="231.0" rx="2" fill="#dc2626"/>
+<text x="141.7" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#18181b">Explicit Short</text>
+<text x="141.7" y="346" text-anchor="middle" font-size="10" fill="#52525b">(10 pairs)</text>
+<rect x="247.5" y="84.0" width="18" height="231.0" rx="2" fill="#1d4ed8"/>
+<rect x="268.5" y="84.0" width="18" height="231.0" rx="2" fill="#0f766e"/>
+<rect x="289.5" y="84.0" width="18" height="231.0" rx="2" fill="#64748b"/>
+<rect x="310.5" y="84.0" width="18" height="231.0" rx="2" fill="#d97706"/>
+<rect x="331.5" y="312.0" width="18" height="3" fill="#94a3b8"/>
+<text x="340.5" y="308.0" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">0%</text>
+<rect x="352.5" y="312.0" width="18" height="3" fill="#dc2626"/>
+<text x="361.5" y="308.0" text-anchor="middle" font-size="9" font-weight="700" fill="#dc2626">0%</text>
+<text x="309.0" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#18181b">Long-Update Truncation</text>
+<text x="309.0" y="346" text-anchor="middle" font-size="10" fill="#52525b">(5 pairs)</text>
+<rect x="414.8" y="84.0" width="18" height="231.0" rx="2" fill="#1d4ed8"/>
+<rect x="435.8" y="84.0" width="18" height="231.0" rx="2" fill="#0f766e"/>
+<rect x="456.8" y="130.2" width="18" height="184.8" rx="2" fill="#64748b"/>
+<rect x="477.8" y="130.2" width="18" height="184.8" rx="2" fill="#d97706"/>
+<rect x="498.8" y="84.0" width="18" height="231.0" rx="2" fill="#94a3b8"/>
+<rect x="519.8" y="84.0" width="18" height="231.0" rx="2" fill="#dc2626"/>
+<text x="476.3" y="332" text-anchor="middle" font-size="11" font-weight="600" fill="#18181b">Implicit Conflict</text>
+<text x="476.3" y="346" text-anchor="middle" font-size="10" fill="#52525b">(5 pairs)</text>
+<rect x="588" y="84" width="210" height="231" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="600" y="104" font-size="11.5" font-weight="700" fill="#18181b">Stale Prop. &amp; Verifier Calls</text>
+<circle cx="604" cy="124" r="4.5" fill="#1d4ed8"/>
+<text x="614" y="128" font-size="10.5" font-weight="600" fill="#18181b">EviRecall Full</text>
+<text x="614" y="141" font-size="10" fill="#0f766e">prop=0% · verif=17 calls</text>
+<circle cx="604" cy="155" r="4.5" fill="#0f766e"/>
+<text x="614" y="159" font-size="10.5" font-weight="600" fill="#18181b">EviRecall -Jev</text>
+<text x="614" y="172" font-size="10" fill="#0f766e">prop=0% · verif=27 calls</text>
+<circle cx="604" cy="186" r="4.5" fill="#64748b"/>
+<text x="614" y="190" font-size="10.5" font-weight="600" fill="#18181b">BM25 (FTS5)</text>
+<text x="614" y="203" font-size="10" fill="#dc2626">prop=5% · verif=0 calls</text>
+<circle cx="604" cy="217" r="4.5" fill="#d97706"/>
+<text x="614" y="221" font-size="10.5" font-weight="600" fill="#18181b">Ablation: -Validity</text>
+<text x="614" y="234" font-size="10" fill="#dc2626">prop=5% · verif=0 calls</text>
+<circle cx="604" cy="248" r="4.5" fill="#94a3b8"/>
+<text x="614" y="252" font-size="10.5" font-weight="600" fill="#18181b">Tiered Summary</text>
+<text x="614" y="265" font-size="10" fill="#dc2626">prop=25% · verif=0 calls</text>
+<circle cx="604" cy="279" r="4.5" fill="#dc2626"/>
+<text x="614" y="283" font-size="10.5" font-weight="600" fill="#18181b">Ablation: -Recovery</text>
+<text x="614" y="296" font-size="10" fill="#dc2626">prop=25% · verif=6 calls</text>
+<text x="24" y="373" font-size="10.5" fill="#52525b">Summary-only pipelines drop to 0% on Long-Update Truncation; removing Validity drops to 80% on Implicit Conflict. Jev cuts verifier calls by 37% (17 vs 27).</text>
+</svg>

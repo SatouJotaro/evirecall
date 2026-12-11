@@ -1,0 +1,148 @@
+{
+  "eval_id": "rq3-v4",
+  "git_commit": "b007e92",
+  "dataset_budget": "24-question stratified subset of LongMemEval test (4 per category)",
+  "dataset_concurrency": "12-question dev subset (BM25, max_concurrency in {1, 2, 4})",
+  "budget_sweep": [
+    {
+      "condition": "bm25",
+      "max_characters": 4000,
+      "max_items": 4,
+      "micro_acc": 0.625,
+      "macro_acc": 0.625,
+      "requests": 24,
+      "input_tokens": 25118,
+      "cost_usd": 0.006533575999999999,
+      "uncached_cost_usd": 0.007469,
+      "wall_s": 26.69
+    },
+    {
+      "condition": "tiered-summary",
+      "max_characters": 4000,
+      "max_items": 4,
+      "micro_acc": 0.375,
+      "macro_acc": 0.375,
+      "requests": 24,
+      "input_tokens": 27965,
+      "cost_usd": 0.00729512,
+      "uncached_cost_usd": 0.0082628,
+      "wall_s": 25.83
+    },
+    {
+      "condition": "evirecall-full",
+      "max_characters": 4000,
+      "max_items": 4,
+      "micro_acc": 0.625,
+      "macro_acc": 0.625,
+      "requests": 84,
+      "input_tokens": 71424,
+      "cost_usd": 0.013022254,
+      "uncached_cost_usd": 0.014538286000000001,
+      "wall_s": 33.3
+    },
+    {
+      "condition": "bm25",
+      "max_characters": 8000,
+      "max_items": 8,
+      "micro_acc": 0.6666666666666666,
+      "macro_acc": 0.6666666666666666,
+      "requests": 24,
+      "input_tokens": 50835,
+      "cost_usd": 0.00305802,
+      "uncached_cost_usd": 0.01470168,
+      "wall_s": 25.56
+    },
+    {
+      "condition": "tiered-summary",
+      "max_characters": 8000,
+      "max_items": 8,
+      "micro_acc": 0.4583333333333333,
+      "macro_acc": 0.4583333333333333,
+      "requests": 24,
+      "input_tokens": 49323,
+      "cost_usd": 0.002985696,
+      "uncached_cost_usd": 0.01427454,
+      "wall_s": 25.75
+    },
+    {
+      "condition": "evirecall-full",
+      "max_characters": 8000,
+      "max_items": 8,
+      "micro_acc": 0.75,
+      "macro_acc": 0.75,
+      "requests": 84,
+      "input_tokens": 134984,
+      "cost_usd": 0.009965648000000002,
+      "uncached_cost_usd": 0.02712584000000001,
+      "wall_s": 36.52
+    },
+    {
+      "condition": "bm25",
+      "max_characters": 16000,
+      "max_items": 14,
+      "micro_acc": 0.625,
+      "macro_acc": 0.625,
+      "requests": 24,
+      "input_tokens": 93964,
+      "cost_usd": 0.025757956000000002,
+      "uncached_cost_usd": 0.026854660000000006,
+      "wall_s": 24.22
+    },
+    {
+      "condition": "tiered-summary",
+      "max_characters": 16000,
+      "max_items": 14,
+      "micro_acc": 0.4166666666666667,
+      "macro_acc": 0.4166666666666667,
+      "requests": 24,
+      "input_tokens": 79093,
+      "cost_usd": 0.021408856000000004,
+      "uncached_cost_usd": 0.02266684,
+      "wall_s": 24.67
+    },
+    {
+      "condition": "evirecall-full",
+      "max_characters": 16000,
+      "max_items": 14,
+      "micro_acc": 0.75,
+      "macro_acc": 0.75,
+      "requests": 84,
+      "input_tokens": 278106,
+      "cost_usd": 0.054576242,
+      "uncached_cost_usd": 0.056124530000000006,
+      "wall_s": 32.72
+    }
+  ],
+  "concurrency_scaling": [
+    {
+      "max_concurrency": 1,
+      "tasks": 12,
+      "completed": 12,
+      "wall_s": 21.78,
+      "tasks_per_min": 33.06,
+      "requests": 12,
+      "cost_usd": 0.006513248000000001,
+      "uncached_cost_usd": 0.007384159999999999
+    },
+    {
+      "max_concurrency": 2,
+      "tasks": 12,
+      "completed": 12,
+      "wall_s": 15.75,
+      "tasks_per_min": 45.71,
+      "requests": 12,
+      "cost_usd": 0.0014490559999999998,
+      "uncached_cost_usd": 0.007384160000000001
+    },
+    {
+      "max_concurrency": 4,
+      "tasks": 12,
+      "completed": 12,
+      "wall_s": 13.66,
+      "tasks_per_min": 52.72,
+      "requests": 12,
+      "cost_usd": 0.0014389759999999998,
+      "uncached_cost_usd": 0.00737408
+    }
+  ]
+}

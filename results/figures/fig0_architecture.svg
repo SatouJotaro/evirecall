@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 390" width="920" height="390" role="img">
+<style>text{font-family:"DejaVu Sans",Arial,Helvetica,sans-serif;}</style>
+<rect width="920" height="390" fill="#ffffff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker><marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker><marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/></marker></defs>
+<text x="24" y="30" font-size="16" font-weight="700" fill="#18181b">EviRecall Architecture: Provenance-Governed Tiered Memory &amp; Dual-Process Verification</text>
+<text x="24" y="48" font-size="11.5" fill="#52525b">Separating immutable raw-turn ground truth, authority-aware validity tagging, System One gating, and targeted recovery</text>
+<rect x="20" y="66" width="270" height="302" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+<text x="32" y="84" font-size="11" font-weight="700" fill="#475569">1. STORAGE &amp; PROVENANCE LEDGER</text>
+<rect x="34" y="96" width="242" height="76" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+<text x="46" y="117" font-size="12" font-weight="700" fill="#18181b">Immutable Raw Ledger (SQLite FTS5)</text>
+<text x="46" y="135" font-size="10.5" fill="#52525b">Every turn stored with source_id, role,</text>
+<text x="46" y="150" font-size="10.5" fill="#52525b">session_id, timestamp, authority flag</text>
+<text x="46" y="165" font-size="10.5" fill="#52525b">(user / environment vs planner / exec)</text>
+<rect x="34" y="186" width="242" height="76" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+<text x="46" y="207" font-size="12" font-weight="700" fill="#18181b">Tiered Session Summaries</text>
+<text x="46" y="225" font-size="10.5" fill="#52525b">Compact lossy view per session</text>
+<text x="46" y="240" font-size="10.5" fill="#52525b">Pointer links: derived_from_ids[]</text>
+<text x="46" y="255" font-size="10.5" fill="#52525b">Fast cross-session routing index</text>
+<rect x="34" y="276" width="242" height="74" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="46" y="297" font-size="12" font-weight="700" fill="#1d4ed8">Authority &amp; Validity Engine</text>
+<text x="46" y="315" font-size="10.5" fill="#52525b">Tags: current / uncertain / superseded</text>
+<text x="46" y="330" font-size="10.5" fill="#52525b">Rejects non-authoritative repetition</text>
+<text x="46" y="345" font-size="10.5" fill="#52525b">(blocks cross-role false consensus)</text>
+<rect x="316" y="66" width="276" height="302" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+<text x="328" y="84" font-size="11" font-weight="700" fill="#475569">2. RETRIEVAL &amp; SYSTEM ONE GATE</text>
+<rect x="330" y="94" width="248" height="78" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="342" y="115" font-size="12" font-weight="700" fill="#0f766e">Slot-Quota Fusion + Raw Recovery</text>
+<text x="342" y="133" font-size="10.5" fill="#52525b">Balances raw BM25 hits &amp; cross-session</text>
+<text x="342" y="148" font-size="10.5" fill="#52525b">summaries; expands +/-1 neighbor turns</text>
+<text x="342" y="163" font-size="10.5" fill="#52525b">Filters superseded; enforces char budget</text>
+<rect x="330" y="184" width="248" height="96" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+<text x="342" y="205" font-size="12" font-weight="700" fill="#0f766e">Jev System One Gate (jev-1.14.0)</text>
+<text x="342" y="223" font-size="10.5" fill="#52525b">Ultra-fast calibrated noul probabilities:</text>
+<text x="342" y="238" font-size="10.5" fill="#52525b">• Low risk  → Bypass LLM Verifier (-41%)</text>
+<text x="342" y="253" font-size="10.5" fill="#52525b">• Sparse/missing → Trigger DeepSearch</text>
+<text x="342" y="268" font-size="10.5" fill="#52525b">• High conflict  → Escalate Verifier</text>
+<rect x="330" y="294" width="248" height="60" rx="8" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="342" y="315" font-size="12" font-weight="700" fill="#1d4ed8">Multi-Hop DeepSearch Expansion</text>
+<text x="342" y="333" font-size="10.5" fill="#52525b">Extracts query/entity sub-queries (+7.8pp)</text>
+<text x="342" y="348" font-size="10.5" fill="#52525b">Merges extra raw turns + recomputes risk</text>
+<rect x="618" y="66" width="282" height="302" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-dasharray="4,3"/>
+<text x="630" y="84" font-size="11" font-weight="700" fill="#475569">3. SMURFS ANSWER → VERIFIER HANDOFF</text>
+<rect x="632" y="94" width="254" height="76" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+<text x="644" y="115" font-size="12" font-weight="700" fill="#1d4ed8">Smurfs Answer Agent (DeepSeek)</text>
+<text x="644" y="133" font-size="10.5" fill="#52525b">Grounded draft answer with citations</text>
+<text x="644" y="148" font-size="10.5" fill="#52525b">Sees validity tags &amp; authoritative turns</text>
+<text x="644" y="163" font-size="10.5" fill="#52525b">Emits structured evidence trace</text>
+<rect x="632" y="184" width="254" height="76" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.6"/>
+<text x="644" y="205" font-size="12" font-weight="700" fill="#d97706">Selective Verifier (Conditional)</text>
+<text x="644" y="223" font-size="10.5" fill="#52525b">Runs ONLY on conflict / multi-date /</text>
+<text x="644" y="238" font-size="10.5" fill="#52525b">Jev-escalated episodes (saves 41% calls)</text>
+<text x="644" y="253" font-size="10.5" fill="#52525b">Checks staleness &amp; factual grounding</text>
+<rect x="632" y="276" width="254" height="78" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="644" y="297" font-size="12" font-weight="700" fill="#dc2626">Targeted Recovery &amp; Final Output</text>
+<text x="644" y="315" font-size="10.5" fill="#52525b">On flagged conflict/unsupported verdict:</text>
+<text x="644" y="330" font-size="10.5" fill="#52525b">pulls authoritative raw turns &amp; re-answers</text>
+<text x="644" y="345" font-size="10.5" fill="#52525b">Logged with call/cost ledger (uncached $)</text>
+<line x1="276" y1="134" x2="328" y2="134" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="276" y1="224" x2="328" y2="152" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="276" y1="312" x2="328" y2="166" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+<line x1="454" y1="172" x2="454" y2="182" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="454" y1="280" x2="454" y2="292" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+<line x1="578" y1="134" x2="630" y2="134" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+<line x1="578" y1="232" x2="630" y2="220" stroke="#475569" stroke-width="1.6" marker-end="url(#arrow)"/>
+<line x1="578" y1="324" x2="630" y2="152" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arrowBlue)"/>
+<line x1="759" y1="170" x2="759" y2="182" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+<line x1="759" y1="260" x2="759" y2="274" stroke="#d97706" stroke-width="1.6" marker-end="url(#arrowAmber)"/>
+<text x="24" y="380" font-size="10.5" fill="#52525b">All LLM and Jev calls pass through a single-writer JSONL ledger with byte-offset integrity checks and normalized uncached cost accounting.</text>
+</svg>

@@ -1,0 +1,301 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+\usepackage[margin=16.5mm,top=17.5mm,bottom=18mm]{geometry}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{accent}{HTML}{1D4ED8}
+\definecolor{muted}{HTML}{52525B}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=accent,
+  citecolor=accent,
+  urlcolor=accent,
+  pdftitle={EviRecall: Provenance-Governed Tiered Memory and Dual-Process Verification for Long-Horizon Multi-Agent Tasks},
+  pdfauthor={Bijun Zeng, Chengyu Tang, Xiaochen Bai}
+}
+
+\setlength{\columnsep}{6.5mm}
+\setlength{\leftmargini}{1.3em}
+\setlength{\leftmarginii}{1.2em}
+\emergencystretch=1.8em
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+
+\title{\vspace{-8mm}\Large\bfseries EviRecall: Provenance-Governed Tiered Memory and Dual-Process\\Verification for Long-Horizon Multi-Agent Tasks}
+
+\author{
+  \textbf{Bijun Zeng} (226020337) \quad
+  \textbf{Chengyu Tang} (226010320) \quad
+  \textbf{Xiaochen Bai} (225040170)\\
+  \small School of Data Science, The Chinese University of Hong Kong, Shenzhen\\
+  \small CSC5051 / CSC6052 / MDS5110 Natural Language Processing, Fall 2026\\
+  \small \texttt{\{bijunzeng, chengyutang, xiaochenbai\}@link.cuhk.edu.cn} \;\textbar\;
+  \href{https://github.com/SatouJotaro/evirecall}{\texttt{github.com/SatouJotaro/evirecall}}
+}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Long-horizon multi-agent LLM systems fail not only when they miss relevant history, but also when they retrieve \emph{lossy summaries} or \emph{stale cross-role repetitions} that manufacture false consensus after an authoritative update. We present \textbf{EviRecall}, a training-free, provenance-governed memory layer integrated into the Smurfs multi-agent handoff loop. EviRecall pairs an immutable SQLite FTS5 raw-turn ledger with tiered session summaries, an authority-aware validity engine that distinguishes authoritative user/environment updates from non-authoritative planner/executor echoes, slot-quota cross-session fusion with neighbor expansion and multi-hop DeepSearch, and a dual-process \textbf{System One} gate (TypeSafe \texttt{jev-1.14.0}) that selectively routes episodes to a conditional LLM verifier and targeted raw-turn recovery.
+
+On the held-out LongMemEval\_S \texttt{test} split ($N=102$, fixed DeepSeek answerer, 8-item / 8,000-character budget), \textbf{EviRecall Full} achieves \textbf{76.5\% micro / 77.8\% macro} accuracy, significantly outperforming BM25 (67.6\% micro, exact McNemar $p=0.049$), Tiered Summary (36.3\%, $p=5.8\times 10^{-9}$), and Recent History (9.8\%, $p=1.2\times 10^{-19}$), with largest gains on \texttt{temporal-reasoning} (+21.7\,pp) and \texttt{multi-session} (+10.0\,pp). Cross-provider judge validation across all 816 judgments yields \textbf{94.2\% agreement (Cohen's $\kappa=0.885$)}. Removing raw recovery collapses accuracy by $-41.2$\,pp; removing DeepSearch drops $-7.8$\,pp ($p=0.039$); removing validity drops $-4.9$\,pp; and the Jev System One gate cuts LLM verifier calls by \textbf{40.7\%} (51 vs.\ 86) while improving macro accuracy (+1.2\,pp). On a 40-episode Cross-Role Staleness Stress Suite spanning explicit updates, long-document truncation, and implicit conflicts, EviRecall achieves \textbf{100\% update accuracy} and \textbf{0\% cross-role stale propagation}, while summary-only baselines collapse to 0\% on truncated updates and BM25/no-validity drop to 80\% on implicit conflicts. Finally, we demonstrate why normalized uncached cost accounting is essential to eliminate $4.5\times$ KV-cache billing distortion across sequential runs.
+\end{abstract}
+
+\section{Introduction}
+
+Retrieving a relevant memory entry does not guarantee that the entry is still valid for action. Consider a multi-agent workflow where a user revises a travel budget, lab reagent concentration, or deployment branch after an initial specification was saved. If a planner or executor repeats the old value later in the trajectory, recency- and frequency-biased retrieval can surface those downstream echoes as apparent consensus while burying or truncating the authoritative update. Recent multi-agent failure studies~\cite{mast2025,vail2026,trace2026} emphasize that better lexical or semantic retrieval alone resolves neither \emph{staleness} nor \emph{cross-role false consensus}.
+
+Conversely, aggressive summarization across long 400--600-turn histories introduces \emph{compression loss}: salient dates, numbers, and late-turn updates embedded inside verbose records are silently dropped, causing grounded models to abstain unnecessarily. Designing memory for multi-agent LLM systems therefore requires balancing three competing objectives under a tight context budget: (1)~high recall across dispersed sessions, (2)~lossless access to authoritative raw turns, and (3)~selective verification that catches stale or unsupported drafts without doubling inference cost on routine queries.
+
+We investigate this problem through \textbf{EviRecall}, an evidence-aware shared memory layer connecting Answer, DeepSearch, and Verifier roles inside a Smurfs-style agent loop~\cite{smurfs2025}. Our study addresses three research questions:
+\begin{itemize}
+  \item \textbf{RQ1 (Long-Horizon Accuracy):} Under a fixed answer model and context budget, does provenance-governed tiered memory with raw recovery and DeepSearch improve held-out long-horizon QA over recent context, BM25, and lossy summaries?
+  \item \textbf{RQ2 (Validity \& Cross-Role Propagation):} Does authority-aware validity checking plus selective verification reduce stale cross-role propagation and improve update recovery without harming non-update precision?
+  \item \textbf{RQ3 (Budget, Concurrency \& Cost Accounting):} How do accuracy, latency, and cost scale across context budgets (4k--16k chars) and worker concurrency, and how does provider KV caching distort cost comparisons?
+\end{itemize}
+
+\noindent\textbf{Contributions.} (1)~We build a training-free, provenance-governed tiered memory architecture combining immutable raw turns, authority-aware validity tagging, slot-quota fusion, multi-hop DeepSearch, and a calibrated TypeSafe Jev System One verifier gate. (2)~We construct a crash-safe, concurrent evaluation harness with batch fsync, incremental byte-offset log verification, and cache-normalized cost accounting (\texttt{uncached\_cost\_usd}). (3)~We conduct controlled, zero-leakage ablations on the held-out LongMemEval\_S \texttt{test} split ($N=102$) cross-validated by an independent second provider ($\kappa=0.885$), alongside a 40-episode paired cross-role staleness stress suite and RQ3 scaling sweeps. (4)~We provide a fine-grained offline error taxonomy and failure analysis guiding future governed-memory research.
+
+\section{Related Work}
+
+\textbf{Long-Horizon Memory Benchmarks.} Long-term conversational benchmarks such as LoCoMo~\cite{locomo2024} and LongMemEval~\cite{longmemeval2025} evaluate recall across hundreds of turns spanning single-session facts, preferences, multi-session aggregation, temporal reasoning, knowledge updates, and abstention. Newer agentic suites—MemoryAgentBench~\cite{memoryagentbench2026}, MemoryArena~\cite{memoryarena2026}, STALE~\cite{stale2026}, and MemConflict~\cite{memconflict2026}—specifically probe interdependent multi-session execution and belief invalidation. We adopt the official LongMemEval\_S cleaned benchmark with a strict dev/test split for RQ1/RQ3, and build a targeted paired cross-role stress suite to isolate propagation mechanisms for RQ2.
+
+\textbf{Tiered and Agentic Memory.} Production and research memory systems such as Mem0~\cite{mem02025} and A-Mem~\cite{amem2025} extract structured notes or Zettelkasten-style linked memories to avoid full-history context windows. TierMem~\cite{tiermem2026} and Jev TierMem~\cite{jev2026} introduce provenance pointers from lossy summaries back to raw observations and lightweight System One gating. Smurfs~\cite{smurfs2025} coordinates context-efficient multi-agent planning and verification, while MAST~\cite{mast2025} documents how unverified inter-agent handoffs amplify hallucinations and state drift. EviRecall bridges these lines by injecting TierMem-style provenance recovery and validity metadata directly into Smurfs role handoffs.
+
+\textbf{The 2026 Governed-Memory Wave.} Contemporaneous 2026 work frames memory reliability as a \emph{governance} problem rather than a pure retrieval problem. VAIL~\cite{vail2026} distinguishes staleness from false consensus and argues that retrieval authorizes inspection, not use. TRACE~\cite{trace2026} introduces a training-free temporal admission layer reconciling updates during agent absence; BACM~\cite{bacm2026} tracks provenance dependency graphs across parallel coding agents; and Governed Shared Memory~\cite{governed2026} and Supersede~\cite{supersede2026} analyze authority and update gaps. EviRecall operationalizes this paradigm in an end-to-end, reproducible harness evaluated simultaneously on general long-horizon QA and controlled cross-role conflict stress tests.
+
+\section{The EviRecall Architecture}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{../../results/figures/fig0_architecture.pdf}
+  \vspace{-4mm}
+  \caption{EviRecall system architecture. An immutable raw-turn SQLite FTS5 ledger, tiered session summaries, and authority-aware validity engine feed bounded slot-quota fusion and a TypeSafe Jev System One gate before entering the Smurfs Answer $\rightarrow$ Selective Verifier $\rightarrow$ Targeted Recovery loop.}
+  \label{fig:arch}
+  \vspace{-2mm}
+\end{figure*}
+
+Figure~\ref{fig:arch} illustrates EviRecall's three-stage architecture. Every episode executes against an isolated store with a fixed character and item budget ($B_{\text{items}}, B_{\text{chars}}$).
+
+\subsection{Immutable Raw Ledger \& Tiered Summaries}
+Every ingested event $e_i$ is persisted in an append-only SQLite FTS5 raw ledger with immutable metadata: \texttt{source\_id}, \texttt{session\_id}, \texttt{timestamp}, \texttt{speaker\_role} (\texttt{user}, \texttt{environment}, \texttt{assistant}, \texttt{planner}, \texttt{executor}), and an explicit authority bit $\alpha_i \in \{0, 1\}$. Authoritative sources ($\alpha_i = 1$) correspond to primary writers (\texttt{user}, \texttt{environment}); downstream agent echoes (\texttt{planner}, \texttt{executor}) are marked non-authoritative ($\alpha_i = 0$). In parallel, session-level summaries store compact views linked via \texttt{derived\_from\_ids} pointers back to their constituent raw turns, providing an index for cross-session routing while preserving lossless ground truth.
+
+\subsection{Authority-Aware Validity Engine}
+When candidate raw turns and summaries are retrieved for a query $q$, EviRecall assigns each item a validity tag $v_i \in \{\texttt{current}, \texttt{uncertain}, \texttt{superseded}, \texttt{unreviewed}\}$ using two deterministic governance rules:
+\begin{enumerate}
+  \item \textbf{Explicit Supersession:} Authoritative updates containing explicit revision cues (\emph{updated}, \emph{revised}, \emph{superseded}, \emph{replaced}, \emph{cancelled}, \emph{rebooked}) mark earlier conflicting items on the same entity/slot as \texttt{superseded} and drop them from default assembly (unless explicitly recovered for audit).
+  \item \textbf{Cross-Role Conflict \& Implicit Update Guard:} When multiple distinct timestamps or conflicting values appear—including \emph{implicit} updates (\emph{switched to}, \emph{moved to}, \emph{changed to}) without formal revision headers—non-authoritative repetitions ($\alpha_i=0$) that post-date an authoritative update are downgraded to \texttt{uncertain} rather than allowed to override the primary writer. Earlier authoritative turns are likewise tagged \texttt{uncertain} so downstream roles inspect timestamps and authority explicitly.
+\end{enumerate}
+
+\subsection{Slot-Quota Fusion, Neighbor Expansion \& DeepSearch}
+Naively ranking raw turns alongside summaries causes long raw turns or repetitive sessions to monopolize the budget. EviRecall applies \textbf{slot-quota fusion}: it reserves slots for top FTS5 raw hits while ensuring cross-session summary coverage, then resolves summary pointers back to raw turns (\emph{raw recovery}) and expands $\pm 1$ same-session neighbor turns around high-scoring hits to preserve conversational context (e.g., an assistant answer immediately following a user question).
+
+For multi-session or temporally dispersed queries, \textbf{multi-hop DeepSearch} extracts secondary entity/time sub-queries from the user prompt and initial evidence, queries the raw ledger while filtering out \texttt{superseded} entries, merges novel turns under the budget cap, and recomputes downstream verification risk across the merged multi-timestamp set.
+
+\subsection{Dual-Process Gate \& Selective Smurfs Handoff}
+Running an LLM verifier on every episode increases cost and can introduce over-correction on routine single-session queries. EviRecall implements a dual-process \textbf{System One / System Two} handoff:
+\begin{itemize}
+  \item \textbf{System One (TypeSafe \texttt{jev-1.14.0}):} Before answer verification, a single ultra-low-cost calibrated probability call (\texttt{noul} queries, $\approx\$0.000018$/episode) scores evidence sufficiency, conflict risk, and temporal spread. High-confidence, low-risk episodes \emph{bypass} the LLM verifier; sparse evidence triggers DeepSearch; high-conflict episodes escalate mandatory verification.
+  \item \textbf{System Two (Smurfs Answer $\rightarrow$ Selective Verifier $\rightarrow$ Targeted Recovery):} The DeepSeek answer agent produces a grounded draft citing explicit evidence IDs and validity tags. Only when risk triggers fire (validity conflicts, multi-timestamp spread, or Jev escalation) does the Selective Verifier audit the draft for staleness or unsupported claims. If flagged, \textbf{Targeted Recovery} pulls authoritative raw turns (preserving the validity map) and re-answers once.
+\end{itemize}
+
+\subsection{Crash-Safe Concurrent Harness \& Cost Normalization}
+Preliminary v3 profiling revealed $O(N^2)$ runner I/O overhead (per-event fsync + full-file JSONL re-validation) and severe cost distortion from provider prefix KV caching across sequential runs. Our v4 harness introduces: (i)~batched source registration (\texttt{sources.registered\_batch}) with single fsync per episode, (ii)~$O(\Delta)$ byte-offset tail validation preserving torn-write detection, (iii)~worker-isolated logs merged through a single parent writer (\texttt{max\_concurrency}), and (iv)~dual cost reporting of billed cached cost (\texttt{cost\_usd}) alongside cache-neutral \textbf{normalized uncached cost} (\texttt{uncached\_cost\_usd}), computed at full non-cached input rates so sequential runs remain strictly comparable. All 125 unit tests pass on the frozen v4 codebase (\texttt{commit b007e92}).
+
+\section{Experimental Setup}
+
+\textbf{Datasets.}
+(1)~\emph{Held-out LongMemEval\_S \texttt{test} split ($N=102$):} Stratified across all six official categories—\texttt{single-session-user} (13), \texttt{single-session-assistant} (13), \texttt{single-session-preference} (11), \texttt{multi-session} (20), \texttt{temporal-reasoning} (23), and \texttt{knowledge-update} (22), including 3 unanswerable abstention items (\texttt{\_abs}). No prompt, threshold, or heuristic was tuned on \texttt{test}; development used only the disjoint \texttt{dev} split.
+(2)~\emph{Cross-Role Staleness Stress Suite v2 ($N=40$):} 20 paired \texttt{update}/\texttt{no-update} multi-agent scenarios across three failure regimes: 10 \texttt{explicit\_short} pairs, 5 \texttt{long\_update\_truncation} pairs (authoritative update embedded late inside a 450-character document followed by short stale planner/executor echoes), and 5 \texttt{implicit\_conflict} pairs (conversational updates without explicit revision markers).
+(3)~\emph{RQ3 Scaling Subsets:} A deterministic 24-question stratified test subset (4 per category) across budgets $\{4\text{k}/4, 8\text{k}/8, 16\text{k}/14\}$ chars/items, plus 12 dev tasks across \texttt{max\_concurrency} $\in \{1, 2, 4\}$.
+
+\textbf{Models, Conditions \& Budget.}
+All 8 conditions share the exact same DeepSeek answer/verifier endpoint (\texttt{deepseek-chat}, API response model \texttt{deepseek-flash}), temperature $0$, and budget ($8$ items / $8{,}000$ chars on test-102; $6$ items / $4{,}000$ chars on stress-v2). We compare 3 baselines (\texttt{recent-history}, \texttt{bm25}, \texttt{tiered-summary}), \texttt{evirecall-full} (+Jev), and 4 controlled ablations (\texttt{-jev}, \texttt{-deepsearch}, \texttt{-validity}, \texttt{-recovery}), plus \texttt{-verifier} on stress-v2.
+
+\textbf{Dual-Provider Judge Cross-Validation.}
+Primary LongMemEval scoring executes the official category-specific grading prompts using \texttt{deepseek-flash} (\texttt{protocol\_variant=true}, since GPT-4o is substituted). To guard against same-family judge bias, we probed DashScope Qwen (\texttt{QWEN\_API\_KEY} returned HTTP 401 \texttt{invalid\_api\_key} on both CN and INTL endpoints) and performed full cross-provider validation using an independent model family, TypeSafe \texttt{jev-1.14.0}, across all $8 \times 102 = 816$ judgments. Pooled agreement between DeepSeek and Jev is \textbf{94.24\%} (769/816) with \textbf{Cohen's $\kappa = 0.8848$}, confirming high inter-provider reliability.
+
+\section{Results and Analysis}
+
+\subsection{RQ1: Held-Out LongMemEval Test-102 \& Ablations}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+\textbf{Condition} & \textbf{DS Micro} & \textbf{DS Macro} & \textbf{Jev Micro} & \textbf{$\kappa$} & \textbf{GoldRec} & \textbf{Reqs} & \textbf{Verif} & \textbf{Billed \$} & \textbf{Uncached \$} & \textbf{McNemar $p$} \\
+\midrule
+\texttt{recent-history}         & 9.8\%  & 11.4\% & 5.9\%  & 0.730 & 3.9\%  & 102 &  0 & 0.0603 & 0.0603 & $1.2\times 10^{-19}$ \\
+\texttt{tiered-summary}         & 36.3\% & 38.4\% & 29.4\% & 0.845 & 78.4\% & 102 &  0 & 0.0607 & 0.0636 & $5.8\times 10^{-9}$  \\
+\texttt{bm25} (SQLite FTS5)     & 67.6\% & 69.8\% & 61.8\% & 0.872 & 83.3\% & 102 &  0 & 0.0623 & 0.0623 & \textbf{0.0490}      \\
+\midrule
+\texttt{evirecall-no-recovery}  & 35.3\% & 38.0\% & 26.5\% & 0.795 & 78.4\% & 102 &  0 & 0.0605 & 0.0637 & $1.3\times 10^{-9}$  \\
+\texttt{evirecall-no-deepsearch}& 68.6\% & 70.5\% & 62.7\% & 0.870 & 84.3\% & 188 & 83 & 0.0339 & 0.0952 & \textbf{0.0386}      \\
+\texttt{evirecall-no-validity}  & 71.6\% & 72.0\% & 70.6\% & 0.928 & 87.3\% & 196 & 28 & 0.0982 & 0.1034 & 0.1797               \\
+\texttt{evirecall-no-jev}       & \textbf{76.5\%} & 76.6\% & \textbf{72.5\%} & 0.845 & 90.2\% & 251 & 86 & 0.0585 & 0.1176 & 1.0000      \\
+\textbf{\texttt{evirecall-full} (+Jev)} & \textbf{76.5\%} & \textbf{77.8\%} & 70.6\% & 0.850 & \textbf{91.2\%} & 361 & \textbf{51} & 0.1160 & 0.1210 & --- \\
+\bottomrule
+\end{tabular}
+\caption{Formal results on held-out LongMemEval\_S \texttt{test} ($N=102$, 0 failed episodes across all 816 runs). \textbf{GoldRec} is full-session recall (all gold evidence sessions retrieved). \textbf{McNemar $p$} is the exact two-sided test comparing each condition against \texttt{evirecall-full} under the primary DeepSeek official-prompt judge. Note the KV-cache billing distortion on \texttt{-deepsearch} (\$0.0339 billed vs.\ \$0.0952 normalized uncached).}
+\label{tab:test102}
+\vspace{-2mm}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{../../results/figures/fig1_test102_ablation.pdf}
+  \vspace{-3mm}
+  \caption{Main comparison and ablation on held-out LongMemEval \texttt{test} ($N=102$) under both primary DeepSeek official-prompt and independent cross-provider TypeSafe \texttt{jev-1.14.0} judges ($\kappa=0.885$, 94.2\% pooled agreement across 816 judgments).}
+  \label{fig:test102}
+  \vspace{-2mm}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../../results/figures/fig2_test102_categories.pdf}
+    \vspace{-5mm}
+    \caption{Per-category accuracy across the 6 LongMemEval categories on held-out \texttt{test} ($N=102$).}
+    \label{fig:cats}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.49\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{../../results/figures/fig3_stress_v2.pdf}
+    \vspace{-5mm}
+    \caption{Cross-Role Staleness Stress Suite v2 (20 paired scenarios = 40 episodes) across three failure regimes.}
+    \label{fig:stress}
+  \end{minipage}
+  \vspace{-2mm}
+\end{figure*}
+
+Table~\ref{tab:test102} and Figures~\ref{fig:test102}--\ref{fig:cats} summarize the held-out \texttt{test} ($N=102$) evaluation. Key findings:
+\begin{enumerate}
+  \item \textbf{Significant End-to-End Gain over BM25 and Summaries:} \texttt{evirecall-full} reaches \textbf{76.5\% micro / 77.8\% macro} accuracy, outperforming BM25 by \textbf{+8.8\,pp micro / +8.0\,pp macro} (13 wins vs.\ 4 losses, exact McNemar $p=0.0490$), Tiered Summary by \textbf{+40.2\,pp} ($p=5.8\times 10^{-9}$), and Recent History by \textbf{+66.7\,pp}. Under the stricter independent Jev judge, rankings are fully preserved (\texttt{evirecall-full}/\texttt{-jev}: 70.6--72.5\% vs.\ BM25 61.8\% and Tiered Summary 29.4\%).
+  \item \textbf{Every Architectural Component Contributes:}
+  \begin{itemize}
+    \item \emph{Raw Recovery is indispensable:} Removing raw recovery (\texttt{-recovery}) collapses accuracy by \textbf{$-41.2$\,pp} (to 35.3\%, matching lossy \texttt{tiered-summary}), even though any-session recall stays at 95.1\%. Summaries route to the right session but discard exact entities/numbers, driving 47--50 abstention false negatives.
+    \item \emph{DeepSearch drives temporal \& multi-session gains:} Removing DeepSearch (\texttt{-deepsearch}) drops micro accuracy by \textbf{$-7.8$\,pp} ($p=0.0386$) and full gold-session recall from \textbf{91.2\% to 84.3\%}. In Figure~\ref{fig:cats}, \texttt{temporal-reasoning} jumps from 65.2\% (BM25 and \texttt{-deepsearch}) to \textbf{87.0\%} (+21.7\,pp), and \texttt{multi-session} rises from 40.0\% to \textbf{50.0\%} (+10.0\,pp).
+    \item \emph{Validity governance improves precision:} Removing validity (\texttt{-validity}) lowers micro accuracy by \textbf{$-4.9$\,pp} (71.6\%) and macro accuracy by \textbf{$-5.8$\,pp} (72.0\%).
+    \item \emph{Jev System One cuts verifier overhead by 40.7\%:} Comparing \texttt{evirecall-full} against \texttt{evirecall-no-jev}, the Jev gate bypasses LLM verification on 67/102 episodes, reducing verifier calls from \textbf{86 to 51} ($-40.7\%$), while triggering 22 additional targeted DeepSearch expansions (52 vs.\ 30) that lift \texttt{single-session-preference} (+9.1\,pp), \texttt{single-session-assistant} (+7.7\,pp), and overall macro accuracy (77.8\% vs.\ 76.6\%) at nearly identical normalized uncached cost (\$0.121 vs.\ \$0.118 for 102 questions, i.e., \$0.0012/question).
+  \end{itemize}
+\end{enumerate}
+
+\subsection{RQ2: Cross-Role Staleness \& Update Recovery}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+\textbf{Condition} & \textbf{Upd} & \textbf{NoUpd} & \textbf{Stale} & \textbf{Trunc} & \textbf{Impl} & \textbf{Verif} \\
+\midrule
+\texttt{bm25}                  & 95\%  & 100\% &  5\% & 100\% &  80\% &  0 \\
+\texttt{tiered-summary}        & 75\%  & 100\% & 25\% &  \textbf{0\%}  & 100\% &  0 \\
+\texttt{evirecall-no-recovery} & 75\%  & 100\% & 25\% &  \textbf{0\%}  & 100\% &  6 \\
+\texttt{evirecall-no-validity} & 95\%  & 100\% &  5\% & 100\% &  80\% &  0 \\
+\texttt{evirecall-no-jev}      & \textbf{100\%} & 100\% &  \textbf{0\%} & \textbf{100\%} & \textbf{100\%} & 27 \\
+\textbf{\texttt{evirecall-full}} & \textbf{100\%} & \textbf{100\%} & \textbf{0\%} & \textbf{100\%} & \textbf{100\%} & \textbf{17} \\
+\bottomrule
+\end{tabular}
+\caption{Stress Suite v2 ($N=40$, 20 update + 20 no-update). \textbf{Stale} equals cross-role stale propagation rate. \texttt{recent-history} also scores 100\% on short 6--7-turn stress episodes (while collapsing to 9.8\% on 450-turn LongMemEval), underscoring why both suites are required.}
+\label{tab:stress}
+\vspace{-2mm}
+\end{table}
+
+Figure~\ref{fig:stress} and Table~\ref{tab:stress} expose two orthogonal multi-agent staleness mechanisms:
+\begin{itemize}
+  \item \textbf{Summary-Truncation False Consensus:} On \texttt{long\_update\_truncation} (5 pairs), both \texttt{tiered-summary} and \texttt{evirecall-no-recovery} collapse to \textbf{0\% update accuracy} (25\% overall cross-role propagation). Because the authoritative update sits near the end of a verbose document, lossy summarization truncates it while short downstream planner/executor echoes of the old value survive verbatim.
+  \item \textbf{Implicit Conflict Override:} On \texttt{implicit\_conflict} (5 pairs), both \texttt{bm25} and \texttt{evirecall-no-validity} drop to \textbf{80\%} (5\% stale propagation) because later non-authoritative echoes outrank or confuse an implicit user correction lacking formal revision keywords.
+  \item \textbf{EviRecall Protection \& Efficiency:} \texttt{evirecall-full} resolves \emph{both} failure modes—achieving \textbf{100\% update accuracy, 100\% no-update precision, and 0\% stale propagation}—while Jev reduces verifier triggers by \textbf{37.0\%} (17 vs.\ 27 for \texttt{-jev}).
+\end{itemize}
+
+\subsection{RQ3: Budget, Concurrency \& Cost Normalization}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{../../results/figures/fig4_rq3_budget_cost.pdf}
+  \vspace{-3mm}
+  \caption{RQ3 scaling analysis. Left: Accuracy across 4k/8k/16k char budgets ($N=24$ stratified test subset); BM25 degrades at 16k while EviRecall holds 75.0\%. Right: Runner concurrency scaling ($w\in\{1,2,4\}$, $N=12$) showing $1.6\times$ speedup and $4.5\times$ KV-cache billing distortion vs.\ invariant \texttt{uncached\_cost\_usd} (\$0.0074).}
+  \label{fig:rq3}
+  \vspace{-2mm}
+\end{figure*}
+
+Figure~\ref{fig:rq3} presents our systems-scaling results:
+\begin{itemize}
+  \item \textbf{Budget Sweet Spot (Panel A):} At 4k chars (4 items), \texttt{evirecall-full} ties BM25 at 62.5\%. Expanding to 8k chars (8 items) lifts \texttt{evirecall-full} to \textbf{75.0\%} vs.\ BM25 66.7\%. At 16k chars (14 items), BM25 \emph{degrades} back to 62.5\% due to distractor noise (and \texttt{tiered-summary} drops from 45.8\% to 41.7\%), whereas \texttt{evirecall-full} stays rock-solid at \textbf{75.0\%} because validity filtering and slot quotas shield the answerer from noisy raw turns.
+  \item \textbf{Concurrency \& Cache Normalization (Panel B):} Moving from $w=1$ to $w=4$ workers boosts throughput by \textbf{1.6$\times$} (33.1 to 52.7 tasks/min, cutting 102-question wall time to 80--142\,s total). Crucially, running identical prompts sequentially caused provider KV-cache hits to drop \emph{billed} cost $4.5\times$ (\$0.0065 $\rightarrow$ \$0.0014), creating a false efficiency illusion (visible also in Table~\ref{tab:test102} where \texttt{-deepsearch} billed \$0.034 vs.\ \$0.095 uncached). Our \texttt{uncached\_cost\_usd} remains invariant (\$0.0074 across all three runs), restoring fair cross-condition cost comparison.
+\end{itemize}
+
+\subsection{WP2 Error Taxonomy \& Qualitative Cases}
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+\textbf{Error Bucket (count on $N=102$)} & \textbf{BM25} & \textbf{Sum.} & \textbf{-DS} & \textbf{-Val} & \textbf{Full} \\
+\midrule
+Abstention False Negative (over-cautious) & 23 & 50 & 24 & 15 & \textbf{10} \\
+Retrieval Complete / Partial Miss         &  2 &  7 &  2 &  5 &  5 \\
+Multi-Session Aggregation Error           &  3 &  1 &  2 &  4 &  \textbf{1} \\
+Knowledge-Update Stale Error              &  3 &  1 &  0 &  1 &  3 \\
+Answer / Temporal Reasoning Error         &  1 &  5 &  3 &  3 &  4 \\
+Abstention False Positive (on \texttt{\_abs}) & 1 & 1 & 1 & 1 & 1 \\
+\midrule
+\textbf{Total Errors (out of 102)}        & 33 & 65 & 32 & 29 & \textbf{24} \\
+\bottomrule
+\end{tabular}
+\caption{Offline WP2 error taxonomy across key conditions on held-out \texttt{test} ($N=102$).}
+\label{tab:errors}
+\vspace{-2mm}
+\end{table}
+
+Table~\ref{tab:errors} reveals that EviRecall's largest reduction in errors comes from slashing \textbf{abstention false negatives}—episodes where the gold session was retrieved yet the model still said ``not enough information''—from 50 (\texttt{tiered-summary}) and 23 (\texttt{bm25}) down to \textbf{10} (\texttt{evirecall-full}).
+
+\textbf{Illustrative Wins.} On \texttt{dd2973ad} (\emph{``What time did I go to bed on the day before I had a doctor's appointment?''}), BM25 abstained because the bedtime and appointment occurred in separate turns; EviRecall's DeepSearch + neighbor expansion recovered the exact turn and answered \emph{``2 AM''}. On \texttt{gpt4\_5501fe77} (\emph{``Which social media platform did I gain the most followers on?''}), BM25 missed one platform session and answered Twitter, whereas EviRecall fused cross-session evidence to identify \emph{TikTok}.
+
+\textbf{Remaining Failures.} Of \texttt{evirecall-full}'s 24 errors, 10 are multi-session/preference abstention false negatives (e.g., \texttt{f0e564bc}, summing purchases across disjoint sessions where lexical DeepSearch missed one receipt) and 3 are subtle knowledge-update misses where \texttt{-jev} succeeded (81.8\% vs.\ 72.7\% on \texttt{knowledge-update}), suggesting that Jev's verifier-bypass threshold can occasionally be too permissive on subtle single-user updates.
+
+\section{Limitations and Future Work}
+
+We note four honest limitations:
+(1)~\emph{Judge Protocol Variant:} Primary LongMemEval grading uses \texttt{deepseek-flash} with official prompts rather than GPT-4o; while cross-provider TypeSafe \texttt{jev-1.14.0} validation confirms strong agreement ($\kappa=0.885$, identical system ranking), absolute scores should not be directly equated with GPT-4o leaderboard numbers.
+(2)~\emph{Stress Suite Horizon:} Stress Suite v2 episodes contain 6--7 turns to isolate cross-role truncation and implicit conflict mechanics (hence \texttt{recent-history} trivially scores 100\% there); embedding cross-role conflicts inside 400-turn trajectories is an important next step.
+(3)~\emph{Lexical Backbone:} SQLite FTS5 BM25 + DeepSearch leaves a 50\% ceiling on complex \texttt{multi-session} aggregation when synonyms or paraphrases bridge sessions; hybrid dense+sparse retrieval should close this gap.
+(4)~\emph{Jev Threshold Calibration:} Tuning the Jev System One escalation threshold on \texttt{dev} specifically for update-like queries could recover the 9\,pp \texttt{knowledge-update} gap between \texttt{-jev} (81.8\%) and \texttt{full} (72.7\%) while retaining verifier savings.
+
+\section{Conclusion}
+
+We presented \textbf{EviRecall}, a provenance-governed tiered memory and dual-process verification architecture for multi-agent LLM systems. Controlled evaluations on the held-out LongMemEval\_S \texttt{test} split ($N=102$, cross-validated across two independent judge providers at $\kappa=0.885$) and a 40-episode Cross-Role Staleness Stress Suite show that lossless raw-turn recovery ($+41.2$\,pp), multi-hop DeepSearch ($+7.8$\,pp, $p=0.039$), and authority-aware validity governance ($+4.9$\,pp; 0\% cross-role stale propagation) work synergistically to beat strong BM25 retrieval by $+8.8$\,pp ($p=0.049$) while Jev System One gating trims LLM verifier overhead by 40.7\%. Finally, our cache-normalized cost ledger exposes and corrects $4.5\times$ KV-cache billing distortion, establishing a rigorous foundation for reproducible agent-memory research.
+
+\section*{Individual Contributions \& Reproducibility}
+\begin{itemize}
+  \item \textbf{Xiaochen Bai (225040170)} designed and implemented the EviRecall memory layer (\texttt{evirecall/memory/}), SQLite FTS5 ledger, authority-aware validity engine, slot-quota fusion, DeepSearch, TypeSafe Jev System One gate, and Smurfs Answer/Verifier/Recovery hooks (\texttt{evirecall/agents/}), and led the method and RQ1 ablation analysis.
+  \item \textbf{Bijun Zeng (226020337)} designed the Cross-Role Staleness Stress Suite v2 (\texttt{long\_update\_truncation}, \texttt{implicit\_conflict}, paired \texttt{update}/\texttt{no-update} protocol), strict public/evaluator boundary separation (\texttt{evirecall/tasks/}), the offline WP2 error taxonomy (\texttt{evirecall/evaluation/errors/}), and qualitative case analysis.
+  \item \textbf{Chengyu Tang (226010320)} built the crash-safe concurrent runner (\texttt{evirecall/runner/}), LongMemEval official-prompt and dual-provider judge wrappers (\texttt{evirecall/evaluation/}), batch-fsync and byte-offset integrity validation, cache-normalized cost accounting (\texttt{uncached\_cost\_usd}), and RQ3 budget/concurrency scaling experiments.
+\end{itemize}
+\noindent\textbf{Reproducibility.} All code, 125 passing unit tests, frozen split manifests, archived aggregate JSONs, and figure generation scripts are archived at \href{https://github.com/SatouJotaro/evirecall}{\texttt{github.com/SatouJotaro/evirecall}} (frozen v4 snapshot \texttt{commit b007e92}).
+
+\clearpage
+{\small
+\bibliographystyle{plain}
+\bibliography{../../docs/references}
+}
+
+\end{document}

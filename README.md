@@ -6,29 +6,43 @@
 
 **Evidence-aware memory for long-horizon multi-agent tasks.** A three-person NLP course project investigating evidence reuse, stale-memory propagation, and recovery under limited resources.
 
-**Stage (2026-12-11, `solo/full-pipeline`): WP1 memory, TypeSafe Jev client, and Smurfs multi-role backends implemented (117/117 offline tests passing with `PYTHONUTF8=1`); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md); WP1 handoff checklist in [`docs/team-handoff.md`](docs/team-handoff.md) (X-01..X-03).
+**Stage (2026-12-11, `solo/full-pipeline`, frozen v4 snapshot `b007e92`): All formal v4 evaluations, dual-provider judge cross-validation, publication figures, and final course deliverables are complete (`125/125` offline unit tests passing with `PYTHONUTF8=1`).** Aggregate metrics and paired SVG+PDF figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); course deliverables live under `deliverables/` (6-page LaTeX report + PDF, print-ready A1 vector poster PDF, and 4-minute 7-slide talk PDF + script); engineering measurements live in [`docs/engineering-log.md`](docs/engineering-log.md).
 
-### Implemented WP1 Backends (`module:factory_name`)
+### Implemented WP1/WP2/WP3 Components (`module:factory_name`)
 
 - **Memory (`evirecall/memory/`)**:
   - `evirecall.memory.baselines:make_recent_history_memory` — Recent-history baseline
   - `evirecall.memory.baselines:make_bm25_memory` — Immutable SQLite + FTS5 BM25 baseline (WAL + deferred flush)
   - `evirecall.memory.tiered:make_tiered_summary_memory` — Native SQLite + FTS5 tiered provenance summary baseline
-  - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity filtering + cross-session fusion + bounded raw evidence recovery)
+  - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity engine + slot-quota cross-session fusion + ±1 neighbor & bounded raw recovery)
   - `evirecall.memory.tiered:make_evirecall_no_validity_memory` — Ablation (`-validity`)
   - `evirecall.memory.tiered:make_evirecall_no_recovery_memory` — Ablation (`-recovery`)
-  - `evirecall.memory.jev_client:JevClient` — Zero-dependency TypeSafe System One client (`ensure_ascii=True`, `RuntimeContext.call` accounting)
+  - `evirecall.memory.jev_client:JevClient` — Zero-dependency TypeSafe System One client (`jev-1.14.0`, `RuntimeContext.call` accounting)
 - **Agents (`evirecall/agents/`)**:
   - `evirecall.agents.llm:make_deepseek_agent` — OpenAI-compatible DeepSeek/Qwen answer agent routed through `RuntimeContext.call`
-  - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → bounded DeepSearch → Verifier → Recovery`)
+  - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → multi-hop DeepSearch → Selective Verifier → Targeted Recovery`)
   - `evirecall.agents.smurfs:make_smurfs_jev_agent` — Smurfs multi-role agent with TypeSafe Jev System One (`jev-1.14.0`) sufficiency/staleness gate
+- **Harness & Analysis (`evirecall/runner/`, `evirecall/evaluation/`)**:
+  - Crash-safe concurrent runner (`max_concurrency`), batch source registration (`sources.registered_batch`), $O(\Delta)$ byte-offset JSONL integrity checks, cache-neutral `uncached_cost_usd` ledger, official-prompt & cross-provider judge validation, and offline WP2 error taxonomy.
 
-### Latest Archived Results (`results/eval-registry.json`)
+### Formal v4 Archived Results (`results/eval-registry.json`)
 
-- **LongMemEval `pilot-10` (RQ1 + Ablations, DeepSeek, budget 8 items / 8k chars)**: `EviRecall (Full v2)` **50.0%** (`knowledge-update` **3/3**) vs `BM25` 40.0%, `Tiered Summary` 30.0%, `Recent History` 0.0%, `-validity` 40.0%, `-recovery` 30.0% ([`results/pilot10-v2/comparison.md`](results/pilot10-v2/comparison.md)).
-- **Controlled Cross-Role Update/No-Update Stress Suite (RQ2, 10 pairs = 20 episodes, budget 2 items / 600 chars)**: `EviRecall (Full)` **100% Recovery / 0% Stale-Use / 0% Cross-Role Propagation / 100% No-Update Control** vs `BM25` & `-validity` (80% Recovery / 20% Stale-Use) and `Recent History` (0% Recovery / 100% Stale-Use) ([`results/stress-v1/comparison.md`](results/stress-v1/comparison.md)).
-- **Retrieval Budget Sensitivity (RQ3, `pilot-10`, budgets 2/4/8 items)**: `BM25` peaks at 4 items (50%) then degrades to 40% at 8 items due to distractor dilution, while `EviRecall` rises monotonically to 50% (`knowledge-update` 100%) at 8 items ([`results/rq3-budget-v1/comparison.md`](results/rq3-budget-v1/comparison.md)).
-- **Figures**: [`results/figures/fig1_pilot10_ablation.svg`](results/figures/fig1_pilot10_ablation.svg), [`fig2_cross_role_stress.svg`](results/figures/fig2_cross_role_stress.svg), [`fig3_rq3_budget_curve.svg`](results/figures/fig3_rq3_budget_curve.svg) (regenerated via `python scripts/archive_and_plot.py`).
+- **RQ1 — Held-Out LongMemEval_S `test` Split (`N=102`, fixed `deepseek-flash`, 8 items / 8,000 chars, 0/816 failures, zero test tuning)**:
+  - **`evirecall-full` (+Jev)**: **76.5% micro / 77.8% macro** (GoldRec 91.2%, 51 verifier calls, \$0.121 uncached) vs **`bm25`** 67.6% micro / 69.8% macro (exact McNemar $p=0.0490$), **`tiered-summary`** 36.3% ($p=5.8\times 10^{-9}$), **`recent-history`** 9.8% ($p=1.2\times 10^{-19}$).
+  - **Controlled ablations**: `-recovery` collapses **-41.2 pp** (35.3%, $p=1.3\times 10^{-9}$); `-deepsearch` drops **-7.8 pp** (68.6%, $p=0.0386$); `-validity` drops **-4.9 pp** (71.6%); `-jev` matches 76.5% micro / 76.6% macro while Jev cuts LLM verifier calls **-40.7%** (51 vs 86).
+  - **Independent Cross-Provider Judge Validation (`scripts/cross_validate_jev_judge.py`, TypeSafe `jev-1.14.0`)**: **94.24% pooled agreement (769/816), Cohen's $\kappa = 0.8848$**, identical system ranking ([`results/lme-test102-v4/comparison.json`](results/lme-test102-v4/comparison.json)).
+- **RQ2 — Cross-Role Staleness Stress Suite v2 (`N=40`, 20 update/no-update pairs across `explicit_short`, `long_update_truncation`, `implicit_conflict`)**:
+  - **`evirecall-full`**: **100% update accuracy / 100% no-update precision / 0% stale propagation** with **37% fewer verifier calls** than `-jev` (17 vs 27).
+  - `tiered-summary` and `-recovery` collapse to **0% (0/5)** on `long_update_truncation` (25% stale propagation); `bm25` and `-validity` drop to **80% (4/5)** on `implicit_conflict` ([`results/stress-v2/comparison.json`](results/stress-v2/comparison.json)).
+- **RQ3 — Budget Sensitivity & Concurrency Scaling**:
+  - **Budget sweep (`N=24` stratified test, 4k/8k/16k chars)**: `evirecall-full` hits **75.0%** at 8k and holds **75.0%** at 16k while `bm25` peaks at 66.7% and degrades to 62.5% at 16k.
+  - **Concurrency & KV-Cache Trap (`N=12`, `w=1/2/4`)**: **1.6x** throughput gain (33.1 → 52.7 tasks/min); provider KV caching drops billed cost **4.5x** (\$0.0065 → \$0.0014) while normalized `uncached_cost_usd` stays invariant at **\$0.0074** ([`results/rq3-v4/comparison.json`](results/rq3-v4/comparison.json)).
+- **Publication Figures (SVG + Vector PDF, regenerated via `python scripts/archive_and_plot_v4.py`)**:
+  - [`results/figures/fig0_architecture.pdf`](results/figures/fig0_architecture.pdf), [`fig1_test102_ablation.pdf`](results/figures/fig1_test102_ablation.pdf), [`fig2_test102_categories.pdf`](results/figures/fig2_test102_categories.pdf), [`fig3_stress_v2.pdf`](results/figures/fig3_stress_v2.pdf), [`fig4_rq3_budget_cost.pdf`](results/figures/fig4_rq3_budget_cost.pdf).
+- **Course Deliverables (`deliverables/`)**:
+  - **12/25 Final Report (6-page main body + references)**: [`deliverables/report/main.pdf`](deliverables/report/main.pdf) · [`main.tex`](deliverables/report/main.tex)
+  - **12/17 A1 Poster (print-ready vector PDF + blueprint)**: [`deliverables/poster/evirecall_poster_a1.pdf`](deliverables/poster/evirecall_poster_a1.pdf) · [`evirecall_poster_a1.tex`](deliverables/poster/evirecall_poster_a1.tex) · [`poster_content.md`](deliverables/poster/poster_content.md)
+  - **12/18 4-Minute Presentation (7-slide 16:9 PDF + timed script & Q&A)**: [`deliverables/presentation/slides_4min.pdf`](deliverables/presentation/slides_4min.pdf) · [`talk_4min_script.md`](deliverables/presentation/talk_4min_script.md)
 
 *(Note on Windows: set `PYTHONUTF8=1` when running `unittest` or CLI commands.)*
 
@@ -122,7 +136,11 @@ The proposal is finalized for submission to [Natural Language Processing (CSC505
 
 EviRecall 是三人合作的自然语言处理课程项目，研究长程多智能体任务中的证据复用、过期记忆传播和资源受限下的恢复。项目背景、方法与实验设计见[英文提案](docs/proposal.md)（[提交 PDF](output/pdf/EviRecall_Project_Proposal.pdf) · [LaTeX](docs/proposal.tex)），分工与里程碑见[执行计划](docs/plan.md)。[参考文献索引](docs/references.md)和 [BibTeX](docs/references.bib)提供相关资料，早期中文文档保留在[归档](archive/README.md)。
 
-**当前状态（2026-12-11，`solo/full-pipeline`）：WP1 记忆后端、TypeSafe Jev 客户端与 Smurfs 多角色交接适配器已升级至 v3（117/117 离线测试通过，含跨 session 融合、有界 DeepSearch 与 `make_smurfs_jev_agent`），并已完成三组真实实验闭环：** LongMemEval `pilot-10`（RQ1 + 消融）、受控跨角色 Update/No-Update 配对压力测试（RQ2）与检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑记录见 [`docs/engineering-log.md`](docs/engineering-log.md)，WP1 验收条目见 [`docs/team-handoff.md`](docs/team-handoff.md)。Windows 运行单测与 CLI 时请设置 `PYTHONUTF8=1`。
+**当前状态（2026-12-11，`solo/full-pipeline`，冻结 v4 快照 `b007e92`）：所有正式 v4 实验、跨服务商裁判交叉验证、矢量论文图表与最终课程交付物均已完成（`125/125` 离线单元测试通过，`PYTHONUTF8=1`）。**
+- **RQ1 留出测试集（LongMemEval_S `test`，102 题，8 条件，0/816 失败）**：`EviRecall Full (+Jev)` 达到 **76.5% micro / 77.8% macro**，显著超越 BM25（67.6%，精确 McNemar $p=0.0490$）、Tiered Summary（36.3%）和 Recent History（9.8%）；独立跨服务商 TypeSafe `jev-1.14.0` 裁判在全部 816 条评判上一致率 **94.24%（Cohen's $\kappa = 0.8848$）**；去除原始恢复暴跌 -41.2 pp，去除 DeepSearch 下降 -7.8 pp（$p=0.0386$），Jev 门控减少 **40.7%** LLM 验证调用（51 vs 86）。
+- **RQ2 跨角色过期压力测试 v2（40 题，20 对）**：`EviRecall Full` 在显式短更新、长文档截断与隐式冲突三种机制上均达到 **100% 更新准确率 / 100% 非更新精度 / 0% 跨角色过期传播**（摘要基线在长文档截断上崩塌至 0%，BM25 与去有效性消融在隐式冲突上降至 80%）。
+- **RQ3 预算与并发扩展**：8k 字符为帕累托最优点（16k 时 BM25 反而退化，EviRecall 稳定保持 75.0%）；1→4 并发提速 **1.6 倍**，并揭示与修正了服务商 KV Cache 导致的 **4.5 倍**账单失真（同步报告 `uncached_cost_usd`）。
+- **课程最终交付物（`deliverables/`）**：6 页正文 LaTeX 报告（[`deliverables/report/main.pdf`](deliverables/report/main.pdf)）、可打印 A1 矢量海报（[`deliverables/poster/evirecall_poster_a1.pdf`](deliverables/poster/evirecall_poster_a1.pdf)）以及 4 分钟 7 页演讲稿与 PPT PDF（[`deliverables/presentation/slides_4min.pdf`](deliverables/presentation/slides_4min.pdf)、[`talk_4min_script.md`](deliverables/presentation/talk_4min_script.md)）。聚合数据与矢量图表归档于 [`results/`](results/eval-registry.json)，工程记录见 [`docs/engineering-log.md`](docs/engineering-log.md)。
 
 ### 安装与离线运行
 

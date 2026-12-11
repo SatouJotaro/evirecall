@@ -236,7 +236,7 @@ def run_test102_suite(
         if not (exp_dir / "manifest.json").is_file():
             run_cli([
                 "export-longmemeval",
-                "--run", str(run_dir),
+                str(run_dir),
                 "--references", str(TEST102_REFS),
                 "--output", str(exp_dir),
             ], env)
@@ -246,7 +246,7 @@ def run_test102_suite(
             print(f"[test102] Judging {name} with DeepSeek...", flush=True)
             run_cli([
                 "judge-longmemeval",
-                "--prepared", str(exp_dir),
+                str(exp_dir),
                 "--config", str(judge_cfg_path),
                 "--output", str(judge_dir),
             ], env)
@@ -286,7 +286,7 @@ def run_qwen_cross_validation(
             print(f"[qwen-judge] Judging {name} with Qwen ({env.get('QWEN_MODEL', 'qwen-plus')})...", flush=True)
             run_cli([
                 "judge-longmemeval",
-                "--prepared", str(exp_dir),
+                str(exp_dir),
                 "--config", str(qwen_cfg_path),
                 "--output", str(qwen_judge_dir),
             ], env)
@@ -298,15 +298,15 @@ def run_qwen_cross_validation(
             qwen_summary = json.loads((qwen_judge_dir / "summary.json").read_text(encoding="utf-8"))
             agree = judge_agreement(ds_judge_dir, qwen_judge_dir)
             agreements[name] = {
-                "qwen_micro_acc": qwen_summary["metrics"]["overall_micro_accuracy"],
-                "qwen_macro_acc": qwen_summary["metrics"]["six_category_macro_accuracy"],
-                "qwen_protocol_variant": qwen_summary.get("protocol_variant"),
-                "qwen_cost_usd": qwen_summary["judge_calls"]["cost_usd"],
-                "qwen_uncached_cost_usd": qwen_summary["judge_calls"].get("uncached_cost_usd"),
+                "qwen_micro_acc": qwen_summary["official"]["overall_accuracy"],
+                "qwen_macro_acc": qwen_summary["official"]["category_macro_accuracy"],
+                "qwen_protocol_variant": qwen_summary.get("judge", {}).get("protocol_variant"),
+                "qwen_cost_usd": qwen_summary["usage"]["cost_usd"],
+                "qwen_uncached_cost_usd": qwen_summary["usage"].get("uncached_cost_usd"),
                 **agree,
             }
             print(
-                f"[qwen-judge] {name}: qwen_micro={qwen_summary['metrics']['overall_micro_accuracy']:.3f} "
+                f"[qwen-judge] {name}: qwen_micro={qwen_summary['official']['overall_accuracy']:.3f} "
                 f"agree={agree['agreement']:.3f} kappa={agree['cohens_kappa']:.3f} "
                 f"disagree={agree['disagreement_count']}/{agree['shared']}",
                 flush=True,
@@ -337,16 +337,16 @@ def summarize_test102(runs_dir: Path) -> dict[str, Any]:
         error_reports[name] = {k: v for k, v in err.items() if k != "episodes"}
 
         calls = exec_s["calls"]
-        j_calls = judge_s["judge_calls"]
-        m = judge_s["metrics"]
-        cat_acc = {k: v["accuracy"] for k, v in m["categories"].items()}
+        j_calls = judge_s["usage"]
+        off = judge_s["official"]
+        cat_acc = {k: v["accuracy"] for k, v in off["per_category"].items()}
         row = {
             "condition": name,
             "completed": exec_s["counts"]["completed"],
             "failed": exec_s["counts"]["failed"],
-            "micro_acc": m["overall_micro_accuracy"],
-            "macro_acc": m["six_category_macro_accuracy"],
-            "abstention_acc": m["abstention"]["accuracy"],
+            "micro_acc": off["overall_accuracy"],
+            "macro_acc": off["category_macro_accuracy"],
+            "abstention_acc": off.get("abstention_accuracy"),
             "categories": cat_acc,
             "gold_session_recall_any": err["gold_session_recall_any"],
             "gold_session_recall_all": err["gold_session_recall_all"],
@@ -356,6 +356,8 @@ def summarize_test102(runs_dir: Path) -> dict[str, Any]:
             "output_tokens": calls["output_tokens"],
             "cost_usd": calls["cost_usd"],
             "uncached_cost_usd": calls.get("uncached_cost_usd"),
+            "judge_model": judge_s.get("judge_model"),
+            "judge_protocol_variant": judge_s.get("judge", {}).get("protocol_variant"),
             "judge_cost_usd": j_calls["cost_usd"],
             "judge_uncached_cost_usd": j_calls.get("uncached_cost_usd"),
             "wall_s": round(exec_s["wall_ms"] / 1000.0, 2),
@@ -512,9 +514,9 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str,
                 print(f"[rq3-budget] Running {tag} (24 tasks)...", flush=True)
                 run_cli(["run", "--config", str(cfg_path), "--output", str(run_dir)], env)
             if not (exp_dir / "manifest.json").is_file():
-                run_cli(["export-longmemeval", "--run", str(run_dir), "--references", str(rq3_refs_path), "--output", str(exp_dir)], env)
+                run_cli(["export-longmemeval", str(run_dir), "--references", str(rq3_refs_path), "--output", str(exp_dir)], env)
             if not (judge_dir / "summary.json").is_file():
-                run_cli(["judge-longmemeval", "--prepared", str(exp_dir), "--config", str(judge_cfg_path), "--output", str(judge_dir)], env)
+                run_cli(["judge-longmemeval", str(exp_dir), "--config", str(judge_cfg_path), "--output", str(judge_dir)], env)
             exec_s = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
             judge_s = json.loads((judge_dir / "summary.json").read_text(encoding="utf-8"))
             calls = exec_s["calls"]
@@ -522,8 +524,8 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str,
                 "condition": cond["name"],
                 "max_characters": chars,
                 "max_items": max_items,
-                "micro_acc": judge_s["metrics"]["overall_micro_accuracy"],
-                "macro_acc": judge_s["metrics"]["six_category_macro_accuracy"],
+                "micro_acc": judge_s["official"]["overall_accuracy"],
+                "macro_acc": judge_s["official"]["category_macro_accuracy"],
                 "requests": calls["requests"],
                 "input_tokens": calls["input_tokens"],
                 "cost_usd": calls["cost_usd"],
