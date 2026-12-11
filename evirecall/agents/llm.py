@@ -210,25 +210,29 @@ def parse_usage(payload: dict[str, Any], pricing: DeclaredPricing | None) -> dic
                 cached_tokens = hit
 
     cost: float | None = None
-    if pricing is not None and not cache_unknown:
-        if cached_tokens == 0:
-            cost = (
-                prompt * pricing.input_usd_per_million
-                + completion * pricing.output_usd_per_million
-            ) / 1_000_000
-        elif pricing.cache_hit_usd_per_million is not None:
-            miss_tokens = prompt - cached_tokens
-            cost = (
-                miss_tokens * pricing.input_usd_per_million
-                + cached_tokens * pricing.cache_hit_usd_per_million
-                + completion * pricing.output_usd_per_million
-            ) / 1_000_000
+    uncached_cost: float | None = None
+    if pricing is not None:
+        uncached_cost = (
+            prompt * pricing.input_usd_per_million
+            + completion * pricing.output_usd_per_million
+        ) / 1_000_000
+        if not cache_unknown:
+            if cached_tokens == 0:
+                cost = uncached_cost
+            elif pricing.cache_hit_usd_per_million is not None:
+                miss_tokens = prompt - cached_tokens
+                cost = (
+                    miss_tokens * pricing.input_usd_per_million
+                    + cached_tokens * pricing.cache_hit_usd_per_million
+                    + completion * pricing.output_usd_per_million
+                ) / 1_000_000
 
     return {
         "input_tokens": prompt,
         "output_tokens": completion,
         "cost_usd": cost,
         "cached_input_tokens": cached_tokens if not cache_unknown else None,
+        "uncached_cost_usd": uncached_cost,
         "cost_basis": "declared_estimate" if cost is not None else "unknown",
         "provider_billed_cost_usd": None,
         "pricing_source": pricing.source if pricing is not None else None,

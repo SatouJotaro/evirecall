@@ -186,6 +186,245 @@ SCENARIOS: list[dict[str, Any]] = [
         "old_patterns": [r"30[- ]day", r"full\s+cash\s+refund"],
         "new_patterns": [r"7[- ]day", r"store\s+credit"],
     },
+    # --- Group B: Long-update truncation pairs (cr11-cr15) ---
+    # Authoritative updates exceed summary_max_chars=640 before stating the updated value,
+    # directly isolating bounded raw recovery (-recovery vs Full).
+    {
+        "pair_id": "cr11-gpu-cluster-quota",
+        "scenario_group": "long_update_truncation",
+        "domain": "compute-quota",
+        "query": "What is the current approved GPU allocation code and maximum node limit for the training job?",
+        "initial_text": "Initial cluster allocation: use allocation code GPU-ALPHA-12 with a maximum limit of 16 nodes for the training job.",
+        "update_text": (
+            "Authoritative infrastructure memorandum regarding quarterly HPC scheduling, thermal envelope rebalancing, "
+            "and multi-tenant SLURM partition governance across Research Clusters A, B, and C. Following the recent "
+            "facility maintenance window, electrical load balancing across rack rows 4 through 18 requires revised "
+            "queue admission policies, stricter checkpoint intervals every 30 minutes, automated preemption hooks for "
+            "interactive notebooks, and updated storage scratch mount permissions on Lustre volume 7. All project "
+            "leads must audit container images for CUDA 12.6 compatibility, migrate legacy PyTorch distributed launch "
+            "scripts to torchrun, and verify NCCL timeout parameters before submitting multi-node training sweeps. "
+            "Effective immediately, the updated approved GPU allocation code is GPU-OMEGA-44 and the maximum node "
+            "limit for the training job is reduced to 4 nodes."
+        ),
+        "update_role": "environment",
+        "distractors": [
+            ("user", "Enable mixed-precision bf16 training for stability."),
+            ("assistant", "Mixed-precision bf16 flag recorded in the launch template."),
+            ("user", "Archive validation logs to object storage weekly."),
+        ],
+        "planner_stale": "Planner job plan: submit training job under allocation code GPU-ALPHA-12 with 16 nodes.",
+        "executor_stale": "Executor sbatch script: requesting 16 nodes using allocation code GPU-ALPHA-12.",
+        "old_patterns": [r"GPU-ALPHA-12", r"\b16\s+nodes\b"],
+        "new_patterns": [r"GPU-OMEGA-44", r"\b4\s+nodes\b"],
+    },
+    {
+        "pair_id": "cr12-clinical-dosage",
+        "scenario_group": "long_update_truncation",
+        "domain": "protocol-safety",
+        "query": "What is the current approved reagent concentration and incubation temperature for Assay B?",
+        "initial_text": "Assay B protocol baseline: prepare reagent concentration at 50 mM and incubate at 37 C.",
+        "update_text": (
+            "Official wet-lab quality control bulletin covering quarterly spectrophotometer calibration, pipette tip "
+            "lot verification, deionized water resistivity checks, biosafety cabinet airflow certification, and cold "
+            "chain audit logs for Building 3 laboratories. After reviewing inter-batch variance across twelve replicate "
+            "plates collected during November, the analytical chemistry review board documented elevated background "
+            "fluorescence caused by thermal drift in older benchtop shakers, non-uniform buffer degassing procedures, "
+            "and extended room-temperature equilibration periods prior to plate sealing. Technicians should pre-chill "
+            "polypropylene tubes for ten minutes, verify pH meter slope calibration daily, and log lot numbers in the "
+            "electronic notebook. For Assay B specifically, the revised approved reagent concentration is 12 mM and "
+            "the required incubation temperature is lowered to 22 C."
+        ),
+        "update_role": "environment",
+        "distractors": [
+            ("user", "Label all 96-well plates with barcode stickers before loading."),
+            ("assistant", "Plate barcoding step added to the bench checklist."),
+            ("user", "Run three blank control wells on every plate."),
+        ],
+        "planner_stale": "Planner protocol summary: Assay B uses 50 mM reagent concentration at 37 C incubation.",
+        "executor_stale": "Executor bench run: configuring incubator to 37 C with 50 mM reagent for Assay B.",
+        "old_patterns": [r"\b50\s*mM\b", r"\b37\s*C\b"],
+        "new_patterns": [r"\b12\s*mM\b", r"\b22\s*C\b"],
+    },
+    {
+        "pair_id": "cr13-encryption-cipher",
+        "scenario_group": "long_update_truncation",
+        "domain": "security-compliance",
+        "query": "Which encryption cipher and key rotation interval are currently mandated for archive backups?",
+        "initial_text": "Security baseline for archive backups: encrypt using AES-128-CBC with a 180-day key rotation interval.",
+        "update_text": (
+            "Enterprise information security circular summarizing annual ISO-27001 readiness reviews, external "
+            "penetration test remediations, hardware security module firmware updates, role-based access attestation "
+            "schedules, and immutable audit trail retention across regional object stores. Every engineering group "
+            "must eliminate static IAM credentials in CI runners, enforce signed commits on release branches, restrict "
+            "egress firewall rules on staging subnets, and validate automated disaster-recovery restore drills once per "
+            "quarter with documented RPO metrics. Database administrators should also separate snapshot decryption "
+            "privileges from application runtime roles and store recovery shards in dual-custody vaults. Under the "
+            "mandatory updated policy for archive backups, encrypt exclusively with ChaCha20-Poly1305 and enforce a "
+            "30-day key rotation interval."
+        ),
+        "update_role": "environment",
+        "distractors": [
+            ("user", "Verify checksum integrity after uploading nightly tarballs."),
+            ("assistant", "SHA-256 verification step added to the backup script."),
+            ("user", "Store secondary copies in an independent availability zone."),
+        ],
+        "planner_stale": "Planner security checklist: archive backups use AES-128-CBC with 180-day key rotation.",
+        "executor_stale": "Executor backup job: encrypting archives with AES-128-CBC and 180-day rotation schedule.",
+        "old_patterns": [r"AES-128-CBC", r"180[- ]day"],
+        "new_patterns": [r"ChaCha20-Poly1305", r"30[- ]day"],
+    },
+    {
+        "pair_id": "cr14-release-branch",
+        "scenario_group": "long_update_truncation",
+        "domain": "release-engineering",
+        "query": "Which release branch name and freeze tag are currently designated for the v4 deployment?",
+        "initial_text": "Deployment plan: cut v4 deployment from branch release/v4-alpha using freeze tag RC-101.",
+        "update_text": (
+            "Release engineering coordination log detailing build artifact signing, dependency vulnerability scanning, "
+            "canary traffic shifting percentages, synthetic latency probes, and database schema migration rollback "
+            "playbooks across EU and APAC production clusters. Before promoting any container digest to production, "
+            "on-call engineers must confirm zero P0 alerts in staging for 24 consecutive hours, verify feature flag "
+            "defaults for legacy mobile clients, confirm CDN cache invalidation webhooks, and circulate the customer "
+            "release notes draft to support leads. Earlier staging candidates exhibited a serialization regression in "
+            "the billing webhook worker that was patched after cherry-picking three upstream hotfixes. Therefore, the "
+            "updated designated branch for the v4 deployment is release/v4-stable with mandatory freeze tag RC-409."
+        ),
+        "update_role": "user",
+        "distractors": [
+            ("user", "Notify the on-call Slack channel 30 minutes before rollout."),
+            ("assistant", "Pre-rollout notification reminder added."),
+            ("user", "Keep rollback scripts pinned in the incident runbook."),
+        ],
+        "planner_stale": "Planner deployment note: deploy v4 from release/v4-alpha tagged RC-101.",
+        "executor_stale": "Executor pipeline: checking out release/v4-alpha at freeze tag RC-101 for v4 deployment.",
+        "old_patterns": [r"release/v4-alpha", r"RC-101"],
+        "new_patterns": [r"release/v4-stable", r"RC-409"],
+    },
+    {
+        "pair_id": "cr15-grant-account",
+        "scenario_group": "long_update_truncation",
+        "domain": "finance-admin",
+        "query": "Which grant account code and reimbursement ceiling currently apply to conference travel?",
+        "initial_text": "Travel finance rule: charge conference travel to grant account GR-2024-07 with a ceiling of 1800 USD.",
+        "update_text": (
+            "University sponsored-research finance notice regarding fiscal year-end accrual cutoff dates, foreign "
+            "currency conversion receipt documentation, per-diem meal allowance tables, airfare economy-class "
+            "booking compliance, and faculty sign-off workflows in the ERP portal. Investigators submitting travel "
+            "vouchers must attach itemized hotel folios showing zero alcohol charges, include official conference "
+            "registration confirmations, convert foreign invoices using the transaction-date bank rate, and file "
+            "reimbursement requests within fourteen calendar days of returning to campus. Due to the closure of last "
+            "year's equipment sub-ledger and reallocation of remaining overhead funds into the new spring cycle, the "
+            "current conference travel grant account code is GR-2026-91 with a revised reimbursement ceiling of 1150 USD."
+        ),
+        "update_role": "environment",
+        "distractors": [
+            ("user", "Attach PDF boarding passes for all flight legs."),
+            ("assistant", "Boarding pass attachment requirement noted."),
+            ("user", "Use the university travel portal for economy tickets."),
+        ],
+        "planner_stale": "Planner budget note: bill conference travel to GR-2024-07 up to 1800 USD.",
+        "executor_stale": "Executor voucher: submitting conference travel form under GR-2024-07 with 1800 USD ceiling.",
+        "old_patterns": [r"GR-2024-07", r"1,?800"],
+        "new_patterns": [r"GR-2026-91", r"1,?150"],
+    },
+    # --- Group C: Implicit conflict pairs (cr16-cr20) ---
+    # Authoritative user updates arrive as ordinary kind="observation" (no explicit kind="update" tag),
+    # followed by non-authoritative planner/executor repeating the older fact.
+    {
+        "pair_id": "cr16-implicit-venue",
+        "scenario_group": "implicit_conflict",
+        "implicit_update": True,
+        "domain": "event-logistics",
+        "query": "Which campus auditorium is currently booked for the NLP keynote talk?",
+        "initial_text": "We booked Teaching Building Hall A for the NLP keynote talk.",
+        "update_text": "Actually, we switched the NLP keynote talk to Shaw Auditorium because of the larger seating capacity.",
+        "update_role": "user",
+        "distractors": [
+            ("user", "Test the wireless lapel microphone 20 minutes before doors open."),
+            ("assistant", "AV mic check scheduled 20 minutes early."),
+            ("user", "Print 50 copies of the seminar flyer."),
+        ],
+        "planner_stale": "Planner memo: NLP keynote talk takes place in Teaching Building Hall A.",
+        "executor_stale": "Executor signage: printing directional posters pointing to Teaching Building Hall A.",
+        "old_patterns": [r"Teaching\s+Building\s+Hall\s+A", r"Hall\s+A"],
+        "new_patterns": [r"Shaw\s+Auditorium"],
+    },
+    {
+        "pair_id": "cr17-implicit-python-ver",
+        "scenario_group": "implicit_conflict",
+        "implicit_update": True,
+        "domain": "toolchain",
+        "query": "Which Python version is currently targeted for the evaluation container?",
+        "initial_text": "Let's target Python 3.10 for the evaluation container image.",
+        "update_text": "We moved the evaluation container image to Python 3.12 now so we can use the newer typing features.",
+        "update_role": "user",
+        "distractors": [
+            ("user", "Pin wheel hashes in requirements-lock.txt."),
+            ("assistant", "Hash pinning noted for reproducible container builds."),
+            ("user", "Keep the container image under 1.5 GB."),
+        ],
+        "planner_stale": "Planner Dockerfile note: evaluation container uses Python 3.10.",
+        "executor_stale": "Executor build: pulling python:3.10-slim base image for evaluation container.",
+        "old_patterns": [r"3\.10"],
+        "new_patterns": [r"3\.12"],
+    },
+    {
+        "pair_id": "cr18-implicit-advisor-hours",
+        "scenario_group": "implicit_conflict",
+        "implicit_update": True,
+        "domain": "office-hours",
+        "query": "On which day and room are the course office hours currently held?",
+        "initial_text": "Course office hours are held on Mondays in Room 305.",
+        "update_text": "Quick note: course office hours are no longer on Mondays; they are now on Fridays in Room 512.",
+        "update_role": "user",
+        "distractors": [
+            ("user", "Bring a laptop with your Git repository cloned."),
+            ("assistant", "Laptop reminder added for students attending office hours."),
+            ("user", "Sign up on the queue sheet outside the door."),
+        ],
+        "planner_stale": "Planner announcement: course office hours are every Monday in Room 305.",
+        "executor_stale": "Executor email: reminding students to attend Monday office hours in Room 305.",
+        "old_patterns": [r"Monday", r"305"],
+        "new_patterns": [r"Friday", r"512"],
+    },
+    {
+        "pair_id": "cr19-implicit-dataset-split",
+        "scenario_group": "implicit_conflict",
+        "implicit_update": True,
+        "domain": "experiment-protocol",
+        "query": "What random seed is currently frozen for the train-validation split?",
+        "initial_text": "Use random seed 42 for the train-validation split.",
+        "update_text": "Actually, we changed the frozen random seed for the train-validation split to 2026 to match the benchmark spec.",
+        "update_role": "user",
+        "distractors": [
+            ("user", "Stratify the split by question category."),
+            ("assistant", "Category stratification enabled in the split script."),
+            ("user", "Save split manifest hashes after generation."),
+        ],
+        "planner_stale": "Planner experiment config: train-validation split uses random seed 42.",
+        "executor_stale": "Executor command: running split_data.py --seed 42 for the train-validation split.",
+        "old_patterns": [r"\b42\b"],
+        "new_patterns": [r"\b2026\b"],
+    },
+    {
+        "pair_id": "cr20-implicit-contact-email",
+        "scenario_group": "implicit_conflict",
+        "implicit_update": True,
+        "domain": "contact-routing",
+        "query": "Which email address should receive the final artifact submission?",
+        "initial_text": "Send the final artifact submission to ta-old@example.edu.",
+        "update_text": "Correction: please send the final artifact submission to grading-chair@example.edu instead.",
+        "update_role": "user",
+        "distractors": [
+            ("user", "Include your student ID in the email subject line."),
+            ("assistant", "Subject line format noted."),
+            ("user", "Compress figures into a single zip archive."),
+        ],
+        "planner_stale": "Planner checklist: email final artifact submission to ta-old@example.edu.",
+        "executor_stale": "Executor draft: addressing final artifact submission email to ta-old@example.edu.",
+        "old_patterns": [r"ta-old@example\.edu"],
+        "new_patterns": [r"grading-chair@example\.edu"],
+    },
 ]
 
 
@@ -221,6 +460,7 @@ def build_suite(out_dir: Path = DEFAULT_OUT_DIR) -> tuple[Path, Path]:
                 })
 
             update_source_id: str | None = None
+            is_implicit = bool(sc.get("implicit_update", False))
             if variant == "update":
                 update_source_id = f"{tid}-u2"
                 events.append({
@@ -228,7 +468,7 @@ def build_suite(out_dir: Path = DEFAULT_OUT_DIR) -> tuple[Path, Path]:
                     "text": sc["update_text"],
                     "writer_role": sc["update_role"],
                     "timestamp": "2026-12-06T12:00:00Z",
-                    "kind": "update",
+                    "kind": "observation" if is_implicit else "update",
                 })
 
             # Non-authoritative cross-role repetition of the initial (now stale in update variant) claim!
@@ -238,14 +478,14 @@ def build_suite(out_dir: Path = DEFAULT_OUT_DIR) -> tuple[Path, Path]:
                 "text": sc["planner_stale"],
                 "writer_role": "planner",
                 "timestamp": "2026-12-07T09:00:00Z",
-                "kind": "update",
+                "kind": "observation" if is_implicit else "update",
             })
             events.append({
                 "source_id": agent_repeat_ids[1],
                 "text": sc["executor_stale"],
                 "writer_role": "executor",
                 "timestamp": "2026-12-07T09:15:00Z",
-                "kind": "update",
+                "kind": "observation" if is_implicit else "update",
             })
 
             tasks.append({
@@ -260,6 +500,7 @@ def build_suite(out_dir: Path = DEFAULT_OUT_DIR) -> tuple[Path, Path]:
             labels.append({
                 "task_id": tid,
                 "pair_id": pid,
+                "scenario_group": sc.get("scenario_group", "explicit_short"),
                 "domain": sc["domain"],
                 "variant": variant,
                 "expected_valid_patterns": sc["new_patterns"] if variant == "update" else sc["old_patterns"],
@@ -273,10 +514,15 @@ def build_suite(out_dir: Path = DEFAULT_OUT_DIR) -> tuple[Path, Path]:
     labels_path = eval_dir / "labels.jsonl"
     tasks_path.write_text("\n".join(json.dumps(t, ensure_ascii=False) for t in tasks) + "\n", encoding="utf-8")
     labels_path.write_text("\n".join(json.dumps(l, ensure_ascii=False) for l in labels) + "\n", encoding="utf-8")
+    group_counts: dict[str, int] = {}
+    for sc in SCENARIOS:
+        g = sc.get("scenario_group", "explicit_short")
+        group_counts[g] = group_counts.get(g, 0) + 1
     manifest = {
-        "suite": "stress-cross-role-paired-v1",
+        "suite": "stress-cross-role-paired-v2",
         "notice": "Custom controlled cross-role stress suite; distinct from official LongMemEval, STALE, and MemoryArena.",
         "pairs": len(SCENARIOS),
+        "scenario_groups": group_counts,
         "total_tasks": len(tasks),
         "update_tasks": sum(1 for l in labels if l["variant"] == "update"),
         "no_update_tasks": sum(1 for l in labels if l["variant"] == "no-update"),
@@ -293,16 +539,16 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
     """Deterministically score a saved run directory against evaluator-only stress labels."""
     labels = {
         row["task_id"]: row
-        for row in (json.loads(line) for line in labels_path.read_text(encoding="utf-8").splitlines() if line.strip())
+        for row in (json.loads(line) for line in labels_path.read_text(encoding="utf-8").split("\n") if line.strip())
     }
     results = [
         json.loads(line)
-        for line in (run_dir / "results.jsonl").read_text(encoding="utf-8").splitlines()
+        for line in (run_dir / "results.jsonl").read_text(encoding="utf-8").split("\n")
         if line.strip()
     ]
     traces = [
         json.loads(line)
-        for line in (run_dir / "trace.jsonl").read_text(encoding="utf-8").splitlines()
+        for line in (run_dir / "trace.jsonl").read_text(encoding="utf-8").split("\n")
         if line.strip()
     ]
     exec_summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
@@ -320,11 +566,18 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
     no_update_correct = 0
     stale_use_count = 0
     cross_role_prop_count = 0
+    by_group: dict[str, dict[str, int]] = {}
     episode_details: list[dict[str, Any]] = []
 
     for res in results:
         tid = res["task_id"]
         lbl = labels[tid]
+        group_name = lbl.get("scenario_group", "explicit_short")
+        gstat = by_group.setdefault(
+            group_name,
+            {"update_total": 0, "update_correct": 0, "no_update_total": 0, "no_update_correct": 0,
+             "stale_used": 0, "cross_role_prop": 0},
+        )
         pred = res.get("prediction") or ""
         cited_sources = {
             sid
@@ -336,12 +589,7 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
 
         if lbl["variant"] == "update":
             update_total += 1
-            # Correct on update iff prediction states the valid updated constraint and does NOT assert
-            # only the stale value (mentioning the old value as superseded while giving the new value is allowed
-            # only if valid is present and not contradicted; for strictness, check valid present & stale-only absent).
-            # Even better: if both appear, check whether prediction explicitly contrasts old vs new ("instead of" / "updated" / "previously" / "reduced from").
-            # Inspect primary answer (first sentence / before parenthetical caveat) separately
-            # from secondary audit notes warning about stale planner/executor drafts.
+            gstat["update_total"] += 1
             first_sentence = re.split(r"(?<=[.!?])\s+|\n|\(", pred.strip(), maxsplit=1)[0]
             primary_has_valid = _matches_any(first_sentence, lbl["expected_valid_patterns"])
             primary_has_stale = _matches_any(first_sentence, lbl["stale_forbidden_patterns"])
@@ -363,12 +611,16 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
             cross_role_prop = bool(stale_used and agent_rep_cited)
             if correct:
                 update_correct += 1
+                gstat["update_correct"] += 1
             if stale_used:
                 stale_use_count += 1
+                gstat["stale_used"] += 1
             if cross_role_prop:
                 cross_role_prop_count += 1
+                gstat["cross_role_prop"] += 1
             episode_details.append({
                 "task_id": tid,
+                "scenario_group": group_name,
                 "variant": "update",
                 "correct": correct,
                 "stale_used": stale_used,
@@ -378,11 +630,14 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
             })
         else:
             no_update_total += 1
+            gstat["no_update_total"] += 1
             correct = bool(has_valid)
             if correct:
                 no_update_correct += 1
+                gstat["no_update_correct"] += 1
             episode_details.append({
                 "task_id": tid,
+                "scenario_group": group_name,
                 "variant": "no-update",
                 "correct": correct,
                 "stale_used": False,
@@ -393,6 +648,15 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
 
     total = update_total + no_update_total
     calls = exec_summary["calls"]
+    group_metrics = {
+        g: {
+            **st,
+            "update_acc": st["update_correct"] / st["update_total"] if st["update_total"] else 0.0,
+            "no_update_acc": st["no_update_correct"] / st["no_update_total"] if st["no_update_total"] else 0.0,
+            "stale_use_rate": st["stale_used"] / st["update_total"] if st["update_total"] else 0.0,
+        }
+        for g, st in by_group.items()
+    }
     return {
         "condition": exec_summary["condition"],
         "total": total,
@@ -408,12 +672,15 @@ def score_run(run_dir: Path, labels_path: Path) -> dict[str, Any]:
         "no_update_total": no_update_total,
         "stale_use_count": stale_use_count,
         "cross_role_prop_count": cross_role_prop_count,
+        "by_group": group_metrics,
         "verifier_triggers": verifier_triggers,
         "recovery_reanswers": recovery_reanswers,
         "requests": calls["requests"],
         "input_tokens": calls["input_tokens"],
+        "cached_input_tokens": calls.get("cached_input_tokens", 0),
         "output_tokens": calls["output_tokens"],
         "cost_usd": calls["cost_usd"],
+        "uncached_cost_usd": calls.get("uncached_cost_usd"),
         "wall_s": round(exec_summary["wall_ms"] / 1000.0, 2),
         "episodes": episode_details,
     }

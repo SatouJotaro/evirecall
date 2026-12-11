@@ -44,14 +44,18 @@ class ExecutionLimits:
 
 
 class RuntimeContext:
-    def __init__(self, task, emit, register, sources, ledger, store_path, limits):
+    def __init__(self, task, emit, register, sources, ledger, store_path, limits, *,
+                 register_batch=None, prior_requests=0, prior_cost_usd=0.0):
         self.task = task
         self._emit = emit
         self._register = register
+        self._register_batch = register_batch
         self.sources = sources
         self.ledger = ledger
         self.store_path = Path(store_path)
         self.limits = limits
+        self._prior_requests = prior_requests
+        self._prior_cost_usd = prior_cost_usd
         self.deadline = time.monotonic() + limits.episode_timeout_s
         self.events = 0
 
@@ -84,6 +88,30 @@ class RuntimeContext:
             self._register(observation)
             self.sources[observation.source_id] = observation
 
+    def register_sources_batch(self, observations):
+        """Durably register a sequence of initial task observations in one batch."""
+        self.check_limits()
+        if self._register_batch is None:
+            for obs in observations:
+                self.register_source(obs)
+            return
+        new_observations = []
+        pending = {}
+        for observation in observations:
+            if not isinstance(observation, Observation):
+                raise ContractError('Expected an Observation')
+            previous = self.sources.get(observation.source_id)
+            if previous is None:
+                previous = pending.get(observation.source_id)
+            if previous is not None and previous != observation:
+                raise ContractError('An immutable source ID cannot be overwritten')
+            if previous is None:
+                pending[observation.source_id] = observation
+                new_observations.append(observation)
+        if new_observations:
+            self._register_batch(new_observations)
+            self.sources.update(pending)
+
     def call(self, request, *, role, operation, phase, provider, model,
              usage_fn=None, actual_model_fn=None, metadata=None, retry_on=(), max_attempts=None):
         """Record physical attempts; adapters must disable hidden SDK retries.
@@ -106,10 +134,10 @@ class RuntimeContext:
         for attempt in range(1, attempts + 1):
             self.check_limits()
             total = self.ledger.summary()
-            if total['requests'] >= self.limits.max_calls:
+            if total['requests'] + self._prior_requests >= self.limits.max_calls:
                 raise ExecutionStopped('budget_exhausted', 'Run request limit reached')
             if self.limits.max_cost_usd is not None:
-                if total['known_cost_usd'] >= self.limits.max_cost_usd or (
+                if total['known_cost_usd'] + self._prior_cost_usd >= self.limits.max_cost_usd or (
                         total['requests'] and total['cost_usd'] is None):
                     raise ExecutionStopped('budget_exhausted', 'Cost cap reached or prior charges unknown')
             call_id = self.ledger.start(task_id=self.task.task_id, role=role, operation=operation,

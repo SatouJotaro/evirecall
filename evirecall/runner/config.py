@@ -17,7 +17,8 @@ def _validated_config(config_path):
     path = Path(config_path).resolve()
     config = json.loads(path.read_text(encoding='utf-8'))
     check_fields(config, {'agent_backend', 'memory_backend', 'condition', 'tasks',
-                          'budget', 'limits', 'repetition', 'history_mode'})
+                          'budget', 'limits', 'repetition', 'history_mode'},
+                 {'max_concurrency'})
     agent_factory, agent_info = resolve_backend(config['agent_backend'], 'agent')
     memory_factory, memory_info = resolve_backend(config['memory_backend'], 'memory')
     if not isinstance(config['condition'], str) or not config['condition'].strip():
@@ -26,6 +27,9 @@ def _validated_config(config_path):
         raise ContractError('Unknown history_mode')
     if type(config['repetition']) is not int or config['repetition'] < 1:
         raise ContractError('repetition must be a positive integer')
+    max_concurrency = config.get('max_concurrency', 1)
+    if type(max_concurrency) is not int or max_concurrency < 1:
+        raise ContractError('max_concurrency must be a positive integer')
     for key, cls in (('budget', RetrievalBudget), ('limits', ExecutionLimits)):
         check_fields(config[key], set(), {item.name for item in fields(cls)})
     budget, limits = RetrievalBudget(**config['budget']), ExecutionLimits(**config['limits'])
@@ -54,4 +58,4 @@ def run_config(config_path, output_dir):
     return execute_tasks(tasks, output_dir, condition=config['condition'], repetition=config['repetition'],
                          budget=budget, limits=limits, agent_factory=agent_factory,
                          memory_factory=memory_factory, history_mode=config['history_mode'],
-                         provenance=provenance)
+                         provenance=provenance, max_concurrency=config.get('max_concurrency', 1))

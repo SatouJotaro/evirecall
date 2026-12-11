@@ -1,0 +1,22 @@
+{
+  "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+  "memory_backend": "evirecall.memory.baselines:make_bm25_memory",
+  "condition": "rq3-bm25-c16000",
+  "tasks": "../../data/processed/rq3-v4/tasks-24.jsonl",
+  "budget": {
+    "max_items": 14,
+    "max_characters": 16000
+  },
+  "max_concurrency": 4,
+  "limits": {
+    "episode_timeout_s": 150,
+    "run_timeout_s": 1800,
+    "max_calls": 200,
+    "max_events_per_episode": 2000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 1.2
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}
