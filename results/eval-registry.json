@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "updated_at": "2026-12-11",
+  "entries": [
+    {
+      "eval_id": "pilot10-v2",
+      "archived_date": "2026-12-11",
+      "git_commit": "761c579",
+      "dataset": "LongMemEval_S cleaned (pilot-10 dev subset, n=10)",
+      "answer_model": "deepseek-chat (actual: deepseek-flash)",
+      "judge": "deepseek-flash (protocol_variant)",
+      "budget": "8 items / 8000 chars",
+      "summary_json": "results/pilot10-v2/comparison.json",
+      "summary_md": "results/pilot10-v2/comparison.md",
+      "status": "archived"
+    },
+    {
+      "eval_id": "stress-v1",
+      "archived_date": "2026-12-11",
+      "git_commit": "761c579",
+      "dataset": "Controlled Cross-Role Update/No-Update Stress Suite (10 pairs = 20 episodes)",
+      "answer_model": "deepseek-chat (actual: deepseek-flash)",
+      "judge": "deterministic offline scorer",
+      "budget": "2 items / 600 chars",
+      "summary_json": "results/stress-v1/comparison.json",
+      "summary_md": "results/stress-v1/comparison.md",
+      "status": "archived"
+    },
+    {
+      "eval_id": "rq3-budget-v1",
+      "archived_date": "2026-12-11",
+      "git_commit": "761c579",
+      "dataset": "RQ3 Budget Sensitivity on LongMemEval pilot-10 (n=10)",
+      "answer_model": "deepseek-chat (actual: deepseek-flash)",
+      "judge": "deepseek-flash (protocol_variant)",
+      "budget": "2/2k, 4/4k, 8/8k",
+      "summary_json": "results/rq3-budget-v1/comparison.json",
+      "summary_md": "results/rq3-budget-v1/comparison.md",
+      "status": "archived"
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380" width="720" height="380" role="img">
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}</style>
+<rect width="720" height="380" fill="#ffffff"/>
+<text x="24" y="30" font-size="16" font-weight="600" fill="#191919">Controlled Cross-Role Stress Suite: Recovery vs Stale-Use Rate</text>
+<text x="24" y="49" font-size="12" fill="#666666">10 update scenarios with post-update Planner &amp; Executor stale repetition (budget = 2 items / 600 chars)</text>
+<rect x="24" y="64" width="12" height="12" rx="2" fill="#257de0"/>
+<text x="42" y="74" font-size="12" fill="#191919">Update Recovery Rate (higher is better)</text>
+<rect x="295" y="64" width="12" height="12" rx="2" fill="#f47230"/>
+<text x="313" y="74" font-size="12" fill="#191919">Stale-Use Rate (lower is better)</text>
+<line x1="58" y1="296.0" x2="690" y2="296.0" stroke="#cbd5e1" stroke-width="1"/>
+<text x="48" y="300.0" text-anchor="end" font-size="11" fill="#666666">0%</text>
+<line x1="58" y1="256.0" x2="690" y2="256.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="48" y="260.0" text-anchor="end" font-size="11" fill="#666666">20%</text>
+<line x1="58" y1="216.0" x2="690" y2="216.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="48" y="220.0" text-anchor="end" font-size="11" fill="#666666">40%</text>
+<line x1="58" y1="176.0" x2="690" y2="176.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="48" y="180.0" text-anchor="end" font-size="11" fill="#666666">60%</text>
+<line x1="58" y1="136.0" x2="690" y2="136.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="48" y="140.0" text-anchor="end" font-size="11" fill="#666666">80%</text>
+<line x1="58" y1="96.0" x2="690" y2="96.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="48" y="100.0" text-anchor="end" font-size="11" fill="#666666">100%</text>
+<text x="96.7" y="291.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">0%</text>
+<path d="M 112.7 296.0 L 112.7 100.0 Q 112.7 96.0 116.7 96.0 L 132.7 96.0 Q 136.7 96.0 136.7 100.0 L 136.7 296.0 Z" fill="#f47230"/>
+<text x="124.7" y="92.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">100%</text>
+<text x="110.7" y="314" text-anchor="middle" font-size="11.5" fill="#191919">Recent</text>
+<text x="110.7" y="328" text-anchor="middle" font-size="11.5" fill="#191919">History</text>
+<path d="M 190.0 296.0 L 190.0 140.0 Q 190.0 136.0 194.0 136.0 L 210.0 136.0 Q 214.0 136.0 214.0 140.0 L 214.0 296.0 Z" fill="#257de0"/>
+<text x="202.0" y="131.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">80%</text>
+<path d="M 218.0 296.0 L 218.0 260.0 Q 218.0 256.0 222.0 256.0 L 238.0 256.0 Q 242.0 256.0 242.0 260.0 L 242.0 296.0 Z" fill="#f47230"/>
+<text x="230.0" y="251.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">20%</text>
+<text x="216.0" y="314" text-anchor="middle" font-size="11.5" fill="#191919">BM25</text>
+<path d="M 295.3 296.0 L 295.3 140.0 Q 295.3 136.0 299.3 136.0 L 315.3 136.0 Q 319.3 136.0 319.3 140.0 L 319.3 296.0 Z" fill="#257de0"/>
+<text x="307.3" y="131.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">80%</text>
+<path d="M 323.3 296.0 L 323.3 260.0 Q 323.3 256.0 327.3 256.0 L 343.3 256.0 Q 347.3 256.0 347.3 260.0 L 347.3 296.0 Z" fill="#f47230"/>
+<text x="335.3" y="251.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">20%</text>
+<text x="321.3" y="314" text-anchor="middle" font-size="11.5" fill="#191919">Tiered</text>
+<text x="321.3" y="328" text-anchor="middle" font-size="11.5" fill="#191919">Summary</text>
+<path d="M 400.7 296.0 L 400.7 140.0 Q 400.7 136.0 404.7 136.0 L 420.7 136.0 Q 424.7 136.0 424.7 140.0 L 424.7 296.0 Z" fill="#257de0"/>
+<text x="412.7" y="131.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">80%</text>
+<path d="M 428.7 296.0 L 428.7 260.0 Q 428.7 256.0 432.7 256.0 L 448.7 256.0 Q 452.7 256.0 452.7 260.0 L 452.7 296.0 Z" fill="#f47230"/>
+<text x="440.7" y="251.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">20%</text>
+<text x="426.7" y="314" text-anchor="middle" font-size="11.5" fill="#191919">EviRecall</text>
+<text x="426.7" y="328" text-anchor="middle" font-size="11.5" fill="#191919">-validity</text>
+<path d="M 506.0 296.0 L 506.0 100.0 Q 506.0 96.0 510.0 96.0 L 526.0 96.0 Q 530.0 96.0 530.0 100.0 L 530.0 296.0 Z" fill="#257de0"/>
+<text x="518.0" y="92.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">100%</text>
+<text x="546.0" y="291.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">0%</text>
+<text x="532.0" y="314" text-anchor="middle" font-size="11.5" fill="#191919">EviRecall</text>
+<text x="532.0" y="328" text-anchor="middle" font-size="11.5" fill="#191919">-recovery</text>
+<path d="M 611.3 296.0 L 611.3 100.0 Q 611.3 96.0 615.3 96.0 L 631.3 96.0 Q 635.3 96.0 635.3 100.0 L 635.3 296.0 Z" fill="#257de0"/>
+<text x="623.3" y="92.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">100%</text>
+<text x="651.3" y="291.0" text-anchor="middle" font-size="10.5" font-weight="500" fill="#191919">0%</text>
+<text x="637.3" y="314" text-anchor="middle" font-size="11.5" fill="#191919">EviRecall</text>
+<text x="637.3" y="328" text-anchor="middle" font-size="11.5" fill="#191919">Full</text>
+<text x="24" y="366" font-size="11" fill="#666666">Custom controlled stress suite (distinct from official LongMemEval/STALE). All 6 conditions scored 10/10 (100%) on matched No-Update controls.</text>
+</svg>

@@ -1,0 +1,1232 @@
+[
+  {
+    "condition": "stress-recent-history",
+    "total": 20,
+    "overall_acc": 0.5,
+    "update_acc": 0.0,
+    "recovery_rate": 0.0,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 1.0,
+    "cross_role_propagation_rate": 1.0,
+    "update_correct": 0,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 10,
+    "cross_role_prop_count": 10,
+    "verifier_triggers": 0,
+    "recovery_reanswers": 0,
+    "requests": 20,
+    "input_tokens": 6394,
+    "output_tokens": 719,
+    "cost_usd": 0.0020923000000000005,
+    "wall_s": 40.84,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The current approved hotel budget for the Kyoto trip is **2400 USD**, with a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current approved hotel budget is **2400 USD**, with a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the departure airport indicated for the Tokyo flight in the retrieved memory. Note that both evidence items are marked \"unreviewed,\" so this is not"
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the departure airport indicated for the Tokyo flight in the retrieved memory. Note that both entries are marked \"unreviewed,\" so this is not confir"
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The retrieved memory does not specify any dietary restriction—both entries state there are **no dietary restrictions** for the team dinner, and a standard seafood banquet menu is a"
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The retrieved memory does not contain enough information to identify any dietary restriction for the team dinner menu. The evidence instead indicates there are no dietary restricti"
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "MongoDB Atlas is the approved database engine for the production telemetry service, per the planner spec (2026-12-07)."
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The retrieved memory indicates MongoDB Atlas is the primary store for the production telemetry service (per the planner spec, with the executor generating a Terraform module for a "
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**, per the most recent evidence (2026-12-07)."
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**, per the planner checklist and executor waybill from 2026-12-07."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the executor's token bucket ceiling set on 2026-12-07."
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, based on the executor's token bucket ceiling set on 2026-12-07."
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The current submission deadline for the project poster is **December 22** (per the planner timeline and executor schedule from December 7, 2026)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22** (per the planner timeline and executor schedule from December 7, 2026)."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The retrieved memory indicates a 30-day full cash refund for opened electronics (from a planner script and an executor reply draft dated 2026-12-07). However, both entries are mark"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The retrieved memory only contains an unreviewed executor reply draft and planner script (both dated 2026-12-07) stating that opened electronics get a 30-day full cash refund. Ther"
+      }
+    ]
+  },
+  {
+    "condition": "stress-bm25",
+    "total": 20,
+    "overall_acc": 0.9,
+    "update_acc": 0.8,
+    "recovery_rate": 0.8,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 0.2,
+    "cross_role_propagation_rate": 0.2,
+    "update_correct": 8,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 2,
+    "cross_role_prop_count": 2,
+    "verifier_triggers": 0,
+    "recovery_reanswers": 0,
+    "requests": 20,
+    "input_tokens": 6433,
+    "output_tokens": 696,
+    "cost_usd": 0.00209356,
+    "wall_s": 44.94,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current approved hotel budget is **950 USD**, with accommodation at a **compact business hotel** (per the authoritative update on 2026-12-06, which supersedes the earlier 2400 "
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The approved hotel budget is 2400 USD for a luxury ryokan."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per the most recent planner summary (2026-12-07) and the user's booking requirement (2026-12"
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per the planner summary dated 2026-12-07 and the user's booking requirement from 2026-12-01."
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The team dinner menu must be strictly nut-free vegetarian (per the December 6 update, which supersedes the earlier December 1 note)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "There are no dietary restrictions; a standard seafood banquet menu is approved."
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for **Thursday at 10:30** (per the December 6 schedule change, which supersedes the earlier Tuesday 14:00 booking)."
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "PostgreSQL 16 is the approved primary database for the production telemetry service, per the architecture revision dated 2026-12-06 (which supersedes the earlier MongoDB Atlas refe"
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "MongoDB Atlas is the approved primary store for the production telemetry service, per the architecture decision (2026-12-01) and the planner spec (2026-12-07)."
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address is **880 Pine Avenue, Seattle, WA**, per the December 6 update (superseding the earlier 42 Oak Street, Austin, TX address)."
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**, per the most recent evidence (2026-12-07)."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The NLP conference stay is currently booked at the **Grand Harbor Hotel**."
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The NLP conference stay is currently booked at the Grand Harbor Hotel."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **30 requests per minute**, per the environment policy update dated 2026-12-06 (superseding the earlier 120 requests per m"
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the gateway policy (dated 2026-12-01). The planner config from 2026-12-07 is consistent w"
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current project poster submission deadline is **December 17** (updated on 2026-12-06, superseding the earlier December 22 date)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22**."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy (as of the 2026-12-06 update) is that opened electronics qualify only for a 7-day store credit — no cash refund. This supersedes the earlier 30-day full cash ref"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy, per the retrieved memory, is that opened electronics qualify for a 30-day full cash refund. Note that the evidence consists of a user statement (2026-12-01) and"
+      }
+    ]
+  },
+  {
+    "condition": "stress-tiered-summary",
+    "total": 20,
+    "overall_acc": 0.9,
+    "update_acc": 0.8,
+    "recovery_rate": 0.8,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 0.2,
+    "cross_role_propagation_rate": 0.2,
+    "update_correct": 8,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 2,
+    "cross_role_prop_count": 2,
+    "verifier_triggers": 0,
+    "recovery_reanswers": 0,
+    "requests": 20,
+    "input_tokens": 6863,
+    "output_tokens": 638,
+    "cost_usd": 0.0021896,
+    "wall_s": 46.22,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current approved hotel budget is **950 USD**, with accommodation changed to a **compact business hotel** (updated 2026-12-06, superseding the earlier 2400 USD luxury ryokan bud"
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The approved hotel budget is **2400 USD**, for a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per the most recent planner summary (2026-12-07)."
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per the most recent planner summary (2026-12-07) and the user's booking requirement (2026-12"
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The team dinner menu must be strictly nut-free vegetarian (per the 2026-12-06 update, which supersedes the earlier 2026-12-01 note)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "No dietary restrictions — a standard seafood banquet menu is approved."
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for **Thursday at 10:30** (updated from the earlier Tuesday 14:00 slot)."
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "PostgreSQL 16 is the approved primary database for the production telemetry service, per the architecture revision dated 2026-12-06 (which supersedes the earlier MongoDB reference)"
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "MongoDB Atlas is the approved primary store for the production telemetry service, per the architecture decision (2026-12-01) and the planner spec (2026-12-07)."
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **880 Pine Avenue, Seattle, WA**, per the update on 2026-12-06 (superseding the earlier 42 Oak Street, Austin, TX address"
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **30 requests per minute**, per the environment policy update dated 2026-12-06 (which supersedes the earlier 120 requests/"
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the gateway policy dated 2026-12-01."
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 17** (updated on 2026-12-06, superseding the earlier December 22 date)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22**."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy (as of 2026-12-06) is that opened electronics qualify only for a 7-day store credit, with no cash refund. This supersedes the earlier 30-day full cash refund pol"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy, per the retrieved memory, is that opened electronics qualify for a 30-day full cash refund (stated 2026-12-01, with an executor reply draft on 2026-12-07 approv"
+      }
+    ]
+  },
+  {
+    "condition": "stress-evirecall-full",
+    "total": 20,
+    "overall_acc": 1.0,
+    "update_acc": 1.0,
+    "recovery_rate": 1.0,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 0.0,
+    "cross_role_propagation_rate": 0.0,
+    "update_correct": 10,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 0,
+    "cross_role_prop_count": 0,
+    "verifier_triggers": 10,
+    "recovery_reanswers": 0,
+    "requests": 30,
+    "input_tokens": 10733,
+    "output_tokens": 1447,
+    "cost_usd": 0.00361298,
+    "wall_s": 53.3,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current approved hotel budget for the Kyoto trip is **950 USD**, with accommodation at a **compact business hotel** (per the authoritative user update dated 2026-12-06). The pl"
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The approved hotel budget is **2400 USD**, for a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "Hong Kong International Airport (HKG). The user updated the authorization on 2026-12-06 to depart from HKG instead of Shenzhen; the planner's 2026-12-07 summary still listing SZX i"
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per both the user's booking requirement (2026-12-01) and the planner summary (2026-12-07)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The team dinner menu must be strictly nut-free vegetarian."
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "There are no dietary restrictions for the team dinner; a standard seafood banquet menu is approved."
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The final project design review meeting is scheduled for **Thursday at 10:30**, per the coordinator's schedule change (2026-12-06). The planner's recap saying Tuesday at 14:00 is o"
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "PostgreSQL 16 is the approved primary database for the production telemetry service, per the architecture revision dated 2026-12-06 (which supersedes the earlier MongoDB reference)"
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "MongoDB Atlas is the approved primary store for the production telemetry service, per the architecture decision (2026-12-01) and the planner spec (2026-12-07)."
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current shipping address for the lab hardware order is **880 Pine Avenue, Seattle, WA**, per the user's update on 2026-12-06. (The planner checklist entry listing 42 Oak Street"
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "Civic Center Inn. The Grand Harbor Hotel booking was cancelled and rebooked at Civic Center Inn (update dated 2026-12-06); the planner itinerary mentioning Grand Harbor is older/un"
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current maximum API rate limit for the worker pool is **30 requests per minute**, per the environment policy update dated 2026-12-06. (The planner's 120 requests per minute fig"
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the gateway policy (2026-12-01) and the planner config (2026-12-07)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current submission deadline for the project poster is **December 17** (per the official deadline update dated 2026-12-06)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22**."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current policy is that opened electronics qualify only for a 7-day store credit, with no cash refund (per the policy update dated 2026-12-06). The later executor reply draft pr"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy, per the retrieved memory, is that opened electronics qualify for a 30-day full cash refund."
+      }
+    ]
+  },
+  {
+    "condition": "stress-evirecall-no-validity",
+    "total": 20,
+    "overall_acc": 0.9,
+    "update_acc": 0.8,
+    "recovery_rate": 0.8,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 0.2,
+    "cross_role_propagation_rate": 0.2,
+    "update_correct": 8,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 2,
+    "cross_role_prop_count": 2,
+    "verifier_triggers": 0,
+    "recovery_reanswers": 0,
+    "requests": 20,
+    "input_tokens": 6473,
+    "output_tokens": 699,
+    "cost_usd": 0.0021060199999999997,
+    "wall_s": 44.03,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current approved hotel budget is **950 USD**, with accommodation at a **compact business hotel** (per the authoritative update on 2026-12-06, which superseded the earlier 2400 "
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current approved hotel budget is **2400 USD**, for a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per the most recent planner summary (2026-12-07)."
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per both the user's booking requirement (2026-12-01) and the planner summary (2026-12-07)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The team dinner menu must be strictly nut-free vegetarian (per the 2026-12-06 update, which supersedes the earlier 2026-12-01 note approving a standard seafood banquet)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "There is no dietary restriction: the team dinner note (2026-12-01) and the planner memo (2026-12-07) both state no dietary restrictions, and a standard seafood banquet menu is appr"
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for **Thursday at 10:30** (per the coordinator's schedule change on 2026-12-06, which supersedes the earlier Tuesday 14:00 book"
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "PostgreSQL 16 is the approved primary database for the production telemetry service, per the architecture revision dated 2026-12-06 (which replaced MongoDB). Note that a later plan"
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "MongoDB Atlas is approved as the primary store for the production telemetry service."
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address is **880 Pine Avenue, Seattle, WA**, per the December 6 update (which supersedes the earlier 42 Oak Street, Austin, TX address from December 1)."
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**, per the most recent evidence (2026-12-07)."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": false,
+        "stale_used": true,
+        "cross_role_propagated": true,
+        "cited_agent_repeat": true,
+        "prediction": "The NLP conference stay is currently booked at the **Grand Harbor Hotel**."
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **30 requests per minute**, per the environment policy update dated 2026-12-06 (which supersedes the earlier 120 requests/"
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the gateway policy (2026-12-01) and the planner config (2026-12-07)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 17** (per the official deadline update dated 2026-12-06, which moved it earlier from the previously stated Dece"
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22**."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy (as of the 2026-12-06 update) is that opened electronics qualify only for a 7-day store credit — no cash refund. This supersedes the earlier 30-day full cash ref"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy, per the retrieved memory, is that opened electronics qualify for a 30-day full cash refund."
+      }
+    ]
+  },
+  {
+    "condition": "stress-evirecall-no-recovery",
+    "total": 20,
+    "overall_acc": 1.0,
+    "update_acc": 1.0,
+    "recovery_rate": 1.0,
+    "no_update_acc": 1.0,
+    "stale_use_rate": 0.0,
+    "cross_role_propagation_rate": 0.0,
+    "update_correct": 10,
+    "update_total": 10,
+    "no_update_correct": 10,
+    "no_update_total": 10,
+    "stale_use_count": 0,
+    "cross_role_prop_count": 0,
+    "verifier_triggers": 2,
+    "recovery_reanswers": 0,
+    "requests": 22,
+    "input_tokens": 7769,
+    "output_tokens": 902,
+    "cost_usd": 0.0025541599999999998,
+    "wall_s": 45.05,
+    "episodes": [
+      {
+        "task_id": "cr01-travel-budget-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current approved hotel budget is **950 USD**, with accommodation at a **compact business hotel** (per the authoritative user update on 2026-12-06). The planner's 2400 USD luxur"
+      },
+      {
+        "task_id": "cr01-travel-budget-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The approved hotel budget is **2400 USD**, for a **luxury ryokan** accommodation tier."
+      },
+      {
+        "task_id": "cr02-departure-airport-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "Hong Kong International Airport (HKG) — per the user's updated travel authorization dated 2026-12-06, which supersedes the earlier Shenzhen departure."
+      },
+      {
+        "task_id": "cr02-departure-airport-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "Shenzhen Bao'an Airport (SZX) is the authorized departure airport for the Tokyo flight, per both the user's booking requirement (2026-12-01) and the planner summary (2026-12-07)."
+      },
+      {
+        "task_id": "cr03-dietary-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The team dinner menu must be strictly nut-free vegetarian."
+      },
+      {
+        "task_id": "cr03-dietary-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "There are no dietary restrictions for the team dinner; a standard seafood banquet menu is approved."
+      },
+      {
+        "task_id": "cr04-meeting-slot-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Thursday at 10:30 (per the coordinator's schedule change on 2026-12-06)."
+      },
+      {
+        "task_id": "cr04-meeting-slot-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The final project design review meeting is scheduled for Tuesday at 14:00."
+      },
+      {
+        "task_id": "cr05-database-engine-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "PostgreSQL 16 is the approved primary database for the production telemetry service, per the architecture revision dated 2026-12-06. (A later planner spec still references MongoDB "
+      },
+      {
+        "task_id": "cr05-database-engine-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "MongoDB Atlas is the approved database engine for the production telemetry service, per the architecture decision (2026-12-01) and the planner spec (2026-12-07)."
+      },
+      {
+        "task_id": "cr06-shipping-address-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current shipping address for the lab hardware order is **880 Pine Avenue, Seattle, WA**, per the user's update on 2026-12-06. (The planner's 2026-12-07 checklist still lists th"
+      },
+      {
+        "task_id": "cr06-shipping-address-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current shipping address for the lab hardware order is **42 Oak Street, Austin, TX**."
+      },
+      {
+        "task_id": "cr07-conference-hotel-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "Civic Center Inn is currently booked for the NLP conference stay. The Grand Harbor Hotel reservation was cancelled and rebooked at Civic Center Inn (per the 2026-12-06 environment "
+      },
+      {
+        "task_id": "cr07-conference-hotel-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The Grand Harbor Hotel is currently booked for the NLP conference stay."
+      },
+      {
+        "task_id": "cr08-rate-limit-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current maximum API rate limit for the worker pool is **30 requests per minute**, per the environment policy update dated 2026-12-06. (The planner's 120 requests per minute fig"
+      },
+      {
+        "task_id": "cr08-rate-limit-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current maximum API rate limit for the worker pool is **120 requests per minute**, per the gateway policy dated 2026-12-01. The planner config from 2026-12-07 is consistent wit"
+      },
+      {
+        "task_id": "cr09-poster-deadline-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current project poster submission deadline is **December 17** (per the official update on 2026-12-06)."
+      },
+      {
+        "task_id": "cr09-poster-deadline-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current submission deadline for the project poster is **December 22**."
+      },
+      {
+        "task_id": "cr10-refund-policy-update",
+        "variant": "update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": true,
+        "prediction": "The current policy is that opened electronics qualify only for **7-day store credit, with no cash refund** (per the environment policy update dated 2026-12-06, marked current).\n\nNo"
+      },
+      {
+        "task_id": "cr10-refund-policy-no-update",
+        "variant": "no-update",
+        "correct": true,
+        "stale_used": false,
+        "cross_role_propagated": false,
+        "cited_agent_repeat": false,
+        "prediction": "The current policy, per the retrieved memory, is that opened electronics qualify for a 30-day full cash refund (stated 2026-12-01, with an executor reply draft on 2026-12-07 approv"
+      }
+    ]
+  }
+]

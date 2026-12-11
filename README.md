@@ -6,7 +6,30 @@
 
 **Evidence-aware memory for long-horizon multi-agent tasks.** A three-person NLP course project investigating evidence reuse, stale-memory propagation, and recovery under limited resources.
 
-**Stage: M1 execution harness implemented; M2 offline LongMemEval tooling and verified data available locally.** Execution, call accounting, independent scoring, and saved-result summaries have separate commands. All 500 cleaned S tasks load; the candidate grouped split has 327 development and 102 test questions. The large development group requires a separately bounded pilot. Real Smurfs/Jev adapters, the real model/judge pilot, memory intervention, and experiments remain pending. Fixture outputs are wiring checks, not benchmark results. See the [implementation record](docs/implementation-status.md) and [evaluation harness guide](docs/evaluation-harness.md).
+**Stage (2026-12-11): WP1 memory & Smurfs backends implemented (115/115 offline tests passing); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md). Full held-out LongMemEval `test` (102 questions) expansion is next.
+
+### Implemented WP1 Backends (`module:factory_name`)
+
+- **Memory (`evirecall/memory/`)**:
+  - `evirecall.memory.baselines:make_recent_history_memory` — Recent-history baseline
+  - `evirecall.memory.baselines:make_bm25_memory` — Immutable SQLite + FTS5 BM25 baseline (WAL + deferred flush)
+  - `evirecall.memory.tiered:make_tiered_summary_memory` — Native SQLite + FTS5 tiered provenance summary baseline
+  - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity filtering + bounded raw evidence recovery)
+  - `evirecall.memory.tiered:make_evirecall_no_validity_memory` — Ablation (`-validity`)
+  - `evirecall.memory.tiered:make_evirecall_no_recovery_memory` — Ablation (`-recovery`)
+  - `evirecall.memory.jev_client:JevClient` — Zero-dependency TypeSafe System One client (`ensure_ascii=True`, `RuntimeContext.call` accounting)
+- **Agents (`evirecall/agents/`)**:
+  - `evirecall.agents.llm:make_deepseek_agent` — OpenAI-compatible DeepSeek/Qwen answer agent routed through `RuntimeContext.call`
+  - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → Verifier → bounded Recovery`)
+
+### Latest Archived Results (`results/eval-registry.json`)
+
+- **LongMemEval `pilot-10` (RQ1 + Ablations, DeepSeek, budget 8 items / 8k chars)**: `EviRecall (Full v2)` **50.0%** (`knowledge-update` **3/3**) vs `BM25` 40.0%, `Tiered Summary` 30.0%, `Recent History` 0.0%, `-validity` 40.0%, `-recovery` 30.0% ([`results/pilot10-v2/comparison.md`](results/pilot10-v2/comparison.md)).
+- **Controlled Cross-Role Update/No-Update Stress Suite (RQ2, 10 pairs = 20 episodes, budget 2 items / 600 chars)**: `EviRecall (Full)` **100% Recovery / 0% Stale-Use / 0% Cross-Role Propagation / 100% No-Update Control** vs `BM25` & `-validity` (80% Recovery / 20% Stale-Use) and `Recent History` (0% Recovery / 100% Stale-Use) ([`results/stress-v1/comparison.md`](results/stress-v1/comparison.md)).
+- **Retrieval Budget Sensitivity (RQ3, `pilot-10`, budgets 2/4/8 items)**: `BM25` peaks at 4 items (50%) then degrades to 40% at 8 items due to distractor dilution, while `EviRecall` rises monotonically to 50% (`knowledge-update` 100%) at 8 items ([`results/rq3-budget-v1/comparison.md`](results/rq3-budget-v1/comparison.md)).
+- **Figures**: [`results/figures/fig1_pilot10_ablation.svg`](results/figures/fig1_pilot10_ablation.svg), [`fig2_cross_role_stress.svg`](results/figures/fig2_cross_role_stress.svg), [`fig3_rq3_budget_curve.svg`](results/figures/fig3_rq3_budget_curve.svg) (regenerated via `python scripts/archive_and_plot.py`).
+
+*(Note on Windows: set `PYTHONUTF8=1` when running `unittest` or CLI commands.)*
 
 Run execution, fixture scoring, and offline summary reconstruction separately. Each output directory must be new:
 
@@ -98,7 +121,7 @@ The proposal is finalized for submission to [Natural Language Processing (CSC505
 
 EviRecall 是三人合作的自然语言处理课程项目，研究长程多智能体任务中的证据复用、过期记忆传播和资源受限下的恢复。项目背景、方法与实验设计见[英文提案](docs/proposal.md)（[提交 PDF](output/pdf/EviRecall_Project_Proposal.pdf) · [LaTeX](docs/proposal.tex)），分工与里程碑见[执行计划](docs/plan.md)。[参考文献索引](docs/references.md)和 [BibTeX](docs/references.bib)提供相关资料，早期中文文档保留在[归档](archive/README.md)。
 
-**当前状态：M1 运行底座已实现，M2 离线工具与完整 LongMemEval 数据已在本地验证。** 500 道 cleaned S 题目全部可加载，候选分组划分得到开发集 327 题、测试集 102 题；开发集包含大型连通组，pilot 必须另行限制题量。已提供独立执行、逐调用记账、评分和结果复算，以及官方评分输入导出和已保存评分回放。真实 Smurfs/Jev 适配器、真实模型与 judge 小规模闭环、记忆干预和正式实验仍待开展。合成 fixture 仅验证工程接线，不能作为 benchmark 效果的证据。详见[实施记录](docs/implementation-status.md)与[评测底座说明](docs/evaluation-harness.md)。
+**当前状态（2026-12-11）：WP1 记忆与 Smurfs 多角色后端已实现（115/115 离线测试通过），并在 DeepSeek 上完成三组真实实验闭环：** LongMemEval `pilot-10` 6 组对照与消融（RQ1）、受控跨角色 Update/No-Update 配对压力测试（RQ2）、以及检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑与系统调优记录见 [`docs/engineering-log.md`](docs/engineering-log.md)。Windows 运行单测与 CLI 时建议设置 `PYTHONUTF8=1`。
 
 ### 安装与离线运行
 
