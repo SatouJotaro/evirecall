@@ -6,7 +6,10 @@
 
 **Evidence-aware memory for long-horizon multi-agent tasks.** A three-person NLP course project investigating evidence reuse, stale-memory propagation, and recovery under limited resources.
 
-**Stage: M1 execution harness implemented; M2 offline LongMemEval tooling and verified data available locally.** Execution, call accounting, independent scoring, and saved-result summaries have separate commands. All 500 cleaned S tasks load; the candidate grouped split has 327 development and 102 test questions. The large development group requires a separately bounded pilot. Real Smurfs/Jev adapters, the real model/judge pilot, memory intervention, and experiments remain pending. Fixture outputs are wiring checks, not benchmark results. See the [implementation record](docs/implementation-status.md) and [evaluation harness guide](docs/evaluation-harness.md).
+**Stage (2026-12-11, `xiaochen/memory-smurfs`): WP1 memory backends, TypeSafe Jev client, and Smurfs multi-role agent implemented and verified offline (117/117 unit tests passing with `PYTHONUTF8=1`).** Registered top-level zero-argument factories (`module:factory_name`):
+- Memory (`evirecall/memory/`): `baselines:{make_recent_history_memory,make_bm25_memory}`, `tiered:{make_tiered_summary_memory,make_evirecall_memory,make_evirecall_no_validity_memory,make_evirecall_no_recovery_memory}`, and `jev_client:JevClient` (TypeSafe System One, ASCII JSON, `RuntimeContext.call` accounting).
+- Agents (`evirecall/agents/`): `llm:make_deepseek_agent`, `smurfs:{make_smurfs_agent,make_smurfs_always_verify_agent,make_smurfs_jev_agent}` (Answer → bounded DeepSearch → Verifier → Recovery handoff).
+- Engineering pitfalls & systems benchmarks: [`docs/engineering-log.md`](docs/engineering-log.md); WP1 handoff checklist: [`docs/team-handoff.md`](docs/team-handoff.md) (X-01..X-03). End-to-end experiment configs, archived results, and figures live on `solo/full-pipeline`.
 
 Run execution, fixture scoring, and offline summary reconstruction separately. Each output directory must be new:
 
@@ -98,7 +101,7 @@ The proposal is finalized for submission to [Natural Language Processing (CSC505
 
 EviRecall 是三人合作的自然语言处理课程项目，研究长程多智能体任务中的证据复用、过期记忆传播和资源受限下的恢复。项目背景、方法与实验设计见[英文提案](docs/proposal.md)（[提交 PDF](output/pdf/EviRecall_Project_Proposal.pdf) · [LaTeX](docs/proposal.tex)），分工与里程碑见[执行计划](docs/plan.md)。[参考文献索引](docs/references.md)和 [BibTeX](docs/references.bib)提供相关资料，早期中文文档保留在[归档](archive/README.md)。
 
-**当前状态：M1 运行底座已实现，M2 离线工具与完整 LongMemEval 数据已在本地验证。** 500 道 cleaned S 题目全部可加载，候选分组划分得到开发集 327 题、测试集 102 题；开发集包含大型连通组，pilot 必须另行限制题量。已提供独立执行、逐调用记账、评分和结果复算，以及官方评分输入导出和已保存评分回放。真实 Smurfs/Jev 适配器、真实模型与 judge 小规模闭环、记忆干预和正式实验仍待开展。合成 fixture 仅验证工程接线，不能作为 benchmark 效果的证据。详见[实施记录](docs/implementation-status.md)与[评测底座说明](docs/evaluation-harness.md)。
+**当前状态（2026-12-11，`xiaochen/memory-smurfs`）：WP1 记忆后端、TypeSafe Jev 客户端与 Smurfs 多角色交接适配器已完成并通过全套离线单测（`PYTHONUTF8=1` 下 117/117 通过）。** 已交付顶层零参数工厂：`RecentHistory`、`BM25 (FTS5)`、`TieredSummary`、`EviRecall`（含 `-validity` / `-recovery` 双消融）、`DeepSeekAgent`、`SmurfsEvidenceAgent`（含选择性 Verifier、有界 DeepSearch 与 `make_smurfs_jev_agent` Jev 门控）。工程踩坑记录见 [`docs/engineering-log.md`](docs/engineering-log.md)，WP1 验收条目见 [`docs/team-handoff.md`](docs/team-handoff.md)（X-01 至 X-03）；端到端实验脚本与归档结果位于 `solo/full-pipeline` 分支。
 
 ### 安装与离线运行
 

@@ -10,6 +10,7 @@ from evirecall.agents.smurfs import (
     SmurfsEvidenceAgent,
     make_smurfs_agent,
     make_smurfs_always_verify_agent,
+    make_smurfs_jev_agent,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     "make_deepseek_agent",
     "make_smurfs_agent",
     "make_smurfs_always_verify_agent",
+    "make_smurfs_jev_agent",
 ]

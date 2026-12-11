@@ -509,6 +509,13 @@ class EviRecallMemory(TieredSummaryMemory):
         rows = self._fetch_raw_by_ids(source_ids)
         items: list[EvidenceItem] = []
         used = 0
+        multi_item = len(rows) > 1 and budget.max_items > 1
+        # Prevent verbose non-authoritative assistant essays from starving other sessions' facts.
+        non_auth_cap = (
+            max(240, budget.max_characters // min(budget.max_items, 6))
+            if multi_item
+            else budget.max_characters
+        )
         for row in rows:
             if len(items) >= budget.max_items:
                 break
@@ -516,10 +523,11 @@ class EviRecallMemory(TieredSummaryMemory):
             if remaining <= 0:
                 break
             cleaned = row["text"].strip()
-            if len(cleaned) <= remaining:
+            effective_limit = remaining if row["is_authoritative"] == 1 else min(remaining, non_auth_cap)
+            if len(cleaned) <= effective_limit:
                 snippet = cleaned
-            elif not items or remaining >= 120:
-                snippet = clip_to_budget(cleaned, remaining, terms)
+            elif not items or effective_limit >= 120:
+                snippet = clip_to_budget(cleaned, effective_limit, terms)
             else:
                 continue
             if not snippet:
@@ -544,6 +552,60 @@ class EviRecallMemory(TieredSummaryMemory):
             )
             used += len(snippet)
         return EvidencePacket(tuple(items), route=f"{self._base_route()}-recovered")
+
+    def _same_session_neighbors(self, source_ids: list[str], *, limit_anchors: int = 3) -> list[str]:
+        """Return immediate adjacent turn IDs within the same session for top anchors."""
+        conn = self._require_conn()
+        neighbors: list[str] = []
+        for sid in source_ids[:limit_anchors]:
+            row = conn.execute("SELECT seq, source_id FROM raw WHERE source_id = ?", (sid,)).fetchone()
+            if row is None:
+                continue
+            bucket = _session_bucket(sid)
+            for delta in (-1, 1):
+                nb = conn.execute(
+                    "SELECT source_id, text FROM raw WHERE seq = ?", (int(row["seq"]) + delta,)
+                ).fetchone()
+                if nb is not None and nb["text"].strip() and _session_bucket(nb["source_id"]) == bucket:
+                    if nb["source_id"] not in neighbors:
+                        neighbors.append(nb["source_id"])
+        return neighbors
+
+    def search_extra(
+        self,
+        queries: list[str],
+        *,
+        exclude_ids: set[str],
+        budget: RetrievalBudget,
+    ) -> EvidencePacket:
+        """Bounded secondary retrieval (DeepSearch) for expansion queries across raw + summary layers."""
+        self._require_conn()
+        self._flush()
+        candidate_ids: list[str] = []
+        combined_terms: list[str] = []
+        for q in queries[:3]:
+            terms = query_terms(q)
+            if not terms:
+                continue
+            combined_terms.extend(terms)
+            for r in self._search_raw(terms, max(budget.max_items * 2, 12)):
+                sid = r["source_id"]
+                if sid not in exclude_ids and sid not in candidate_ids:
+                    candidate_ids.append(sid)
+            for srow in self._search_summaries(terms, 4):
+                if srow["validity"] == "superseded" and self.enable_validity:
+                    continue
+                for sid in json.loads(srow["source_ids_json"]):
+                    if sid not in exclude_ids and sid not in candidate_ids:
+                        candidate_ids.append(sid)
+        if not candidate_ids:
+            return EvidencePacket((), route=f"{self._base_route()}-deepsearch")
+        packet = self.recover_raw(
+            tuple(candidate_ids),
+            budget,
+            query=" ".join(dict.fromkeys(combined_terms)),
+        )
+        return EvidencePacket(packet.items, route=f"{self._base_route()}-deepsearch", usage=packet.usage)
 
     def retrieve(self, query: str, budget: RetrievalBudget) -> EvidencePacket:
         self._require_conn()
@@ -639,15 +701,27 @@ class EviRecallMemory(TieredSummaryMemory):
                     validity_map[sid] = "uncertain"
 
         prioritized_ids: list[str] = []
-        # First: explicit authoritative superseding updates + current summaries (if any).
+        # 1) Explicit authoritative superseding updates + current summaries (if any).
         for sid in superseding_ids + current_source_ids:
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 
-        # Second: query-relevant BM25 raw hits (non-superseded first, preserving BM25 relevance order).
+        # 2) Query-relevant BM25 raw hits (non-superseded first, preserving BM25 relevance order).
         active_hits = [r["source_id"] for r in raw_hits if r["source_id"] not in superseded_sources]
         stale_hits = [r["source_id"] for r in raw_hits if r["source_id"] in superseded_sources]
-        for sid in active_hits + stale_hits:
+        for sid in active_hits:
+            if sid not in prioritized_ids:
+                prioritized_ids.append(sid)
+
+        # 3) Fuse top non-superseded session-summary sources (improves multi-session recall)
+        #    and immediate same-session neighbor turns for top anchors.
+        summary_fused: list[str] = []
+        for srow in (current_rows + unreviewed_rows)[:3]:
+            for sid in json.loads(srow["source_ids_json"]):
+                if sid not in superseded_sources and sid not in prioritized_ids and sid not in summary_fused:
+                    summary_fused.append(sid)
+        neighbors = self._same_session_neighbors(active_hits, limit_anchors=3)
+        for sid in summary_fused + neighbors + stale_hits:
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 

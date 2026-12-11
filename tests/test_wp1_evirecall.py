@@ -242,11 +242,24 @@ class EviRecallMemoryTests(unittest.TestCase):
             ("evirecall.memory.tiered:make_evirecall_no_recovery_memory", "memory"),
             ("evirecall.agents.smurfs:make_smurfs_agent", "agent"),
             ("evirecall.agents.smurfs:make_smurfs_always_verify_agent", "agent"),
+            ("evirecall.agents.smurfs:make_smurfs_jev_agent", "agent"),
         )
         for spec, role in specs:
             factory, info = resolve_backend(spec, role)
             self.assertEqual(info["requested_spec"], spec)
             self.assertTrue(Path(info["source_path"]).is_file())
+
+    def test_verbose_assistant_cap_prevents_session_starvation(self) -> None:
+        mem = make_evirecall_memory()
+        self.addCleanup(mem.close)
+        mem.reset(self._scope("starvation"))
+        # Verbose assistant essay mentioning photography should not consume the entire 1200-char budget.
+        mem.observe(_obs("s1-t0", "photography tips " + ("detail " * 250), role="assistant", ts="2026-10-01T10:00:00Z"))
+        mem.observe(_obs("s2-t0", "My photography camera is a Fujifilm X-T5.", role="user", ts="2026-10-02T10:00:00Z"))
+        pkt = mem.retrieve("What photography camera do I use?", RetrievalBudget(max_items=4, max_characters=1200))
+        all_sources = {sid for item in pkt.items for sid in item.source_ids}
+        self.assertIn("s2-t0", all_sources)
+        self.assertLessEqual(sum(len(i.text) for i in pkt.items), 1200)
 
 
 class SmurfsEvidenceAgentTests(unittest.TestCase):
@@ -370,6 +383,66 @@ class SmurfsEvidenceAgentTests(unittest.TestCase):
         out = agent.run(task, memory, RetrievalBudget(max_items=2, max_characters=400), ctx)
         self.assertEqual(calls["n"], 1)  # Verifier cleanly skipped on unmodified history
         self.assertEqual(out.prediction, "Portland")
+
+    def test_bounded_deepsearch_recovers_missing_multi_session_fact(self) -> None:
+        stages: list[str] = []
+
+        def fake_transport(endpoint: str, body: bytes, api_key: str | None, timeout_s: float) -> dict:
+            req = json.loads(body.decode("utf-8"))
+            sys_prompt = req["messages"][0]["content"]
+            user_prompt = req["messages"][1]["content"]
+            if "Planner role" in sys_prompt:
+                stages.append("expand_query")
+                content = json.dumps({"queries": ["brother sister family", "siblings"]})
+            elif "brother Leo" in user_prompt:
+                stages.append("deepsearch_answer")
+                content = "You have two siblings: your brother Leo and sister Maya."
+            else:
+                stages.append("initial_insufficient")
+                content = "There is not enough information in the retrieved memory to answer how many siblings you have."
+            return {
+                "model": "deepseek-chat-test",
+                "choices": [{"message": {"role": "assistant", "content": content}}],
+                "usage": {"prompt_tokens": 90, "completion_tokens": 15},
+            }
+
+        cfg = OpenAICompatibleConfig(
+            endpoint="http://127.0.0.1:9999/v1/chat/completions",
+            model="deepseek-chat",
+            api_key_env=None,
+        )
+        agent = SmurfsEvidenceAgent(cfg, verify_mode="selective", transport=fake_transport, enable_deepsearch=True)
+        memory = EviRecallMemory(enable_validity=True, enable_recovery=True)
+        self.addCleanup(memory.close)
+        memory.reset(MemoryScope("r1", "evirecall", "unit", "g-ds", store_path=str(self.root / "store-ds")))
+
+        task = TaskInput(
+            dataset="unit",
+            task_id="smurfs-ds",
+            group_id="g-ds",
+            session_id="s1",
+            query="How many siblings do I have?",
+            events=(
+                _obs("s1-t0", "I had dinner with my brother Leo and sister Maya last Sunday.", role="user"),
+                _obs("s2-t0", "Unrelated note about groceries.", role="user"),
+            ),
+        )
+        traces: list[tuple[str, str, dict]] = []
+        ledger = CallLedger(self.root / "calls-ds.jsonl", {"run_id": "r1"})
+        ctx = RuntimeContext(
+            task,
+            lambda role, op, payload: traces.append((role, op, payload)),
+            lambda *a: None,
+            {e.source_id: e for e in task.events},
+            ledger,
+            self.root / "store-ds",
+            ExecutionLimits(max_attempts=1, max_calls=10, max_cost_usd=None),
+        )
+        out = agent.run(task, memory, RetrievalBudget(max_items=4, max_characters=800), ctx)
+        self.assertEqual(stages, ["initial_insufficient", "expand_query", "deepsearch_answer"])
+        self.assertIn("two siblings", out.prediction or "")
+        self.assertIn("smurfs.deepsearch", [op for _, op, _ in traces])
+        self.assertEqual(ledger.summary("smurfs-ds")["requests"], 3)
 
 
 if __name__ == "__main__":
