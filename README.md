@@ -15,7 +15,8 @@
   - `evirecall.memory.baselines:make_bm25_memory` — Immutable SQLite + FTS5 BM25 baseline (WAL + deferred flush)
   - `evirecall.memory.tiered:make_tiered_summary_memory` — Native SQLite + FTS5 tiered provenance summary baseline
   - `evirecall.memory.tiered:make_evirecall_memory` — **EviRecall** (authority-aware validity engine + slot-quota cross-session fusion + ±1 neighbor & bounded raw recovery)
-  - `evirecall.memory.tiered:make_evirecall_no_validity_memory` — Ablation (`-validity`)
+  - `evirecall.memory.tiered:make_evirecall_no_validity_memory` — Legacy ablation (`-validity`, BM25 raw fallback)
+  - `evirecall.memory.tiered:make_evirecall_validity_only_off_memory` — Clean ablation (`-validity-only`, keeps full v4 fusion/neighbor pipeline while dropping all validity signals)
   - `evirecall.memory.tiered:make_evirecall_no_recovery_memory` — Ablation (`-recovery`)
   - `evirecall.memory.jev_client:JevClient` — Zero-dependency TypeSafe System One client (`jev-1.14.0`, `RuntimeContext.call` accounting)
 - **Agents (`evirecall/agents/`)**:
@@ -58,7 +59,7 @@ The `run` configuration selects explicit registered agent and memory backends; u
 
 For a local LongMemEval JSON file, `prepare-longmemeval SOURCE --revision REVISION --output PREPARED` records provenance and creates separate public tasks and evaluator references; optional `--sha256 HASH` checks the source file. `split-longmemeval PREPARED --output SPLIT` freezes grouped partitions. `export-longmemeval RUN --references REFERENCES --output EXPORTED` creates inputs for the pinned official QA scorer. `import-longmemeval EXPORTED --scores OFFICIAL_RESULTS --output SCORES` replays saved boolean judgments without API calls; explicit `--allow-partial` retains incomplete judging as unknown. These commands do not download the dataset or invoke a paid judge.
 
-M3 preparation now includes bounded one-query-per-group pilot manifests, explicit `module:factory_name` backend loading, read-only `preflight`, and `judge-longmemeval` with a separate `--check` mode and durable call accounting. The actual model pilot remains pending. The [pilot handoff guide](docs/pilot-handoff.md) explains the one-question and ten-question candidate manifests, configuration templates, and provider/budget requirements. Templates use a zero cost threshold; they are not ready-to-spend configurations.
+M3/M4 harness tooling includes bounded one-query-per-group pilot and held-out manifests (`prepare-pilot --part dev|test`), explicit `module:factory_name` backend loading, read-only `preflight`, and `judge-longmemeval` with `--check` mode and cache-normalized call accounting. See the [pilot handoff guide](docs/pilot-handoff.md) and [WP1 review](docs/review-wp1.md) for templates and held-out evaluation commands; templates keep a zero cost threshold by default.
 
 ## Quick start
 
@@ -176,9 +177,9 @@ python -m evirecall import-longmemeval runs/judge-inputs --scores OFFICIAL_RESUL
 
 转换时可添加 `--sha256 HASH` 核验本地源文件。公开输入与包含答案的 evaluator 文件分开，分组划分用于防止共享历史或证据跨集合。评分回放遵循固定版本官方脚本的布尔标签；如需回放中断后的部分评分，显式添加 `--allow-partial`，剩余评分保留为未知并报告成功率上下界。正式数据版本、划分、模型、预算和实验规模仍需冻结与核查。
 
-### M3 接入准备
+### M3/M4 评测与留出集工具
 
-已增加每组最多一题的有限 pilot 清单、`module:factory_name` 后端入口、只读 `preflight`，以及带 `--check` 模式和独立账本的 `judge-longmemeval`。1 题和 10 题候选清单均已在本地生成，尚未运行真实模型。配置模板使用零费用阈值；后端位置、服务与预算仍需按实际交付填写。操作步骤、摄入规模及限制见 [M3 交接说明](docs/pilot-handoff.md)。
+已支持每受保护组至多一题的 dev/test 抽样（`prepare-pilot --part dev|test`）、`module:factory_name` 后端入口、只读 `preflight`、`run_heldout_suite.py`（含 `bm25-smurfs`/`tiered-smurfs` Agent 匹配对照与 `-validity-only` 干净消融），以及带 `--check` 模式和缓存中性成本账本的 `judge-longmemeval`。操作步骤见 [M3 交接说明](docs/pilot-handoff.md) 与 [WP1 评审记录](docs/review-wp1.md)。配置模板默认使用零费用阈值。
 
 ### 分工与交接边界
 

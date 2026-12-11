@@ -179,7 +179,7 @@
   \fcolorbox{teal}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
     {\fontsize{10.5}{14}\selectfont\bfseries\color{teal}System One Efficiency (TypeSafe Jev)}\par
     {\fontsize{9.8}{13.5}\selectfont
-    $\bullet$ Bypasses LLM verifier on \textbf{67/102} low-risk episodes.\par
+    $\bullet$ Flags 67/102 low-risk drafts; bypasses verifier on \textbf{47/102} episodes.\par
     $\bullet$ Cuts verifier calls by \textbf{40.7\%} (51 vs 86 for \texttt{-jev}).\par
     $\bullet$ Triggers 22 targeted DeepSearch expansions lifting \texttt{SS-Pref} (+9.1\,pp) \& \texttt{SS-Asst} (+7.7\,pp) at \textbf{\$0.0012/question} uncached.}
   \end{minipage}}
@@ -265,7 +265,7 @@
   \vspace{3mm}
   \fcolorbox{accent}{cardbg}{\begin{minipage}{\dimexpr\linewidth-12pt\relax}
     {\fontsize{9.2}{12.5}\selectfont
-    \textbf{Case Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts for TikTok).}
+    \textbf{Case Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts and Verifier flipped Twitter 120 $\rightarrow$ TikTok 200).}
   \end{minipage}}
 \end{minipage}\hfill
 \begin{minipage}[t]{0.49\textwidth}

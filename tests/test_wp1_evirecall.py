@@ -27,6 +27,7 @@ from evirecall.memory.tiered import (
     make_evirecall_memory,
     make_evirecall_no_recovery_memory,
     make_evirecall_no_validity_memory,
+    make_evirecall_validity_only_off_memory,
     make_tiered_summary_memory,
 )
 from evirecall.runner.accounting import CallLedger
@@ -234,11 +235,31 @@ class EviRecallMemoryTests(unittest.TestCase):
         self.assertTrue(pkt_nr.items[0].evidence_id.startswith("sum-"))
         self.assertEqual(pkt_nr.items[0].validity, "current")
 
+    def test_validity_only_ablation_keeps_pipeline_but_drops_validity_signals(self) -> None:
+        full = make_evirecall_memory()
+        off = make_evirecall_validity_only_off_memory()
+        for mem, name in ((full, "vo-full"), (off, "vo-off")):
+            self.addCleanup(mem.close)
+            mem.reset(self._scope(name))
+            mem.observe(_obs("u1", "Kyoto travel budget is 2000 USD.", role="user", ts="2026-10-01T10:00:00Z"))
+            mem.observe(_obs("u1b", "Kyoto hotel near Gion please.", role="user", ts="2026-10-01T10:05:00Z"))
+            mem.apply_update(_obs("u2", "Kyoto travel budget reduced to 900 USD.", role="user", ts="2026-10-02T10:00:00Z", kind="update"))
+        budget = RetrievalBudget(max_items=4, max_characters=800)
+        pkt_full = full.retrieve("Kyoto travel budget", budget)
+        pkt_off = off.retrieve("Kyoto travel budget", budget)
+        self.assertEqual(pkt_off.route, "evirecall-validity-only-off")
+        self.assertTrue(all(not i.evidence_id.startswith("sum-") for i in pkt_off.items))
+        self.assertEqual({i.evidence_id for i in pkt_off.items}, {i.evidence_id for i in pkt_full.items})
+        self.assertTrue(all(i.validity == "unreviewed" for i in pkt_off.items))
+        self.assertIn("current", {i.validity for i in pkt_full.items})
+        self.assertTrue(all(s["validity"] == "unreviewed" for s in off.inspect_summaries()))
+
     def test_factory_specs_resolve_without_side_effects(self) -> None:
         specs = (
             ("evirecall.memory.tiered:make_tiered_summary_memory", "memory"),
             ("evirecall.memory.tiered:make_evirecall_memory", "memory"),
             ("evirecall.memory.tiered:make_evirecall_no_validity_memory", "memory"),
+            ("evirecall.memory.tiered:make_evirecall_validity_only_off_memory", "memory"),
             ("evirecall.memory.tiered:make_evirecall_no_recovery_memory", "memory"),
             ("evirecall.agents.smurfs:make_smurfs_agent", "agent"),
             ("evirecall.agents.smurfs:make_smurfs_always_verify_agent", "agent"),

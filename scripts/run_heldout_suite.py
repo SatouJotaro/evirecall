@@ -48,8 +48,12 @@ CORE_CONDITIONS: list[dict[str, str]] = [
      "memory": "evirecall.memory.tiered:make_tiered_summary_memory"},
     {"name": "evirecall", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
      "memory": "evirecall.memory.tiered:make_evirecall_memory"},
+    {"name": "evirecall-validity-only-off", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
+     "memory": "evirecall.memory.tiered:make_evirecall_validity_only_off_memory"},
     {"name": "evirecall-no-validity", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
      "memory": "evirecall.memory.tiered:make_evirecall_no_validity_memory"},
+    {"name": "evirecall-no-deepsearch", "agent": "evirecall.agents.smurfs:make_smurfs_no_deepsearch_agent",
+     "memory": "evirecall.memory.tiered:make_evirecall_memory"},
     {"name": "evirecall-no-recovery", "agent": "evirecall.agents.smurfs:make_smurfs_agent",
      "memory": "evirecall.memory.tiered:make_evirecall_no_recovery_memory"},
 ]
@@ -110,6 +114,7 @@ def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget:
             },
             "repetition": 1,
             "history_mode": "independent",
+            "max_concurrency": 4,
         }
         path = config_dir / f"{cond['name']}.run.json"
         path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
@@ -141,7 +146,7 @@ def run_cli(args: list[str], env: dict[str, str]) -> str:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(l) for l in path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return [json.loads(l) for l in path.read_text(encoding="utf-8").split("\n") if l.strip()]
 
 
 # ---------------------------------------------------------------- statistics (stdlib only)
@@ -203,7 +208,9 @@ def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[s
             "judged": len(labels), "correct": sum(vec), "accuracy": sum(vec) / len(vec),
             "ci95": [lo, hi],
             "requests": calls["requests"], "input_tokens": calls["input_tokens"],
+            "cached_input_tokens": calls.get("cached_input_tokens", 0),
             "output_tokens": calls["output_tokens"], "exec_cost_usd": calls["cost_usd"],
+            "exec_uncached_cost_usd": calls.get("uncached_cost_usd"),
             "judge_cost_usd": judge_summary["usage"]["cost_usd"],
             "wall_s": round(exec_summary["wall_ms"] / 1000.0, 1),
         })
@@ -236,14 +243,15 @@ def summarize(conditions, runs_dir: Path, refs_path: Path, title: str) -> dict[s
              f"n = {len(task_ids)} questions (one per protected held-out group). Unjudged or failed tasks "
              "count as incorrect. Judge: DeepSeek with the official LongMemEval prompt (protocol variant, "
              "not gpt-4o). 95% CIs: percentile bootstrap over questions (10k reps).", "",
-             "| Condition | Agent | Correct | Acc % [95% CI] | Reqs | In tok | Out tok | Exec $ | Wall s |",
-             "|---|---|---:|---|---:|---:|---:|---:|---:|"]
+             "| Condition | Agent | Correct | Acc % [95% CI] | Reqs | In tok | Out tok | Billed $ | Uncached $ | Wall s |",
+             "|---|---|---:|---|---:|---:|---:|---:|---:|---:|"]
     for r in rows:
         agent = r["agent"].rsplit(":", 1)[-1].replace("make_", "").replace("_agent", "")
         cost = f"{r['exec_cost_usd']:.4f}" if r["exec_cost_usd"] is not None else "unknown"
+        ucost = f"{r['exec_uncached_cost_usd']:.4f}" if r.get("exec_uncached_cost_usd") is not None else "n/a"
         lines.append(f"| `{r['condition']}` | {agent} | {r['correct']}/{r['planned']} | "
                      f"{pct(r['accuracy'])} [{pct(r['ci95'][0])}, {pct(r['ci95'][1])}] | {r['requests']} | "
-                     f"{r['input_tokens']} | {r['output_tokens']} | {cost} | {r['wall_s']} |")
+                     f"{r['input_tokens']} | {r['output_tokens']} | {cost} | {ucost} | {r['wall_s']} |")
     if paired:
         lines += ["", "## Paired comparisons", "",
                   "| Condition | vs | Δ acc (pp) [95% CI] | wins / losses | exact McNemar p |",

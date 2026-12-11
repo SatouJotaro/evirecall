@@ -73,9 +73,9 @@ Structured record of engineering bottlenecks, protocol quirks, and implementatio
 
 ## ENG-006: v3 Runner $O(N^2)$ JSONL fsync & full-file re-validation bottleneck
 
-- **Date / Branch / Scope**: 2026-12-11 | `solo/full-pipeline` (`commit b007e92`) | `evirecall/runner/executor.py`, `evirecall/runner/store.py`
-- **Symptom**: On 102-question LongMemEval runs (~450 turns/episode), per-event source registration plus full-file JSONL tail re-parsing on every append created quadratic local I/O overhead and prevented clean parallel scaling.
-- **Root Cause**: `register_source()` flushed/fsynced every individual raw turn, and `append_jsonl()` re-scanned the entire log file from byte 0 on every append to guard against torn writes.
+- **Date / Branch / Scope**: 2026-12-11 | `solo/full-pipeline` (`commit b007e92`) | `evirecall/runner/core.py`, `evirecall/runner/records.py`
+- **Symptom**: On 102-question LongMemEval runs (~450 turns/episode), per-event source registration plus full-file JSONL tail re-parsing on every group boundary created quadratic local I/O overhead and prevented clean parallel scaling.
+- **Root Cause**: `register_source()` flushed/fsynced every individual raw turn to both `sources.jsonl` and `trace.jsonl`, and `execute_tasks()` re-scanned the full JSONL logs from byte 0 after every group to guard against torn writes.
 - **Fix / Mitigation**: Implemented batched source registration (`sources.registered_batch`, single fsync per episode), $O(\Delta)$ byte-offset tail validation (preserving exact torn-write detection), and worker-isolated logs merged through a single parent writer (`max_concurrency`).
 - **Verification**: 125/125 offline unit tests pass; RQ3 concurrency sweep (`N=12` dev tasks) scales cleanly from `w=1` (21.78s, 33.1 tasks/min) → `w=2` (15.75s, 45.7 tasks/min) → `w=4` (13.66s, 52.7 tasks/min, **1.6x speedup**); full 102-question held-out conditions complete in 80–142s with 0/816 failures.
 - **Report Note**: Directly supports Section 3.5 (Crash-Safe Concurrent Harness) and Section 5.3 (RQ3 Concurrency Scaling).

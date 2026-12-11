@@ -33,7 +33,7 @@
 > - Dropping **raw recovery** collapses accuracy by **-41.2 points** to 35.3%—proving summaries are great routing indexes, not ground truth.
 > - Dropping **DeepSearch** costs **-7.8 points** ($p=0.039$).
 > - Dropping **validity governance** costs **-4.9 points** micro and **-5.8 points** macro.
-> - And adding the **Jev System One gate** bypasses the LLM verifier on 67 of 102 questions, cutting verifier calls by **40.7%** (from 86 down to 51) while lifting macro accuracy by +1.2 points—at just $0.0012 per question uncached."
+> - And adding the **Jev System One gate** flags 67 of 102 drafts as low-risk and bypasses the LLM verifier on 47 episodes (after DeepSearch overrides), cutting verifier calls by **40.7%** (from 86 down to 51) while lifting macro accuracy by +1.2 points—at just $0.0012 per question uncached."
 
 ## Slide 5 — RQ2: Cross-Role Staleness Stress Suite v2 (2:30 – 3:05 | 35s)
 > "To isolate multi-agent staleness mechanisms, we built a **40-episode paired Stress Suite** across explicit short updates, long-document truncation, and implicit conflicts.
@@ -63,7 +63,7 @@
    - **A:** We ran the exact official category-specific LongMemEval grading prompts with `deepseek-flash` and explicitly tagged `protocol_variant=true`. To guard against same-provider bias, we cross-validated **all 816 judgments** using an independent provider (`jev-1.14.0`, TypeSafe): pooled agreement is **94.24% (769/816)** and **Cohen's $\kappa = 0.8848$**, preserving the exact system ordering. (We also probed DashScope Qwen, whose key returned HTTP 401 on both CN and INTL endpoints, and documented this transparently.)
 
 2. **Q: Why did `recent-history` score 100% on Stress Suite v2?**
-   - **A:** Stress Suite v2 deliberately uses short 6–7 turn episodes to cleanly isolate summary-truncation and implicit-conflict cross-role mechanics, so recent-history sees all 7 turns. On 450-turn LongMemEval histories, `recent-history` collapses to **9.8%** (4/102). That's why we evaluate both suites side by side—and embedding cross-role conflicts inside 400-turn histories is a key future step.
+   - **A:** Stress Suite v2 deliberately uses short 6–7 turn episodes to cleanly isolate summary-truncation and implicit-conflict cross-role mechanics, so recent-history sees all 7 turns. On 450-turn LongMemEval histories, `recent-history` collapses to **9.8%** (10/102). That's why we evaluate both suites side by side—and embedding cross-role conflicts inside 400-turn histories is a key future step.
 
 3. **Q: Why did `evirecall-no-jev` slightly beat `evirecall-full` on `knowledge-update` (81.8% vs 72.7%)?**
    - **A:** `evirecall-full` ties `-jev` on micro accuracy (76.5% both) and beats `-jev` on macro accuracy (77.8% vs 76.6%, winning on `single-session-preference` +9.1 pp and `single-session-assistant` +7.7 pp) while cutting LLM verifier calls by **40.7%** (51 vs 86). On 2–3 subtle single-user knowledge updates without explicit conflict cues, Jev bypassed the verifier too aggressively—tuning an update-sensitive bypass threshold on `dev` is straightforward future work.

@@ -134,7 +134,7 @@
       \item \textbf{-Raw Recovery:} collapses \textbf{$-41.2$\,pp} ($p=1.3\times 10^{-9}$) even with 95.1\% any-session recall $\Rightarrow$ summaries route, raw turns ground.
       \item \textbf{-DeepSearch:} drops \textbf{$-7.8$\,pp} ($p=0.039$); drives \textbf{+21.7\,pp} on \texttt{temporal-reasoning} (87.0\% vs 65.2\%) and \textbf{+10.0\,pp} on \texttt{multi-session}.
       \item \textbf{-Validity:} drops \textbf{$-4.9$\,pp} micro / \textbf{$-5.8$\,pp} macro.
-      \item \textbf{Jev System One Gate:} bypasses verification on 67/102 episodes (\textbf{$-40.7\%$} verifier calls: 51 vs 86) while lifting macro accuracy (77.8\% vs 76.6\%) at \$0.0012/question uncached.
+      \item \textbf{Jev System One Gate:} flags 67/102 drafts as low-risk and bypasses verification on 47/102 episodes (\textbf{$-40.7\%$} verifier calls: 51 vs 86) while lifting macro accuracy (77.8\% vs 76.6\%) at \$0.0012/question uncached.
     \end{itemize}
   }
 \end{minipage}\hfill
@@ -195,7 +195,7 @@
     \end{tabular}
     \end{center}
     \vspace{1mm}
-    \textbf{Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts for TikTok). \textbf{Next:} hybrid dense+sparse retrieval \& update-aware Jev threshold tuning.
+    \textbf{Wins:} \texttt{dd2973ad} (BM25 abstained; Full recovered ``2 AM'' via DeepSearch+neighbors); \texttt{gpt4\_5501fe77} (BM25 picked Twitter; Full fused cross-session counts and Verifier caught Twitter 120 vs TikTok 200). \textbf{Next:} hybrid dense+sparse retrieval \& update-aware Jev threshold tuning.
   }
 \end{minipage}\hfill
 \begin{minipage}[t]{0.492\textwidth}
