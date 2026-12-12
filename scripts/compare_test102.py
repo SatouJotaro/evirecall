@@ -77,14 +77,22 @@ def main() -> None:
                       if r["status"] not in ("completed", "abstained")]
         scores[name] = {t: labels.get(t, 0) for t in refs}
         calls = execution["calls"]
+        finished = [c for c in read_jsonl(runs / name / "calls.jsonl") if c["event"] == "call.finished"]
+        known = lambda key: sum((c.get("usage") or {}).get(key) or 0 for c in finished)
+        models: dict[str, int] = {}
+        for c in finished:
+            if c.get("actual_model"):
+                models[c["actual_model"]] = models.get(c["actual_model"], 0) + 1
         rows.append({
             "condition": name, "planned": len(refs), "correct": sum(scores[name].values()),
             "accuracy": sum(scores[name].values()) / len(refs),
             "ci95": group_bootstrap(scores[name], groups),
             "unlabelled": sorted(set(refs) - set(labels)), "failed_runs": unfinished,
             "requests": calls["requests"], "failed_calls": calls["failed_calls"],
-            # Cost at list price without cache discount: billed cost depends on which condition ran first.
-            "exec_cost_usd": calls.get("uncached_cost_usd"), "billed_cost_usd": calls["cost_usd"],
+            # List price without cache discount (billed cost depends on which condition ran first);
+            # failed calls returned no usage and are only counted in failed_calls.
+            "exec_cost_usd": known("uncached_cost_usd"), "billed_cost_usd": known("cost_usd"),
+            "actual_models": models,
             "wall_s": round(execution["wall_ms"] / 1000, 1),
         })
     paired = []

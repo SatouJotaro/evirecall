@@ -87,7 +87,7 @@ def cost_cap(env: dict[str, str], usd: float) -> float:
 
 def retry_limits(env: dict[str, str]) -> dict[str, Any]:
     """Limits for a flaky gateway: retry dropped calls and reserve a worst-case charge for each."""
-    return {"max_attempts": 4, "retry_backoff_s": 2.0, "unknown_call_cost_usd": cost_cap(env, 0.02)}
+    return {"max_attempts": 7, "retry_backoff_s": 1.5, "unknown_call_cost_usd": cost_cap(env, 0.02)}
 
 
 def llm_key_env(env: dict[str, str]) -> str:

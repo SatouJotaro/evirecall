@@ -4,7 +4,7 @@ One full run per condition would need about 6 GB of per-episode stores. Each sha
 scenarios (both conflict types), runs every condition through `run_stale_suite.py`, and then drops the
 intermediate stores, which can be rebuilt from the prepared tasks. Finished shards are skipped, so the
 script can be restarted. A condition with infrastructure failures is moved to `_discarded/` and rerun as a
-whole, at most twice; answers are never inspected to decide that.
+whole, at most twice per pass; answers are never inspected to decide that.
 
 Usage:
     python scripts/run_stale_full.py --prepare
@@ -123,7 +123,8 @@ def discard(shard_runs: Path, name: str, reason: str) -> None:
                               "redo": "judge" if judge_only else "run+judge", "at": time.strftime("%Y-%m-%dT%H:%M:%S")}) + "\n")
 
 
-def run_shard(shard: Path, concurrency: int) -> None:
+def run_shard(shard: Path, concurrency: int) -> bool:
+    """Run or repair one shard; False means some answers are still missing and a later pass must retry."""
     shard_runs = RUNS / shard.name
     for round_no in range(3):
         bad = {n: p for n in CONDITIONS if (p := infrastructure_problem(shard_runs, n))}
@@ -139,7 +140,8 @@ def run_shard(shard: Path, concurrency: int) -> None:
     bad = {n: p for n in CONDITIONS if (p := infrastructure_problem(shard_runs, n))}
     unusable = {n: p for n, p in bad.items() if not p.endswith("unjudged scenarios")}
     if unusable:
-        raise SystemExit(f"[{shard.name}] stopped, still failing after reruns: {unusable}")
+        print(f"[{shard.name}] postponed, still failing after reruns: {unusable}", flush=True)
+        return False
     if bad:  # e.g. the judge returns malformed JSON deterministically; counted as incorrect and reported
         print(f"[{shard.name}] kept with {bad}", flush=True)
     for name in CONDITIONS:
@@ -147,6 +149,7 @@ def run_shard(shard: Path, concurrency: int) -> None:
             shutil.rmtree(heavy, ignore_errors=True)
         for copy in ("tasks.jsonl", "sources.jsonl"):  # copies of the prepared shard, pinned by SHA-256 there
             (shard_runs / name / copy).unlink(missing_ok=True)
+    return True
 
 
 def scenario_bootstrap(values: list[float], reps: int = 10_000, seed: int = 0) -> tuple[float, float]:
@@ -158,7 +161,7 @@ def scenario_bootstrap(values: list[float], reps: int = 10_000, seed: int = 0) -
 
 def summarize() -> None:
     done = [d for d in sorted(RUNS.glob("s[0-9][0-9]"))
-            if all((d / f"{n}-judge" / "summary.json").is_file() for n in CONDITIONS)]
+            if all((p := infrastructure_problem(d, n)) is None or p.endswith("unjudged scenarios") for n in CONDITIONS)]
     if not done:
         raise SystemExit("no finished shard")
     refs = [r for d in done for r in read_jsonl(SHARDS / d.name / "evaluator" / "references.jsonl")]
@@ -233,11 +236,22 @@ def main() -> None:
         return
     if not args.summarize_only:
         RUNS.mkdir(parents=True, exist_ok=True)
-        for shard in sorted(SHARDS.glob("s[0-9][0-9]")):
-            started = time.monotonic()
-            run_shard(shard, args.max_concurrency)
-            print(f"[{shard.name}] done in {(time.monotonic() - started) / 60:.1f} min", flush=True)
+        pending = sorted(SHARDS.glob("s[0-9][0-9]"))
+        for _ in range(3):  # shards hit by a network outage are retried after the others
+            postponed = []
+            for shard in pending:
+                started = time.monotonic()
+                if not run_shard(shard, args.max_concurrency):
+                    postponed.append(shard)
+                    continue
+                print(f"[{shard.name}] done in {(time.monotonic() - started) / 60:.1f} min", flush=True)
+                summarize()
+            pending = postponed
+            if not pending:
+                break
+        if pending:
             summarize()
+            raise SystemExit(f"incomplete shards: {[s.name for s in pending]}")
     summarize()
 
 

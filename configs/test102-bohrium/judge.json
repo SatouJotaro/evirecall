@@ -9,6 +9,7 @@
     "cache_hit_usd_per_million": 0.04
   },
   "thinking": "disabled",
+  "expected_actual_model": "deepseek-v4-1-flash",
   "official_source_dir": "../../vendor/longmemeval",
   "request_timeout_s": 60,
   "max_concurrency": 4,
