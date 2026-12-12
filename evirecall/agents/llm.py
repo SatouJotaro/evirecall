@@ -84,6 +84,7 @@ class OpenAICompatibleConfig:
     max_tokens: int = 512
     temperature: float = 0.0
     pricing: DeclaredPricing | None = None
+    thinking: str | None = None  # None sends no field (provider default); "disabled" / "enabled" is explicit
 
     def __post_init__(self) -> None:
         parsed = urlsplit(require_text(self.endpoint, "endpoint"))
@@ -116,6 +117,12 @@ class OpenAICompatibleConfig:
             raise ContractError("max_tokens must be a positive integer")
         if isinstance(self.temperature, bool) or not isinstance(self.temperature, (int, float)) or not math.isfinite(self.temperature) or self.temperature < 0:
             raise ContractError("temperature must be finite and nonnegative")
+        if self.thinking not in (None, "disabled", "enabled"):
+            raise ContractError("thinking must be disabled, enabled, or unset")
+
+    def request_options(self) -> dict[str, Any]:
+        """Optional provider fields shared by every chat request."""
+        return {"thinking": {"type": self.thinking}} if self.thinking else {}
 
 
 def _optional_float_env(name: str) -> float | None:
@@ -178,6 +185,7 @@ def resolve_deepseek_config_from_env() -> OpenAICompatibleConfig:
         max_tokens=max_tokens,
         temperature=temperature,
         pricing=pricing,
+        thinking=os.environ.get("EVIRECALL_LLM_THINKING", "").strip() or None,
     )
 
 
@@ -369,6 +377,7 @@ class DeepSeekAgent:
             ],
             "temperature": config.temperature,
             "max_tokens": config.max_tokens,
+            **config.request_options(),
         }
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         request_sha256 = hashlib.sha256(encoded).hexdigest()

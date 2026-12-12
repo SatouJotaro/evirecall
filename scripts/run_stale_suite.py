@@ -20,7 +20,10 @@ import sys
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
-ENV_PATHS = (REPO_ROOT / ".env", REPO_ROOT.parents[1] / ".env")
+if str(REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT))
+
+from scripts.provider_env import cost_cap, currency, judge_provider, llm_key_env, load_env, write_snapshot
 
 CORE_CONDITIONS: list[dict[str, str]] = [
     {"name": "recent-history", "agent": "evirecall.agents.llm:make_deepseek_agent",
@@ -43,35 +46,6 @@ JEV_CONDITION = {
     "agent": "evirecall.agents.smurfs:make_smurfs_jev_agent",
     "memory": "evirecall.memory.tiered:make_evirecall_memory",
 }
-
-PRICING_ENV = {
-    "EVIRECALL_INPUT_USD_PER_M": "0.28",
-    "EVIRECALL_OUTPUT_USD_PER_M": "0.42",
-    "EVIRECALL_CACHE_HIT_USD_PER_M": "0.028",
-    "EVIRECALL_PRICING_SOURCE": "deepseek-api-docs-declared-2026",
-}
-
-
-def load_env(base: dict[str, str]) -> dict[str, str]:
-    env = dict(base)
-    for path in ENV_PATHS:
-        if not path.is_file():
-            continue
-        for line in path.read_text(encoding="utf-8").splitlines():
-            s = line.strip()
-            if not s or s.startswith("#") or "=" not in s:
-                continue
-            k, v = s.split("=", 1)
-            v = v.strip()
-            if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
-                v = v[1:-1]
-            if v:
-                env.setdefault(k.strip(), v)
-    env["PYTHONUTF8"] = "1"
-    for k, v in PRICING_ENV.items():
-        env.setdefault(k, v)
-    return env
-
 
 def run_cli(args: list[str], env: dict[str, str]) -> str:
     proc = subprocess.run(
@@ -97,6 +71,7 @@ def write_configs(
     n_scenarios: int,
     budget: dict[str, int],
     max_concurrency: int,
+    env: dict[str, str],
 ) -> tuple[dict[str, Path], Path]:
     config_dir.mkdir(parents=True, exist_ok=True)
     rel_tasks = os.path.relpath(tasks_dir / "public" / "tasks.jsonl", config_dir).replace(os.sep, "/")
@@ -116,7 +91,7 @@ def write_configs(
                 "max_events_per_episode": 1000,
                 "max_attempts": 2,
                 "retry_backoff_s": 1.0,
-                "max_cost_usd": round(max(0.5, 0.015 * n_tasks), 2),
+                "max_cost_usd": cost_cap(env, max(0.5, 0.015 * n_tasks)),
             },
             "repetition": 1,
             "history_mode": "independent",
@@ -127,18 +102,10 @@ def write_configs(
         paths[cond["name"]] = path
 
     judge_cfg = {
-        "endpoint": "https://api.deepseek.com/v1/chat/completions",
-        "api_key_env": "DEEPSEEK_API_KEY",
-        "model": "deepseek-chat",
+        **judge_provider(env),
         "official_source_dir": rel_vendor,
         "request_timeout_s": 60,
         "max_concurrency": max_concurrency,
-        "pricing": {
-            "source": PRICING_ENV["EVIRECALL_PRICING_SOURCE"],
-            "input_usd_per_million": 0.28,
-            "output_usd_per_million": 0.42,
-            "cache_hit_usd_per_million": 0.028,
-        },
         "limits": {
             "episode_timeout_s": 90,
             "run_timeout_s": max(900, 30 * n_scenarios),
@@ -146,10 +113,10 @@ def write_configs(
             "max_events_per_episode": 1000,
             "max_attempts": 2,
             "retry_backoff_s": 1.0,
-            "max_cost_usd": round(max(0.2, 0.01 * n_scenarios), 2),
+            "max_cost_usd": cost_cap(env, max(0.2, 0.01 * n_scenarios)),
         },
     }
-    judge_path = config_dir / "judge-stale-deepseek.json"
+    judge_path = config_dir / "judge-stale.json"
     judge_path.write_text(json.dumps(judge_cfg, indent=2) + "\n", encoding="utf-8")
     return paths, judge_path
 
@@ -165,7 +132,7 @@ def _mcnemar_exact(a: list[int], b: list[int]) -> dict[str, Any]:
     return {"wins": win, "losses": loss, "p_value": min(1.0, 2 * tail)}
 
 
-def summarize(conditions: list[dict[str, str]], runs_dir: Path, title: str) -> dict[str, Any]:
+def summarize(conditions: list[dict[str, str]], runs_dir: Path, title: str, currency_code: str = "USD") -> dict[str, Any]:
     rows: list[dict[str, Any]] = []
     probe_vecs: dict[str, list[int]] = {}
 
@@ -233,19 +200,19 @@ def summarize(conditions: list[dict[str, str]], runs_dir: Path, title: str) -> d
                 if base in probe_vecs and base != target and len(probe_vecs[base]) == len(probe_vecs[target]):
                     mcnemar[target][base] = _mcnemar_exact(probe_vecs[target], probe_vecs[base])
 
-    report = {"title": title, "conditions": rows, "mcnemar_probes": mcnemar}
+    report = {"title": title, "currency": currency_code, "conditions": rows, "mcnemar_probes": mcnemar}
     (runs_dir / "comparison.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
     pct = lambda x: f"{100 * x:.1f}%" if x is not None else "N/A"
     lines = [
         f"# {title}",
         "",
-        "| Condition | Probe Acc | Dim1 (Res) | Dim2 (Prem) | Dim3 (Pol) | All-3 | T1 | T2 | Rec(Both) | Reqs | Billed $ | Uncached $ | Wall (s) |",
+        f"| Condition | Probe Acc | Dim1 (Res) | Dim2 (Prem) | Dim3 (Pol) | All-3 | T1 | T2 | Rec(Both) | Reqs | Billed {currency_code} | Uncached {currency_code} | Wall (s) |",
         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for r in rows:
-        bc = f"${r['exec_cost_usd']:.4f}" if r["exec_cost_usd"] is not None else "n/a"
-        uc = f"${r['exec_uncached_cost_usd']:.4f}" if r.get("exec_uncached_cost_usd") is not None else "n/a"
+        bc = f"{r['exec_cost_usd']:.4f}" if r["exec_cost_usd"] is not None else "n/a"
+        uc = f"{r['exec_uncached_cost_usd']:.4f}" if r.get("exec_uncached_cost_usd") is not None else "n/a"
         lines.append(
             f"| `{r['condition']}` | {pct(r['overall_probe_acc'])} | {pct(r['dim1_acc'])} | "
             f"{pct(r['dim2_acc'])} | {pct(r['dim3_acc'])} | {pct(r['all3_pass_rate'])} | "
@@ -295,13 +262,13 @@ def main() -> None:
     title = f"STALE Stratified Evaluation ({n_scenarios} scenarios = {n_tasks} probes, T1/T2, budget {args.max_items} items / {args.max_characters} chars)"
 
     if args.summarize_only:
-        summarize(all_conds, runs_dir, title)
+        summarize(all_conds, runs_dir, title, currency(load_env(os.environ)))
         print((runs_dir / "comparison.md").read_text(encoding="utf-8"))
         return
 
     env = load_env(os.environ)
     budget = {"max_items": args.max_items, "max_characters": args.max_characters}
-    run_cfgs, judge_cfg = write_configs(conditions, tasks_dir, config_dir, n_tasks, n_scenarios, budget, args.max_concurrency)
+    run_cfgs, judge_cfg = write_configs(conditions, tasks_dir, config_dir, n_tasks, n_scenarios, budget, args.max_concurrency, env)
     for cond in conditions:
         print(f"=== [stale:{cond['name']}] preflight ===", flush=True)
         run_cli(["preflight", "--config", str(run_cfgs[cond["name"]])], env)
@@ -309,9 +276,9 @@ def main() -> None:
         print(f"Offline STALE preflight OK: {len(conditions)} conditions, {n_scenarios} scenarios ({n_tasks} probes)")
         return
 
-    if not env.get("DEEPSEEK_API_KEY"):
-        raise SystemExit("DEEPSEEK_API_KEY missing")
-    runs_dir.mkdir(parents=True, exist_ok=True)
+    if not env.get(llm_key_env(env)):
+        raise SystemExit(f"{llm_key_env(env)} missing")
+    write_snapshot(env, runs_dir)
     failures: list[str] = []
     for cond in conditions:
         name = cond["name"]
@@ -335,7 +302,7 @@ def main() -> None:
             failures.append(name)
             print(f"!!! [stale:{name}] failed:\n{exc}", flush=True)
 
-    summarize(all_conds, runs_dir, title)
+    summarize(all_conds, runs_dir, title, currency(env))
     print("\n" + (runs_dir / "comparison.md").read_text(encoding="utf-8"), flush=True)
     if failures:
         raise SystemExit(f"Failed conditions: {failures}")

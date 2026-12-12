@@ -63,7 +63,7 @@ def _configuration(config_path):
     path = Path(config_path).resolve()
     config = json.loads(path.read_text(encoding='utf-8-sig'))
     check_fields(config, {'endpoint', 'model', 'official_source_dir', 'request_timeout_s', 'limits'},
-                 {'api_key_env', 'pricing', 'max_concurrency'})
+                 {'api_key_env', 'pricing', 'max_concurrency', 'thinking'})
     endpoint = require_text(config['endpoint'], 'endpoint')
     parsed = urlsplit(endpoint)
     try:
@@ -77,6 +77,8 @@ def _configuration(config_path):
     if parsed.scheme == 'http' and not local:
         raise ContractError('HTTP is permitted only for literal loopback offline services')
     require_text(config['model'], 'model')
+    if config.get('thinking') not in (None, 'disabled', 'enabled'):
+        raise ContractError('thinking must be disabled, enabled, or absent')
     _finite(config['request_timeout_s'], 'request_timeout_s', positive=True)
     check_fields(config['limits'], {'max_calls', 'max_attempts', 'max_cost_usd'},
                  {field.name for field in fields(ExecutionLimits)})
@@ -220,6 +222,9 @@ class JudgeFactory:
         directory = Path(self.evaluator_dir)
         payload = dict(model=self.config['model'], messages=[dict(role='user', content=task.query)],
                        n=1, temperature=0, max_tokens=10)
+        if self.config.get('thinking'):
+            # The official 10-token limit leaves no room for hidden reasoning tokens.
+            payload['thinking'] = {'type': self.config['thinking']}
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
         request_id = uuid4().hex
         raw = directory / 'judge' / 'raw'; raw.mkdir(parents=True, exist_ok=True)

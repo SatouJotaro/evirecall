@@ -1,0 +1,242 @@
+% EviRecall final report -- working draft (2026-12-11).
+% Paste the body into the course Overleaf template before submission (max 6 pages of main text).
+% Red \todo{} marks are placeholders that depend on the held-out run or on teammates' sections.
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage[numbers,sort&compress]{natbib}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\newcommand{\sys}{\textsc{EviRecall}}
+
+\title{\sys: Evidence-Aware Shared Memory for Long-Horizon Multi-Agent Tasks}
+\author{Bijun Zeng \and Chengyu Tang \and Xiaochen Bai\\
+\small CSC5051/CSC6052/MDS5110 Natural Language Processing, Fall 2026\\
+\small \url{https://github.com/SatouJotaro/evirecall}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multi-agent systems can retrieve a correctly sourced memory and still act on it after the
+constraint behind it has changed. We study this stale-evidence failure in a Smurfs-style
+answer--planner--verifier pipeline and propose \sys{}, a shared memory that keeps immutable raw
+observations behind every summary, lets only authoritative writers supersede earlier conclusions,
+and recovers raw evidence within a fixed budget before a stale conclusion is reused. We evaluate
+on a frozen held-out subset of LongMemEval\_S (61 questions from 61 independent history groups),
+on a controlled cross-role update/no-update stress suite, and under three evidence budgets, with
+per-call request, token and cost accounting.
+\todo{one-sentence headline result from held-out-61, with CI}.
+On the stress suite \sys{} removes stale reuse (0/10 vs.\ 2/10 for BM25) while keeping all
+no-update controls correct; we also report a negative design lesson: heuristic write-time
+invalidation collapsed development accuracy from 40\% to 10\%.
+\end{abstract}
+
+\section{Introduction}
+Consider a travel-planning task in which the user lowers the hotel budget after an itinerary was
+saved. A planner recalls the old itinerary, an executor books it, and a verifier accepts the result
+because the agents agree. Every step cites a real source; the failure is that the source is no
+longer \emph{valid}. Retrieval-oriented memory benchmarks reward recalling the right record, but
+multi-agent pipelines additionally pass conclusions between roles, where repetition can masquerade
+as corroboration.
+
+We ask three questions. \textbf{RQ1}: does tiered, provenance-preserving memory improve answer
+accuracy over recent context and ordinary BM25 retrieval? \textbf{RQ2}: does authority-aware
+validity checking reduce stale reuse and cross-role propagation after an update, without disrupting
+unchanged tasks? \textbf{RQ3}: how do these effects depend on the evidence budget?
+
+Our contributions are: (i) \sys{}, an evidence-aware memory with authority-gated supersession and
+budgeted raw-evidence recovery, integrated with a multi-role Smurfs-style agent and an optional
+TypeSafe Jev sufficiency/staleness gate; (ii) a reproducible evaluation harness with grouped
+leakage-safe splits, explicit failure denominators, and per-call resource accounting; and
+(iii) an evaluation that separates memory effects from agent effects through agent-matched controls
+and pre-specified paired tests, together with the failure that motivated our final design.
+
+\section{Related Work}
+\textbf{Multi-agent backbones.} Smurfs~\cite{smurfs2025} exposes explicit decomposition, execution,
+answering and verification roles, which lets an error be traced from observation to reuse.
+Framework alternatives such as Deep Agents/LangGraph~\cite{deepagents2026} and
+Magentic-One~\cite{magentic2024} bundle their own state, which would confound a memory study.
+\textbf{Memory.} TierMem~\cite{tiermem2026} links compressed memory to raw evidence; its Jev
+implementation~\cite{jev2026} uses a hosted judgment service. A-MEM~\cite{amem2025} and
+Mem0~\cite{mem02025} organise and update memories; Governed Shared Memory~\cite{governed2026} and
+CUP-Mem in STALE~\cite{stale2026} already use provenance and supersession. Our contribution is
+therefore not provenance itself but a controlled study of validity at role handoffs.
+\textbf{Evaluation.} LongMemEval~\cite{longmemeval2025} tests extraction, multi-session and temporal
+reasoning, knowledge updates and abstention; STALE~\cite{stale2026} targets implicit conflicts;
+MemoryArena~\cite{memoryarena2026} and MAST~\cite{mast2025} address multi-session action and agent
+failure taxonomies.
+
+\section{Method}
+\todo{Xiaochen: expand and tighten; keep consistent with \texttt{evirecall/memory/tiered.py}.}
+
+\textbf{Provenance tiers.} Every observation is stored immutably in SQLite with an FTS5 index
+(source ID, writer role, time). Consecutive turns of a session are grouped into short summaries that
+record their supporting source IDs; summaries are never trusted without a path back to raw text.
+
+\textbf{Authority-gated validity.} Only user, environment, system and tool writers are
+authoritative. An explicit authoritative update creates a \emph{current} summary and marks earlier
+summaries with overlapping content as \emph{superseded} or \emph{uncertain}, without deleting them.
+Another agent repeating a claim never acquires authority and cannot supersede anything. An earlier
+version that also invalidated on update-like cue words during ordinary turns was abandoned
+(\S\ref{sec:lessons}).
+
+\textbf{Query-scoped recovery and fusion.} Retrieval anchors on query-relevant BM25 raw hits,
+promotes superseding records, demotes superseded ones, fuses sources of the top non-superseded
+summaries across sessions, and adds same-session neighbouring turns, all inside a fixed budget of
+items and characters.
+
+\textbf{Agent.} The Smurfs-style agent answers from the evidence packet, may issue at most one
+bounded DeepSearch expansion, and invokes a verifier when the packet contains superseded/uncertain
+evidence (optionally gated by Jev probabilities); the verifier can trigger raw-evidence recovery.
+Every physical model or Jev request goes through one accounting call.
+
+\section{Experimental Setup}
+\label{sec:setup}
+\textbf{Data and leakage-safe split.} We use the cleaned LongMemEval\_S release (500 questions,
+official revision \texttt{98d7416}, SHA-256 verified; 246{,}750 observations). Questions sharing a
+full history, a protected evidence session or a question family are connected into one protected
+group (122 groups). A seeded grouped split assigns 10 development units (327 questions, dominated by
+one 314-question component), 102 test questions in 61 groups, and 71 unused questions; history,
+protected evidence and question families never cross splits, while 2{,}222 filler sessions are
+shared and disclosed. All development, including every method revision, used \emph{pilot-10}: one
+seeded question from each development unit. The final comparison uses \emph{held-out-61}: one seeded
+question from each of the 61 test groups, so questions are independent units (15 knowledge-update,
+12 multi-session, 10 single-session-user, 10 single-session-assistant, 9 temporal-reasoning,
+5 single-session-preference). No method was run on test questions before the configuration was
+frozen.
+
+\textbf{Conditions.} Baselines are recent history and BM25 over identical raw turns with a
+single-call answer agent. Because \sys{} uses the multi-role agent, we add agent-matched controls
+(BM25 and the tiered summary memory with the same Smurfs agent), so that
+\sys{}~vs.~BM25+Smurfs isolates the memory effect. Ablations remove raw-evidence recovery, remove
+validity signals while keeping the retrieval pipeline (\emph{validity-only-off}), and the original
+ablation that removes validity together with summary fusion. An optional variant adds the Jev gate.
+
+\textbf{Models, judge and budget.} All answer roles call the DeepSeek API with the same requested
+model (\texttt{deepseek-chat}); the provider reported \texttt{deepseek-flash} as the actual model, and
+both are logged. Correctness is judged with the official LongMemEval prompt and label rules but
+with DeepSeek instead of \texttt{gpt-4o-2024-08-06}, so scores are a protocol variant and not
+official LongMemEval numbers. The evidence budget is 8 items / 8{,}000 characters unless stated.
+
+\textbf{Accounting and failure handling.} The runner executes each condition from one configuration
+snapshot (git commit, factories, data hashes), runs groups in isolated stores, and writes one
+ledger record per physical request with requested/actual model, tokens, latency and declared-price
+cost; Jev requests use TypeSafe's declared input price; unknown usage is never treated as zero cost.
+Timeouts, crashes and unjudged predictions remain in the denominator as incorrect.
+
+\textbf{Pre-specified analysis.} We report accuracy with percentile-bootstrap 95\% CIs over
+questions, and paired differences with bootstrap CIs and two-sided exact McNemar tests. The primary
+comparison is \sys{} vs.\ BM25+Smurfs; the secondary is \sys{} vs.\ BM25. We call a difference
+significant only if the paired CI excludes zero and $p<0.05$; otherwise we report the estimate as
+not detected at $n=61$.
+
+\section{Results}
+\subsection{Held-out comparison (RQ1)}
+\begin{table}[t]
+\centering\small
+\IfFileExists{../../runs/heldout61/comparison.tex}{\input{../../runs/heldout61/comparison.tex}}{%
+\todo{run \texttt{scripts/run\_heldout\_suite.py}; table is generated as runs/heldout61/comparison.tex}}
+\caption{Held-out-61 LongMemEval\_S (judge protocol variant). $\Delta$: paired accuracy difference
+in points vs.\ BM25 with the same Smurfs agent; p: exact McNemar. Req./q and \$/q exclude judging.}
+\label{tab:heldout}
+\end{table}
+\todo{describe Table~\ref{tab:heldout}: memory effect (vs BM25+S), agent effect (BM25+S vs BM25),
+per-type pattern (knowledge-update, multi-session), ablations, Jev; state non-significant results
+plainly.}
+
+\subsection{Development pilot and design lesson}
+\label{sec:lessons}
+On pilot-10, the first version of \sys{} scored 1/10 while BM25 scored 4/10 and the ablation
+without validity recovered to 4/10. Write-time invalidation fired on frequent cue words
+(\emph{new}, \emph{now}, \emph{actually}) in ordinary turns of 500-turn histories, so dozens of
+irrelevant turns superseded relevant summaries and consumed the 8-item budget. Restricting
+supersession to explicit authoritative updates and anchoring retrieval on query-relevant hits raised
+pilot-10 accuracy to 5/10, and later fusion and DeepSearch revisions reached 6/10 (7/10 with Jev).
+Because all revisions were selected on the same ten questions and differ by one or two answers, we
+treat these numbers as development history, not evidence of improvement; this is why the final
+comparison is held out.
+
+\subsection{Controlled cross-role stress suite (RQ2)}
+\begin{table}[t]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Condition & Recov. & Ctrl & Stale$\downarrow$ & Prop.$\downarrow$\\
+\midrule
+Recent history & 0/10 & 10/10 & 10/10 & 10/10\\
+BM25 & 8/10 & 10/10 & 2/10 & 2/10\\
+Tiered summary & 8/10 & 10/10 & 2/10 & 2/10\\
+\sys{} & 10/10 & 10/10 & 0/10 & 0/10\\
+\quad $-$validity & 8/10 & 10/10 & 2/10 & 2/10\\
+\quad $-$recovery & 10/10 & 10/10 & 0/10 & 0/10\\
+\bottomrule
+\end{tabular}
+\caption{Ten update/no-update pairs (20 episodes, budget 2 items / 600 chars). Recov.: correct
+after update; Ctrl: no-update control correct; Stale: stale answer used; Prop.: stale value
+propagated through a non-authoritative role. Deterministic scorer.}
+\label{tab:stress}
+\end{table}
+Table~\ref{tab:stress} shows that validity is what removes stale reuse: BM25 and the ablation
+without validity both follow the stale planner/executor notes in 2 of 10 pairs, while \sys{} and
+its recovery ablation follow the authoritative update in all ten and never disturb an unchanged
+control. Recovery is not needed here because the superseding update fits in the budget. The suite
+was written by the method's authors and its update/role labels are exploited only by \sys{}, so it
+demonstrates that the mechanism works as designed rather than benchmarking it.
+
+\subsection{Evidence budget (RQ3)}
+On pilot-10 with budgets of 2/4/8 items, BM25 scored 4/5/4 out of 10 and \sys{} 4/4/5, using
+1.0 vs.\ 1.2--1.8 requests per question. The non-monotone BM25 curve is consistent with distractor
+dilution at larger budgets, but differences of one question on development data do not support a
+budget claim. \todo{if affordable, repeat budgets 2/4/8 on held-out-61 for BM25+S and \sys{}.}
+
+\subsection{Efficiency}
+\todo{Chengyu: fill from held-out ledgers: requests/question, input/output tokens, \$ per correct
+answer, p50/p95 episode latency, verifier/DeepSearch trigger rates.}
+Two systems observations already hold. First, storage I/O can dominate end-to-end latency: with
+per-row commits, ingesting one 537-turn history took 93.5\,s against 1.0\,s of API time; WAL with
+deferred commits reduced ingestion plus retrieval to 67.5\,ms. Second, cost tracks the number of
+role calls rather than retrieval: on pilot-10 \sys{} used 1.8 requests and about 1.8$\times$ the
+input tokens of BM25 per question, and the Jev variant 4.2 requests, although Jev's lower declared
+price reduced its total cost.
+
+\section{Limitations}
+The judge is a DeepSeek protocol variant, and the provider-reported actual model differs from the
+requested alias. Held-out-61 detects only large paired differences; we ran a single repetition.
+LongMemEval contains no explicit update events, so on it \sys{}'s validity component can act only
+through recency labels and verifier triggering; explicit supersession is exercised only by the
+author-built stress suite. STALE, MemoryArena and a CUP-Mem comparison were planned but not
+completed \todo{update if Bijun's deliverables land}. Raw ledgers of the development runs are not in
+the repository; held-out ledgers are \todo{archived where}. Costs use declared prices, not provider
+bills.
+
+\section{Conclusion}
+\todo{after held-out results.}
+
+\section*{Reproducibility}
+Code, configurations and result summaries are at the repository above. Data preparation verifies
+the official LongMemEval revision and every derived file by SHA-256; the held-out subset is rebuilt
+with \texttt{prepare-pilot --part test --max-questions 61 --seed 0}. All tables are recomputed from
+saved runs with \texttt{scripts/run\_heldout\_suite.py --summarize-only} without API calls.
+Environment: Python~3.12, standard library only; set \texttt{PYTHONUTF8=1} on Windows.
+
+\section*{Contribution Statement}
+\todo{agree among all three; draft:} Xiaochen Bai implemented the memory baselines, \sys{}, the
+Smurfs-style agent, the Jev client, the stress suite and the development experiments.
+Chengyu Tang built the evaluation harness (grouped splits, runner, ledger, judge integration and
+offline recomputation), reviewed and integrated the backends, designed the held-out protocol with
+agent-matched controls and paired tests, and ran the held-out and efficiency analysis.
+Bijun Zeng \todo{STALE/MemoryArena/error analysis contribution}. All authors wrote the report.
+
+\section*{Generative AI Use Statement}
+\todo{state honestly which assistants were used for code, analysis and writing, and that all
+results were produced by the code in the repository and checked by the authors.}
+
+\bibliographystyle{plainnat}
+\bibliography{../references}
+\end{document}

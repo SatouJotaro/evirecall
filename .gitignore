@@ -23,3 +23,12 @@ build/
 dist/
 .pytest_cache/
 .coverage
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out
+docs/report/*.bbl
+docs/report/*.blg
+docs/report/*.fls
+docs/report/*.fdb_latexmk
+docs/report/build.log
+docs/report/report.pdf

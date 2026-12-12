@@ -1,5 +1,5 @@
 """Formal v4 controlled experiment suite for EviRecall:
-1. Held-out LongMemEval test split (N=102) across 8 conditions + DeepSeek judge + WP2 error analysis.
+1. Held-out LongMemEval test split (N=102) across 10 conditions + official-prompt judge + WP2 error analysis.
 2. Independent Qwen judge cross-validation + Cohen's kappa agreement on test-102.
 3. Upgraded 40-task Cross-Role Stress Suite v2 (explicit-short, long-update-truncation, implicit-conflict).
 4. RQ3 budget sensitivity (4k / 8k / 16k chars) & runner concurrency scaling (1 / 2 / 4 workers).
@@ -22,8 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from evirecall.evaluation.errors import analyze_longmemeval_run, judge_agreement
-
-NLP_ENV_PATH = REPO_ROOT.parents[1] / ".env"
+from scripts.provider_env import cost_cap, judge_provider, load_env, write_snapshot
 
 TEST102_TASKS = REPO_ROOT / "data" / "processed" / "longmemeval-s-split" / "test" / "tasks.jsonl"
 TEST102_REFS = REPO_ROOT / "data" / "processed" / "longmemeval-s-split" / "evaluator" / "test" / "references.jsonl"
@@ -38,6 +37,11 @@ CONDITIONS: list[dict[str, str]] = [
     {
         "name": "bm25",
         "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+        "memory_backend": "evirecall.memory.baselines:make_bm25_memory",
+    },
+    {
+        "name": "bm25-smurfs",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
         "memory_backend": "evirecall.memory.baselines:make_bm25_memory",
     },
     {
@@ -61,6 +65,11 @@ CONDITIONS: list[dict[str, str]] = [
         "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
     },
     {
+        "name": "evirecall-validity-only-off",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
+        "memory_backend": "evirecall.memory.tiered:make_evirecall_validity_only_off_memory",
+    },
+    {
         "name": "evirecall-no-validity",
         "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
         "memory_backend": "evirecall.memory.tiered:make_evirecall_no_validity_memory",
@@ -82,23 +91,7 @@ STRESS_EXTRA_CONDITIONS: list[dict[str, str]] = [
 
 
 def load_env_into(base_env: dict[str, str]) -> dict[str, str]:
-    env = dict(base_env)
-    if NLP_ENV_PATH.is_file():
-        for line in NLP_ENV_PATH.read_text(encoding="utf-8").split("\n"):
-            s = line.strip()
-            if not s or s.startswith("#") or "=" not in s:
-                continue
-            k, v = s.split("=", 1)
-            k, v = k.strip(), v.strip()
-            if len(v) >= 2 and v[0] == v[-1] and v[0] in ("'", '"'):
-                v = v[1:-1]
-            env.setdefault(k, v)
-    env["PYTHONUTF8"] = "1"
-    env.setdefault("EVIRECALL_INPUT_USD_PER_M", "0.28")
-    env.setdefault("EVIRECALL_OUTPUT_USD_PER_M", "0.42")
-    env.setdefault("EVIRECALL_CACHE_HIT_USD_PER_M", "0.028")
-    env.setdefault("EVIRECALL_PRICING_SOURCE", "deepseek-api-docs-declared-2026")
-    return env
+    return load_env(base_env)
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
@@ -118,20 +111,12 @@ def _rel_from(base_dir: Path, target: Path) -> str:
     return os.path.relpath(target, start=base_dir).replace("\\", "/")
 
 
-def write_deepseek_judge_config(cfg_dir: Path, *, max_calls: int, max_cost_usd: float, max_concurrency: int) -> Path:
+def write_judge_config(cfg_dir: Path, env: dict[str, str], *, max_calls: int, max_cost_usd: float, max_concurrency: int) -> Path:
     judge_cfg = {
-        "endpoint": "https://api.deepseek.com/v1/chat/completions",
-        "api_key_env": "DEEPSEEK_API_KEY",
-        "model": "deepseek-chat",
+        **judge_provider(env),
         "official_source_dir": _rel_from(cfg_dir, REPO_ROOT / "vendor" / "longmemeval"),
         "request_timeout_s": 60,
         "max_concurrency": max_concurrency,
-        "pricing": {
-            "source": "deepseek-api-docs-declared-2026",
-            "input_usd_per_million": 0.28,
-            "output_usd_per_million": 0.42,
-            "cache_hit_usd_per_million": 0.028,
-        },
         "limits": {
             "episode_timeout_s": 90,
             "run_timeout_s": 3600,
@@ -139,10 +124,10 @@ def write_deepseek_judge_config(cfg_dir: Path, *, max_calls: int, max_cost_usd: 
             "max_events_per_episode": 1000,
             "max_attempts": 2,
             "retry_backoff_s": 1.0,
-            "max_cost_usd": max_cost_usd,
+            "max_cost_usd": cost_cap(env, max_cost_usd),
         },
     }
-    path = cfg_dir / "judge-deepseek.json"
+    path = cfg_dir / "judge.json"
     path.write_text(json.dumps(judge_cfg, indent=2) + "\n", encoding="utf-8")
     return path
 
@@ -190,10 +175,10 @@ def run_test102_suite(
     cfg_dir = REPO_ROOT / "configs" / out_tag
     runs_dir = REPO_ROOT / "runs" / out_tag
     cfg_dir.mkdir(parents=True, exist_ok=True)
-    runs_dir.mkdir(parents=True, exist_ok=True)
+    write_snapshot(env, runs_dir)
 
-    judge_cfg_path = write_deepseek_judge_config(
-        cfg_dir, max_calls=250, max_cost_usd=2.0, max_concurrency=max_concurrency
+    judge_cfg_path = write_judge_config(
+        cfg_dir, env, max_calls=250, max_cost_usd=2.0, max_concurrency=max_concurrency
     )
     conds = [c for c in CONDITIONS if not selected or c["name"] in selected]
 
@@ -213,7 +198,7 @@ def run_test102_suite(
                 "max_events_per_episode": 2000,
                 "max_attempts": 2,
                 "retry_backoff_s": 1.5,
-                "max_cost_usd": 3.0,
+                "max_cost_usd": cost_cap(env, 3.0),
             },
             "repetition": 1,
             "history_mode": "independent",
@@ -243,7 +228,7 @@ def run_test102_suite(
 
         if not (judge_dir / "summary.json").is_file():
             t0 = time.monotonic()
-            print(f"[test102] Judging {name} with DeepSeek...", flush=True)
+            print(f"[test102] Judging {name} ...", flush=True)
             run_cli([
                 "judge-longmemeval",
                 str(exp_dir),
@@ -252,7 +237,7 @@ def run_test102_suite(
             ], env)
             print(f"[test102] Judged {name} in {time.monotonic() - t0:.1f}s", flush=True)
         else:
-            print(f"[test102] Skipping existing DeepSeek judge for {name}", flush=True)
+            print(f"[test102] Skipping existing judge for {name}", flush=True)
 
     return summarize_test102(runs_dir)
 
@@ -393,15 +378,16 @@ def run_stress_v2_suite(
     *,
     selected: list[str] | None = None,
     max_concurrency: int = 4,
+    out_tag: str = "stress-v2",
 ) -> dict[str, Any]:
     from scripts.build_cross_role_stress import build_suite, score_run
 
     stress_dir = REPO_ROOT / "data" / "processed" / "stress-cross-role-v2"
     tasks_path, labels_path = build_suite(stress_dir)
-    cfg_dir = REPO_ROOT / "configs" / "stress-v2"
-    runs_dir = REPO_ROOT / "runs" / "stress-v2"
+    cfg_dir = REPO_ROOT / "configs" / out_tag
+    runs_dir = REPO_ROOT / "runs" / out_tag
     cfg_dir.mkdir(parents=True, exist_ok=True)
-    runs_dir.mkdir(parents=True, exist_ok=True)
+    write_snapshot(env, runs_dir)
 
     all_conds = CONDITIONS + STRESS_EXTRA_CONDITIONS
     conds = [c for c in all_conds if not selected or c["name"] in selected]
@@ -423,7 +409,7 @@ def run_stress_v2_suite(
                 "max_events_per_episode": 500,
                 "max_attempts": 2,
                 "retry_backoff_s": 1.0,
-                "max_cost_usd": 1.5,
+                "max_cost_usd": cost_cap(env, 1.5),
             },
             "repetition": 1,
             "history_mode": "independent",
@@ -451,15 +437,15 @@ def run_stress_v2_suite(
     return out
 
 
-def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str, Any]:
+def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4, out_tag: str = "rq3-v4") -> dict[str, Any]:
     """RQ3a: Budget sweep (4000 / 8000 / 16000 chars) on a fixed 24-question stratified subset of test.
     RQ3b: Runner concurrency scaling (max_concurrency = 1, 2, 4) on 12 tasks from dev."""
     rq3_data_dir = REPO_ROOT / "data" / "processed" / "rq3-v4"
     rq3_data_dir.mkdir(parents=True, exist_ok=True)
-    cfg_dir = REPO_ROOT / "configs" / "rq3-v4"
-    runs_dir = REPO_ROOT / "runs" / "rq3-v4"
+    cfg_dir = REPO_ROOT / "configs" / out_tag
+    runs_dir = REPO_ROOT / "runs" / out_tag
     cfg_dir.mkdir(parents=True, exist_ok=True)
-    runs_dir.mkdir(parents=True, exist_ok=True)
+    write_snapshot(env, runs_dir)
 
     # Build deterministic 24-question stratified subset of test (4 per category)
     all_tasks = {r["task_id"]: r for r in read_jsonl(TEST102_TASKS)}
@@ -477,8 +463,8 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str,
     rq3_tasks_path.write_text("\n".join(json.dumps(t, ensure_ascii=False) for t in chosen_tasks) + "\n", encoding="utf-8")
     rq3_refs_path.write_text("\n".join(json.dumps(r, ensure_ascii=False) for r in chosen_refs) + "\n", encoding="utf-8")
 
-    judge_cfg_path = write_deepseek_judge_config(
-        cfg_dir, max_calls=100, max_cost_usd=0.8, max_concurrency=max_concurrency
+    judge_cfg_path = write_judge_config(
+        cfg_dir, env, max_calls=100, max_cost_usd=0.8, max_concurrency=max_concurrency
     )
 
     budget_rows: list[dict[str, Any]] = []
@@ -500,7 +486,7 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str,
                     "max_events_per_episode": 2000,
                     "max_attempts": 2,
                     "retry_backoff_s": 1.0,
-                    "max_cost_usd": 1.2,
+                    "max_cost_usd": cost_cap(env, 1.2),
                 },
                 "repetition": 1,
                 "history_mode": "independent",
@@ -554,7 +540,7 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4) -> dict[str,
                 "max_events_per_episode": 2000,
                 "max_attempts": 2,
                 "retry_backoff_s": 1.0,
-                "max_cost_usd": 0.5,
+                "max_cost_usd": cost_cap(env, 0.5),
             },
             "repetition": 1,
             "history_mode": "independent",
@@ -591,20 +577,21 @@ def main() -> None:
     )
     parser.add_argument("--conditions", nargs="*", default=None)
     parser.add_argument("--concurrency", type=int, default=4)
-    parser.add_argument("--tag", default="test102-v4")
+    parser.add_argument("--tag", help="configs/<tag> and runs/<tag>; default: the archived suite name")
     args = parser.parse_args()
 
+    tag = args.tag or {"stress": "stress-v2", "rq3": "rq3-v4"}.get(args.suite, "test102-v4")
     env = load_env_into(os.environ)
     if args.suite == "test102":
-        run_test102_suite(env, selected=args.conditions, max_concurrency=args.concurrency, out_tag=args.tag)
+        run_test102_suite(env, selected=args.conditions, max_concurrency=args.concurrency, out_tag=tag)
     elif args.suite == "qwen-judge":
-        run_qwen_cross_validation(env, selected=args.conditions, max_concurrency=args.concurrency, out_tag=args.tag)
+        run_qwen_cross_validation(env, selected=args.conditions, max_concurrency=args.concurrency, out_tag=tag)
     elif args.suite == "stress":
-        run_stress_v2_suite(env, selected=args.conditions, max_concurrency=args.concurrency)
+        run_stress_v2_suite(env, selected=args.conditions, max_concurrency=args.concurrency, out_tag=tag)
     elif args.suite == "rq3":
-        run_rq3_suite(env, max_concurrency=args.concurrency)
+        run_rq3_suite(env, max_concurrency=args.concurrency, out_tag=tag)
     elif args.suite == "summarize-test102":
-        summarize_test102(REPO_ROOT / "runs" / args.tag)
+        summarize_test102(REPO_ROOT / "runs" / tag)
 
 
 if __name__ == "__main__":

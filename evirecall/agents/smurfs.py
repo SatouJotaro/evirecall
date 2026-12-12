@@ -250,6 +250,7 @@ class SmurfsEvidenceAgent:
             ],
             "temperature": config.temperature,
             "max_tokens": max_tokens or config.max_tokens,
+            **config.request_options(),
         }
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         request_sha256 = hashlib.sha256(encoded).hexdigest()

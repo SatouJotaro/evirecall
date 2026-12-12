@@ -7,6 +7,7 @@ DeepSeek official-prompt judge.
 
 from __future__ import annotations
 
+import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import os
@@ -85,8 +86,11 @@ def judge_one(
 
 
 def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--tag", default="test102-v4", help="suite under runs/ to cross-judge")
+    args = ap.parse_args()
     os.environ.update(load_env_into(os.environ))
-    runs_dir = REPO_ROOT / "runs" / "test102-v4"
+    runs_dir = REPO_ROOT / "runs" / args.tag
     refs_list = read_jsonl(TEST102_REFS)
     refs_by_qid = {r["question_id"]: r for r in refs_list}
     jc = JevClient()
@@ -172,7 +176,7 @@ def main() -> None:
     pe = pa * pb + (1 - pa) * (1 - pb)
     pooled_kappa = (po - pe) / (1 - pe)
     out = {
-        "primary_judge": "deepseek-chat (actual: deepseek-flash)",
+        "primary_judge": os.environ.get("EVIRECALL_JUDGE_MODEL") or os.environ.get("EVIRECALL_LLM_MODEL") or "deepseek-chat (actual: deepseek-flash)",
         "secondary_judge": "typesafe/jev-1.14.0 (independent cross-provider)",
         "qwen_status": "QWEN_API_KEY in .env returned HTTP 401 invalid_api_key on both DashScope CN and INTL endpoints",
         "pooled": {

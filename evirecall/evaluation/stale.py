@@ -135,7 +135,7 @@ def _configuration(config_path: str | Path):
     check_fields(
         config,
         {"endpoint", "model", "official_source_dir", "request_timeout_s", "limits"},
-        {"api_key_env", "pricing", "max_concurrency"},
+        {"api_key_env", "pricing", "max_concurrency", "thinking"},
     )
     endpoint = require_text(config["endpoint"], "endpoint")
     parsed = urlsplit(endpoint)
@@ -153,6 +153,8 @@ def _configuration(config_path: str | Path):
     if parsed.scheme == "http" and not local:
         raise ContractError("HTTP is permitted only for literal loopback offline services")
     require_text(config["model"], "model")
+    if config.get("thinking") not in (None, "disabled", "enabled"):
+        raise ContractError("thinking must be disabled, enabled, or absent")
     _finite(config["request_timeout_s"], "request_timeout_s", positive=True)
     check_fields(
         config["limits"],
@@ -207,6 +209,8 @@ class StaleJudgeFactory:
             "max_tokens": 512,
             "response_format": {"type": "json_object"},
         }
+        if self.config.get("thinking"):
+            payload["thinking"] = {"type": self.config["thinking"]}
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         raw_dir = directory / "judge" / "raw"
         raw_dir.mkdir(parents=True, exist_ok=True)
