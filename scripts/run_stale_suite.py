@@ -87,8 +87,8 @@ def write_configs(
             "tasks": rel_tasks,
             "budget": budget,
             "limits": {
-                "episode_timeout_s": 300,
-                "run_timeout_s": max(1800, 30 * n_tasks),
+                "episode_timeout_s": 900,
+                "run_timeout_s": max(1800, 90 * n_tasks),
                 "max_calls": 8 * n_tasks,
                 "max_events_per_episode": 1000,
                 **retry_limits(env),
@@ -108,8 +108,8 @@ def write_configs(
         "request_timeout_s": 60,
         "max_concurrency": max_concurrency,
         "limits": {
-            "episode_timeout_s": 300,
-            "run_timeout_s": max(900, 30 * n_scenarios),
+            "episode_timeout_s": 900,
+            "run_timeout_s": max(1800, 90 * n_scenarios),
             "max_calls": 4 * n_scenarios,
             "max_events_per_episode": 1000,
             **retry_limits(env),
