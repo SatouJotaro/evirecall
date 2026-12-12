@@ -62,6 +62,39 @@ class ProviderEnvTests(unittest.TestCase):
             with self.assertRaises(ContractError):
                 resolve_deepseek_config_from_env()
 
+    def test_dropped_connection_is_retried_under_a_cost_cap(self):
+        from http.client import RemoteDisconnected
+        from evirecall.agents.llm import LLMRetriableError, _http_post_json
+        from evirecall.contracts import TaskInput
+        from evirecall.runner.accounting import CallLedger
+        from evirecall.runner.runtime import ExecutionLimits, ExecutionStopped, RuntimeContext
+
+        with patch("urllib.request.OpenerDirector.open", side_effect=RemoteDisconnected("closed")):
+            with self.assertRaises(LLMRetriableError):
+                _http_post_json("https://gateway.example/v1", b"{}", api_key=None, timeout_s=1)
+
+        def attempt(cap):
+            outcomes = iter([LLMRetriableError("drop"), {"ok": True}])
+
+            def request():
+                value = next(outcomes)
+                if isinstance(value, Exception):
+                    raise value
+                return value
+
+            with tempfile.TemporaryDirectory() as td:
+                ledger = CallLedger(Path(td) / "calls.jsonl", {"run_id": "r"})
+                limits = ExecutionLimits(max_attempts=2, retry_backoff_s=0.0, max_cost_usd=cap, unknown_call_cost_usd=0.1)
+                ctx = RuntimeContext(TaskInput("d", "t", "g", "s", "q", ()), lambda *a: None, lambda *a: None, {},
+                                     ledger, td, limits)
+                return ctx.call(request, role="answer", operation="o", phase="execution", provider="p", model="m",
+                                usage_fn=lambda _: {"input_tokens": 1, "output_tokens": 1, "cost_usd": 0.01},
+                                retry_on=(LLMRetriableError,))
+
+        self.assertEqual(attempt(1.0), {"ok": True})
+        with self.assertRaises(ExecutionStopped):  # the reserve still counts against the cap
+            attempt(0.05)
+
 
 if __name__ == "__main__":
     unittest.main()

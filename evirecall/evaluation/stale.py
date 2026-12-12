@@ -11,10 +11,10 @@ import hashlib
 import json
 import math
 import os
+from http.client import HTTPException
 from pathlib import Path
 import re
 import shutil
-import socket
 from typing import Any
 from urllib import error, request
 from urllib.parse import urlsplit
@@ -238,7 +238,7 @@ class StaleJudgeFactory:
                 if status == 429 or status >= 500:
                     raise JudgeRetriableError(f"http_{status}") from None
                 raise JudgeHTTPError(f"http_{status}") from None
-            except (error.URLError, TimeoutError, socket.timeout):
+            except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
                 raise JudgeRetriableError("network_or_timeout") from None
             saved = body.replace(secret.encode(), b"[REDACTED]") if secret else body
             resp_path = raw_dir / (uuid4().hex + ".response.json")

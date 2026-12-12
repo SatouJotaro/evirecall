@@ -241,12 +241,13 @@ def _run_concurrent_groups(groups, stores, output_dir, run_id, condition, repeti
         if merged_calls:
             slot_usage = aggregate_calls(merged_calls)
             total_requests += slot_usage['requests']
-            total_known_cost += slot_usage['known_cost_usd']
+            slot_cost = limits.capped_cost(slot_usage)
+            total_known_cost += slot_usage['known_cost_usd'] if slot_cost is None else slot_cost
             if total_requests >= limits.max_calls:
                 stop_reason = stop_reason or 'budget_exhausted'
             if limits.max_cost_usd is not None and (
                 total_known_cost >= limits.max_cost_usd
-                or (slot_usage['requests'] and slot_usage['cost_usd'] is None)
+                or slot_cost is None
             ):
                 stop_reason = stop_reason or 'budget_exhausted'
 

@@ -83,6 +83,11 @@ def cost_cap(env: dict[str, str], usd: float) -> float:
     return round(usd * usd_rate(env), 2)
 
 
+def retry_limits(env: dict[str, str]) -> dict[str, Any]:
+    """Limits for a flaky gateway: retry dropped calls and reserve a worst-case charge for each."""
+    return {"max_attempts": 4, "retry_backoff_s": 2.0, "unknown_call_cost_usd": cost_cap(env, 0.02)}
+
+
 def llm_key_env(env: dict[str, str]) -> str:
     return env.get("EVIRECALL_LLM_API_KEY_ENV") or "DEEPSEEK_API_KEY"
 

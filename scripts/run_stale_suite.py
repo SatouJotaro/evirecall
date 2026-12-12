@@ -23,7 +23,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.provider_env import cost_cap, currency, judge_provider, llm_key_env, load_env, write_snapshot
+from scripts.provider_env import (
+    cost_cap, currency, judge_provider, llm_key_env, load_env, retry_limits, write_snapshot,
+)
 
 CORE_CONDITIONS: list[dict[str, str]] = [
     {"name": "recent-history", "agent": "evirecall.agents.llm:make_deepseek_agent",
@@ -85,12 +87,11 @@ def write_configs(
             "tasks": rel_tasks,
             "budget": budget,
             "limits": {
-                "episode_timeout_s": 120,
+                "episode_timeout_s": 300,
                 "run_timeout_s": max(1800, 30 * n_tasks),
-                "max_calls": 6 * n_tasks,
+                "max_calls": 8 * n_tasks,
                 "max_events_per_episode": 1000,
-                "max_attempts": 2,
-                "retry_backoff_s": 1.0,
+                **retry_limits(env),
                 "max_cost_usd": cost_cap(env, max(0.5, 0.015 * n_tasks)),
             },
             "repetition": 1,
@@ -107,12 +108,11 @@ def write_configs(
         "request_timeout_s": 60,
         "max_concurrency": max_concurrency,
         "limits": {
-            "episode_timeout_s": 90,
+            "episode_timeout_s": 300,
             "run_timeout_s": max(900, 30 * n_scenarios),
-            "max_calls": 2 * n_scenarios,
+            "max_calls": 4 * n_scenarios,
             "max_events_per_episode": 1000,
-            "max_attempts": 2,
-            "retry_backoff_s": 1.0,
+            **retry_limits(env),
             "max_cost_usd": cost_cap(env, max(0.2, 0.01 * n_scenarios)),
         },
     }

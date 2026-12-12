@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+from http.client import HTTPException
 import json
 import math
 import os
 import re
-import socket
 from typing import Any, Callable
 from urllib import error, request
 from urllib.parse import urlsplit
@@ -297,7 +297,7 @@ def _http_post_json(
         if status == 429 or status >= 500:
             raise LLMRetriableError(f"http_{status}") from None
         raise LLMHTTPError(f"http_{status}") from None
-    except (error.URLError, TimeoutError, socket.timeout):
+    except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
         raise LLMRetriableError("network_or_timeout") from None
     try:
         parsed = json.loads(body)

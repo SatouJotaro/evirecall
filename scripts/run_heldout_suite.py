@@ -39,7 +39,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from scripts.provider_env import cost_cap, currency, judge_provider, llm_key_env, load_env, write_snapshot
+from scripts.provider_env import (
+    cost_cap, currency, judge_provider, llm_key_env, load_env, retry_limits, write_snapshot,
+)
 
 CORE_CONDITIONS: list[dict[str, str]] = [
     {"name": "recent-history", "agent": "evirecall.agents.llm:make_deepseek_agent",
@@ -79,13 +81,12 @@ def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget:
             "tasks": rel_tasks,
             "budget": budget,
             "limits": {
-                "episode_timeout_s": 180,
+                "episode_timeout_s": 300,
                 "run_timeout_s": max(1800, 90 * n),
                 # Smurfs uses up to ~5 calls/question (answer, deepsearch, verify, recovery, jev).
                 "max_calls": 8 * n,
                 "max_events_per_episode": 1000,
-                "max_attempts": 2,
-                "retry_backoff_s": 1.0,
+                **retry_limits(env),
                 # Cap in the pricing currency (prices are declared per run via EVIRECALL_* env).
                 "max_cost_usd": cost_cap(env, max(0.5, 0.03 * n)),
             },
@@ -101,8 +102,8 @@ def write_configs(conditions, tasks_dir: Path, config_dir: Path, n: int, budget:
         "official_source_dir": rel_vendor,
         "request_timeout_s": 45,
         "max_concurrency": 4,
-        "limits": {"episode_timeout_s": 60, "run_timeout_s": max(900, 30 * n), "max_calls": 2 * n,
-                   "max_events_per_episode": 1000, "max_attempts": 2, "retry_backoff_s": 1.0,
+        "limits": {"episode_timeout_s": 300, "run_timeout_s": max(900, 30 * n), "max_calls": 4 * n,
+                   "max_events_per_episode": 1000, **retry_limits(env),
                    "max_cost_usd": cost_cap(env, max(0.2, 0.004 * n))},
     }
     judge_path = config_dir / "judge.json"

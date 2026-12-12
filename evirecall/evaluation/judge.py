@@ -10,10 +10,10 @@ import hashlib
 import json
 import math
 import os
+from http.client import HTTPException
 from pathlib import Path
 import re
 import shutil
-import socket
 from urllib import error, request
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -253,7 +253,7 @@ class JudgeFactory:
                 if status == 429 or status >= 500:
                     raise JudgeRetriableError(f'http_{status}') from None
                 raise JudgeHTTPError(f'http_{status}') from None
-            except (error.URLError, TimeoutError, socket.timeout):
+            except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
                 append_jsonl(directory / 'judge/http.jsonl', dict(task_id=task.task_id, status_class='network_or_timeout'))
                 raise JudgeRetriableError('network_or_timeout') from None
             # Auth headers are never persisted. Redact any unexpected credential echo.

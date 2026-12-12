@@ -22,7 +22,7 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from evirecall.evaluation.errors import analyze_longmemeval_run, judge_agreement
-from scripts.provider_env import cost_cap, judge_provider, load_env, write_snapshot
+from scripts.provider_env import cost_cap, judge_provider, load_env, retry_limits, write_snapshot
 
 TEST102_TASKS = REPO_ROOT / "data" / "processed" / "longmemeval-s-split" / "test" / "tasks.jsonl"
 TEST102_REFS = REPO_ROOT / "data" / "processed" / "longmemeval-s-split" / "evaluator" / "test" / "references.jsonl"
@@ -118,12 +118,11 @@ def write_judge_config(cfg_dir: Path, env: dict[str, str], *, max_calls: int, ma
         "request_timeout_s": 60,
         "max_concurrency": max_concurrency,
         "limits": {
-            "episode_timeout_s": 90,
+            "episode_timeout_s": 300,
             "run_timeout_s": 3600,
             "max_calls": max_calls,
             "max_events_per_episode": 1000,
-            "max_attempts": 2,
-            "retry_backoff_s": 1.0,
+            **retry_limits(env),
             "max_cost_usd": cost_cap(env, max_cost_usd),
         },
     }
@@ -151,12 +150,11 @@ def write_qwen_judge_config(cfg_dir: Path, env: dict[str, str], *, max_calls: in
             "cache_hit_usd_per_million": 0.08,
         },
         "limits": {
-            "episode_timeout_s": 90,
+            "episode_timeout_s": 300,
             "run_timeout_s": 3600,
             "max_calls": max_calls,
             "max_events_per_episode": 1000,
-            "max_attempts": 2,
-            "retry_backoff_s": 1.0,
+            **retry_limits(env),
             "max_cost_usd": max_cost_usd,
         },
     }
@@ -192,12 +190,11 @@ def run_test102_suite(
             "budget": {"max_items": 8, "max_characters": 8000},
             "max_concurrency": max_concurrency,
             "limits": {
-                "episode_timeout_s": 150,
+                "episode_timeout_s": 300,
                 "run_timeout_s": 3600,
-                "max_calls": 600,
+                "max_calls": 900,
                 "max_events_per_episode": 2000,
-                "max_attempts": 2,
-                "retry_backoff_s": 1.5,
+                **retry_limits(env),
                 "max_cost_usd": cost_cap(env, 3.0),
             },
             "repetition": 1,
@@ -403,12 +400,11 @@ def run_stress_v2_suite(
             "budget": {"max_items": 6, "max_characters": 4000},
             "max_concurrency": max_concurrency,
             "limits": {
-                "episode_timeout_s": 120,
+                "episode_timeout_s": 300,
                 "run_timeout_s": 1200,
-                "max_calls": 250,
+                "max_calls": 400,
                 "max_events_per_episode": 500,
-                "max_attempts": 2,
-                "retry_backoff_s": 1.0,
+                **retry_limits(env),
                 "max_cost_usd": cost_cap(env, 1.5),
             },
             "repetition": 1,
@@ -480,12 +476,11 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4, out_tag: str
                 "budget": {"max_items": max_items, "max_characters": chars},
                 "max_concurrency": max_concurrency,
                 "limits": {
-                    "episode_timeout_s": 150,
+                    "episode_timeout_s": 300,
                     "run_timeout_s": 1800,
-                    "max_calls": 200,
+                    "max_calls": 300,
                     "max_events_per_episode": 2000,
-                    "max_attempts": 2,
-                    "retry_backoff_s": 1.0,
+                    **retry_limits(env),
                     "max_cost_usd": cost_cap(env, 1.2),
                 },
                 "repetition": 1,
@@ -534,12 +529,11 @@ def run_rq3_suite(env: dict[str, str], *, max_concurrency: int = 4, out_tag: str
             "budget": {"max_items": 8, "max_characters": 8000},
             "max_concurrency": c_level,
             "limits": {
-                "episode_timeout_s": 120,
+                "episode_timeout_s": 300,
                 "run_timeout_s": 1200,
-                "max_calls": 60,
+                "max_calls": 100,
                 "max_events_per_episode": 2000,
-                "max_attempts": 2,
-                "retry_backoff_s": 1.0,
+                **retry_limits(env),
                 "max_cost_usd": cost_cap(env, 0.5),
             },
             "repetition": 1,
