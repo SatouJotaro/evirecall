@@ -1,0 +1,2327 @@
+{
+  "title": "LongMemEval_S test split (test102-bohrium)",
+  "n": 102,
+  "groups": 61,
+  "currency": "CNY",
+  "provider": {
+    "EVIRECALL_LLM_ENDPOINT": "https://open.bohrium.com/openapi/model-gateway/v1/chat/completions",
+    "EVIRECALL_LLM_MODEL": "deepseek-v4.1-flash-1017",
+    "EVIRECALL_LLM_PROVIDER": "bohrium",
+    "EVIRECALL_LLM_THINKING": "disabled",
+    "EVIRECALL_JUDGE_EXPECTED_MODEL": "deepseek-v4-1-flash",
+    "EVIRECALL_PRICE_CURRENCY": "CNY",
+    "EVIRECALL_USD_RATE": "7.1",
+    "EVIRECALL_INPUT_USD_PER_M": "2.00",
+    "EVIRECALL_OUTPUT_USD_PER_M": "8.00",
+    "EVIRECALL_CACHE_HIT_USD_PER_M": "0.04",
+    "EVIRECALL_PRICING_SOURCE": "bohrium-token-portal-2026-12-11-CNY",
+    "JEV_BASE_URL": "https://api.typesafe.ai",
+    "JEV_MODEL": "jev-latest",
+    "JEV_EXPECTED_MODEL": "jev-1.14.0",
+    "JEV_INPUT_USD_PER_M": "0.2982"
+  },
+  "conditions": [
+    {
+      "condition": "recent-history",
+      "planned": 102,
+      "correct": 8,
+      "accuracy": 0.0784313725490196,
+      "ci95": [
+        0.03409090909090909,
+        0.125
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 102,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.457488,
+      "billed_cost_usd": 0.457488,
+      "actual_models": {
+        "deepseek-v4-1-flash": 102
+      },
+      "wall_s": 119.5
+    },
+    {
+      "condition": "bm25",
+      "planned": 102,
+      "correct": 67,
+      "accuracy": 0.6568627450980392,
+      "ci95": [
+        0.5697674418604651,
+        0.7415730337078652
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 102,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.473272,
+      "billed_cost_usd": 0.47277024,
+      "actual_models": {
+        "deepseek-v4-1-flash": 102
+      },
+      "wall_s": 122.0
+    },
+    {
+      "condition": "bm25-smurfs",
+      "planned": 102,
+      "correct": 68,
+      "accuracy": 0.6666666666666666,
+      "ci95": [
+        0.584,
+        0.75
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 102,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.472704,
+      "billed_cost_usd": 0.07142144,
+      "actual_models": {
+        "deepseek-v4-1-flash": 102
+      },
+      "wall_s": 117.4
+    },
+    {
+      "condition": "tiered-summary",
+      "planned": 102,
+      "correct": 33,
+      "accuracy": 0.3235294117647059,
+      "ci95": [
+        0.24468085106382978,
+        0.4
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 102,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.482156,
+      "billed_cost_usd": 0.4783928,
+      "actual_models": {
+        "deepseek-v4-1-flash": 102
+      },
+      "wall_s": 117.3
+    },
+    {
+      "condition": "evirecall-full",
+      "planned": 102,
+      "correct": 77,
+      "accuracy": 0.7549019607843137,
+      "ci95": [
+        0.6728971962616822,
+        0.8387096774193549
+      ],
+      "unlabelled": [
+        "lme-q000281"
+      ],
+      "failed_runs": [],
+      "requests": 373,
+      "failed_calls": 10,
+      "exec_cost_usd": 0.9480699954,
+      "billed_cost_usd": 0.9318882354,
+      "actual_models": {
+        "deepseek-v4-1-flash": 261,
+        "jev-1.14.0": 102
+      },
+      "wall_s": 361.1
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "planned": 102,
+      "correct": 80,
+      "accuracy": 0.7843137254901961,
+      "ci95": [
+        0.7128712871287128,
+        0.8539325842696629
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 256,
+      "failed_calls": 1,
+      "exec_cost_usd": 0.92969,
+      "billed_cost_usd": 0.60204072,
+      "actual_models": {
+        "deepseek-v4-1-flash": 239,
+        "deepseek-v4-1-flash-261017": 16
+      },
+      "wall_s": 341.0
+    },
+    {
+      "condition": "evirecall-no-deepsearch",
+      "planned": 102,
+      "correct": 72,
+      "accuracy": 0.7058823529411765,
+      "ci95": [
+        0.6296296296296297,
+        0.7837837837837838
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 188,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.74541,
+      "billed_cost_usd": 0.55825352,
+      "actual_models": {
+        "deepseek-v4-1-flash-261017": 35,
+        "deepseek-v4-1-flash": 153
+      },
+      "wall_s": 239.6
+    },
+    {
+      "condition": "evirecall-validity-only-off",
+      "planned": 102,
+      "correct": 78,
+      "accuracy": 0.7647058823529411,
+      "ci95": [
+        0.6842105263157895,
+        0.8365384615384616
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 201,
+      "failed_calls": 2,
+      "exec_cost_usd": 0.722684,
+      "billed_cost_usd": 0.70587504,
+      "actual_models": {
+        "deepseek-v4-1-flash": 199
+      },
+      "wall_s": 259.7
+    },
+    {
+      "condition": "evirecall-no-validity",
+      "planned": 102,
+      "correct": 76,
+      "accuracy": 0.7450980392156863,
+      "ci95": [
+        0.6636363636363637,
+        0.826530612244898
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 178,
+      "failed_calls": 0,
+      "exec_cost_usd": 0.73155,
+      "billed_cost_usd": 0.71750072,
+      "actual_models": {
+        "deepseek-v4-1-flash": 174,
+        "deepseek-v4-1-flash-261017": 4
+      },
+      "wall_s": 246.2
+    },
+    {
+      "condition": "evirecall-no-recovery",
+      "planned": 102,
+      "correct": 34,
+      "accuracy": 0.3333333333333333,
+      "ci95": [
+        0.25252525252525254,
+        0.4105263157894737
+      ],
+      "unlabelled": [],
+      "failed_runs": [],
+      "requests": 104,
+      "failed_calls": 2,
+      "exec_cost_usd": 0.48260000000000003,
+      "billed_cost_usd": 0.47783328,
+      "actual_models": {
+        "deepseek-v4-1-flash": 102
+      },
+      "wall_s": 150.6
+    }
+  ],
+  "paired": [
+    {
+      "condition": "evirecall-no-jev",
+      "reference": "bm25-smurfs",
+      "isolates": "EviRecall memory, same agent",
+      "delta": 0.11764705882352941,
+      "delta_ci95": [
+        0.044444444444444446,
+        0.1956521739130435
+      ],
+      "wins": 14,
+      "losses": 2,
+      "p_value": 0.004180908203125
+    },
+    {
+      "condition": "evirecall-full",
+      "reference": "evirecall-no-jev",
+      "isolates": "Jev gate",
+      "delta": -0.029411764705882353,
+      "delta_ci95": [
+        -0.10256410256410256,
+        0.046511627906976744
+      ],
+      "wins": 4,
+      "losses": 7,
+      "p_value": 0.548828125
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "reference": "evirecall-validity-only-off",
+      "isolates": "validity signals only",
+      "delta": 0.0196078431372549,
+      "delta_ci95": [
+        -0.024793388429752067,
+        0.07
+      ],
+      "wins": 4,
+      "losses": 2,
+      "p_value": 0.6875
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "reference": "evirecall-no-recovery",
+      "isolates": "raw-evidence recovery",
+      "delta": 0.45098039215686275,
+      "delta_ci95": [
+        0.3409090909090909,
+        0.5666666666666667
+      ],
+      "wins": 51,
+      "losses": 5,
+      "p_value": 1.170292474039769e-10
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "reference": "evirecall-no-deepsearch",
+      "isolates": "DeepSearch",
+      "delta": 0.0784313725490196,
+      "delta_ci95": [
+        0.020618556701030927,
+        0.13861386138613863
+      ],
+      "wins": 9,
+      "losses": 1,
+      "p_value": 0.021484375
+    },
+    {
+      "condition": "bm25-smurfs",
+      "reference": "bm25",
+      "isolates": "Smurfs agent, same memory",
+      "delta": 0.00980392156862745,
+      "delta_ci95": [
+        -0.021739130434782608,
+        0.045871559633027525
+      ],
+      "wins": 2,
+      "losses": 1,
+      "p_value": 1.0
+    },
+    {
+      "condition": "evirecall-no-jev",
+      "reference": "bm25",
+      "isolates": "memory and agent together",
+      "delta": 0.12745098039215685,
+      "delta_ci95": [
+        0.06,
+        0.20202020202020202
+      ],
+      "wins": 14,
+      "losses": 1,
+      "p_value": 0.0009765625
+    },
+    {
+      "condition": "evirecall-full",
+      "reference": "bm25",
+      "isolates": "whole system against single-call BM25",
+      "delta": 0.09803921568627451,
+      "delta_ci95": [
+        0.00980392156862745,
+        0.19626168224299065
+      ],
+      "wins": 15,
+      "losses": 5,
+      "p_value": 0.04138946533203125
+    }
+  ],
+  "per_type": {
+    "knowledge-update": {
+      "recent-history": [
+        3,
+        22
+      ],
+      "bm25": [
+        16,
+        22
+      ],
+      "bm25-smurfs": [
+        16,
+        22
+      ],
+      "tiered-summary": [
+        10,
+        22
+      ],
+      "evirecall-full": [
+        18,
+        22
+      ],
+      "evirecall-no-jev": [
+        17,
+        22
+      ],
+      "evirecall-no-deepsearch": [
+        17,
+        22
+      ],
+      "evirecall-validity-only-off": [
+        17,
+        22
+      ],
+      "evirecall-no-validity": [
+        16,
+        22
+      ],
+      "evirecall-no-recovery": [
+        10,
+        22
+      ]
+    },
+    "multi-session": {
+      "recent-history": [
+        0,
+        20
+      ],
+      "bm25": [
+        8,
+        20
+      ],
+      "bm25-smurfs": [
+        8,
+        20
+      ],
+      "tiered-summary": [
+        0,
+        20
+      ],
+      "evirecall-full": [
+        9,
+        20
+      ],
+      "evirecall-no-jev": [
+        10,
+        20
+      ],
+      "evirecall-no-deepsearch": [
+        8,
+        20
+      ],
+      "evirecall-validity-only-off": [
+        10,
+        20
+      ],
+      "evirecall-no-validity": [
+        12,
+        20
+      ],
+      "evirecall-no-recovery": [
+        1,
+        20
+      ]
+    },
+    "single-session-assistant": {
+      "recent-history": [
+        0,
+        13
+      ],
+      "bm25": [
+        11,
+        13
+      ],
+      "bm25-smurfs": [
+        11,
+        13
+      ],
+      "tiered-summary": [
+        2,
+        13
+      ],
+      "evirecall-full": [
+        12,
+        13
+      ],
+      "evirecall-no-jev": [
+        12,
+        13
+      ],
+      "evirecall-no-deepsearch": [
+        11,
+        13
+      ],
+      "evirecall-validity-only-off": [
+        12,
+        13
+      ],
+      "evirecall-no-validity": [
+        12,
+        13
+      ],
+      "evirecall-no-recovery": [
+        2,
+        13
+      ]
+    },
+    "single-session-preference": {
+      "recent-history": [
+        4,
+        11
+      ],
+      "bm25": [
+        5,
+        11
+      ],
+      "bm25-smurfs": [
+        6,
+        11
+      ],
+      "tiered-summary": [
+        6,
+        11
+      ],
+      "evirecall-full": [
+        6,
+        11
+      ],
+      "evirecall-no-jev": [
+        8,
+        11
+      ],
+      "evirecall-no-deepsearch": [
+        8,
+        11
+      ],
+      "evirecall-validity-only-off": [
+        7,
+        11
+      ],
+      "evirecall-no-validity": [
+        6,
+        11
+      ],
+      "evirecall-no-recovery": [
+        6,
+        11
+      ]
+    },
+    "single-session-user": {
+      "recent-history": [
+        0,
+        13
+      ],
+      "bm25": [
+        12,
+        13
+      ],
+      "bm25-smurfs": [
+        12,
+        13
+      ],
+      "tiered-summary": [
+        7,
+        13
+      ],
+      "evirecall-full": [
+        12,
+        13
+      ],
+      "evirecall-no-jev": [
+        12,
+        13
+      ],
+      "evirecall-no-deepsearch": [
+        12,
+        13
+      ],
+      "evirecall-validity-only-off": [
+        12,
+        13
+      ],
+      "evirecall-no-validity": [
+        12,
+        13
+      ],
+      "evirecall-no-recovery": [
+        7,
+        13
+      ]
+    },
+    "temporal-reasoning": {
+      "recent-history": [
+        1,
+        23
+      ],
+      "bm25": [
+        15,
+        23
+      ],
+      "bm25-smurfs": [
+        15,
+        23
+      ],
+      "tiered-summary": [
+        8,
+        23
+      ],
+      "evirecall-full": [
+        20,
+        23
+      ],
+      "evirecall-no-jev": [
+        21,
+        23
+      ],
+      "evirecall-no-deepsearch": [
+        16,
+        23
+      ],
+      "evirecall-validity-only-off": [
+        20,
+        23
+      ],
+      "evirecall-no-validity": [
+        18,
+        23
+      ],
+      "evirecall-no-recovery": [
+        8,
+        23
+      ]
+    }
+  },
+  "per_question": [
+    {
+      "task_id": "lme-q000000",
+      "group": "lme-g000000",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000002",
+      "group": "lme-g000002",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000004",
+      "group": "lme-g000004",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000009",
+      "group": "lme-g000009",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000020",
+      "group": "lme-g000020",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000029",
+      "group": "lme-g000029",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000036",
+      "group": "lme-g000036",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000038",
+      "group": "lme-g000038",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000039",
+      "group": "lme-g000039",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000054",
+      "group": "lme-g000054",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000055",
+      "group": "lme-g000055",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000057",
+      "group": "lme-g000057",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000060",
+      "group": "lme-g000060",
+      "question_type": "single-session-user",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000071",
+      "group": "lme-g000071",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000072",
+      "group": "lme-g000072",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000074",
+      "group": "lme-g000054",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000079",
+      "group": "lme-g000079",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000081",
+      "group": "lme-g000081",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000087",
+      "group": "lme-g000087",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000095",
+      "group": "lme-g000095",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000098",
+      "group": "lme-g000098",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000101",
+      "group": "lme-g000101",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000122",
+      "group": "lme-g000122",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000132",
+      "group": "lme-g000132",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000136",
+      "group": "lme-g000095",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000138",
+      "group": "lme-g000138",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000139",
+      "group": "lme-g000139",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000140",
+      "group": "lme-g000140",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000146",
+      "group": "lme-g000146",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000149",
+      "group": "lme-g000081",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000150",
+      "group": "lme-g000055",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000154",
+      "group": "lme-g000154",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000160",
+      "group": "lme-g000140",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000161",
+      "group": "lme-g000161",
+      "question_type": "single-session-preference",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000173",
+      "group": "lme-g000173",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000179",
+      "group": "lme-g000179",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000185",
+      "group": "lme-g000185",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000186",
+      "group": "lme-g000009",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000198",
+      "group": "lme-g000122",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000200",
+      "group": "lme-g000200",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000201",
+      "group": "lme-g000200",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000215",
+      "group": "lme-g000215",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000217",
+      "group": "lme-g000154",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000223",
+      "group": "lme-g000081",
+      "question_type": "multi-session",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000243",
+      "group": "lme-g000081",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000247",
+      "group": "lme-g000081",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000248",
+      "group": "lme-g000154",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000252",
+      "group": "lme-g000000",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000254",
+      "group": "lme-g000072",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000265",
+      "group": "lme-g000265",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000270",
+      "group": "lme-g000072",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000271",
+      "group": "lme-g000271",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000280",
+      "group": "lme-g000140",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000281",
+      "group": "lme-g000081",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000285",
+      "group": "lme-g000200",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000296",
+      "group": "lme-g000072",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000297",
+      "group": "lme-g000297",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000312",
+      "group": "lme-g000055",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000314",
+      "group": "lme-g000098",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000323",
+      "group": "lme-g000132",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000324",
+      "group": "lme-g000324",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000327",
+      "group": "lme-g000054",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000328",
+      "group": "lme-g000081",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000338",
+      "group": "lme-g000132",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000345",
+      "group": "lme-g000072",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000349",
+      "group": "lme-g000000",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000363",
+      "group": "lme-g000081",
+      "question_type": "temporal-reasoning",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000367",
+      "group": "lme-g000009",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000368",
+      "group": "lme-g000368",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000372",
+      "group": "lme-g000372",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000376",
+      "group": "lme-g000009",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000377",
+      "group": "lme-g000377",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000379",
+      "group": "lme-g000379",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000381",
+      "group": "lme-g000381",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000386",
+      "group": "lme-g000386",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000391",
+      "group": "lme-g000391",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000393",
+      "group": "lme-g000393",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000397",
+      "group": "lme-g000271",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000399",
+      "group": "lme-g000081",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000400",
+      "group": "lme-g000400",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000403",
+      "group": "lme-g000403",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000404",
+      "group": "lme-g000404",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000407",
+      "group": "lme-g000407",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000408",
+      "group": "lme-g000154",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000423",
+      "group": "lme-g000423",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000426",
+      "group": "lme-g000426",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000436",
+      "group": "lme-g000009",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000437",
+      "group": "lme-g000379",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 1,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000443",
+      "group": "lme-g000009",
+      "question_type": "knowledge-update",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000450",
+      "group": "lme-g000055",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000452",
+      "group": "lme-g000452",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000455",
+      "group": "lme-g000455",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 1,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000456",
+      "group": "lme-g000456",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000463",
+      "group": "lme-g000463",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000469",
+      "group": "lme-g000469",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000471",
+      "group": "lme-g000265",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000478",
+      "group": "lme-g000200",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000482",
+      "group": "lme-g000377",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000483",
+      "group": "lme-g000483",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000488",
+      "group": "lme-g000488",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 1,
+        "evirecall-full": 0,
+        "evirecall-no-jev": 0,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 0,
+        "evirecall-no-validity": 0,
+        "evirecall-no-recovery": 1
+      }
+    },
+    {
+      "task_id": "lme-q000493",
+      "group": "lme-g000493",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 1,
+        "bm25-smurfs": 1,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 1,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    },
+    {
+      "task_id": "lme-q000494",
+      "group": "lme-g000494",
+      "question_type": "single-session-assistant",
+      "scores": {
+        "recent-history": 0,
+        "bm25": 0,
+        "bm25-smurfs": 0,
+        "tiered-summary": 0,
+        "evirecall-full": 1,
+        "evirecall-no-jev": 1,
+        "evirecall-no-deepsearch": 0,
+        "evirecall-validity-only-off": 1,
+        "evirecall-no-validity": 1,
+        "evirecall-no-recovery": 0
+      }
+    }
+  ]
+}

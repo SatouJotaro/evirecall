@@ -12,8 +12,8 @@
     "run_timeout_s": 3600,
     "max_calls": 960,
     "max_events_per_episode": 1000,
-    "max_attempts": 4,
-    "retry_backoff_s": 2.0,
+    "max_attempts": 7,
+    "retry_backoff_s": 1.5,
     "unknown_call_cost_usd": 0.14,
     "max_cost_usd": 12.78
   },

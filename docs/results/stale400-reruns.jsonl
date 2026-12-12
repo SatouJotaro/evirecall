@@ -1,0 +1,16 @@
+{"shard": "s00", "condition": "tiered-summary", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-12T18:09:44"}
+{"shard": "s00", "condition": "evirecall-no-recovery", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-12T18:09:44"}
+{"shard": "s00", "condition": "evirecall-no-recovery", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-12T18:12:14"}
+{"shard": "s01", "condition": "tiered-summary", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-12T19:08:08"}
+{"shard": "s02", "condition": "evirecall-validity-only-off", "reason": "2 unfinished episodes", "redo": "run+judge", "at": "2026-12-12T20:03:16"}
+{"shard": "s02", "condition": "evirecall-jev", "reason": "1 unfinished episodes", "redo": "run+judge", "at": "2026-12-12T20:03:17"}
+{"shard": "s02", "condition": "evirecall-jev", "reason": "2 unfinished episodes", "redo": "run+judge", "at": "2026-12-12T20:34:01"}
+{"shard": "s02", "condition": "evirecall-jev", "reason": "3 unfinished episodes", "redo": "run+judge", "at": "2026-12-12T20:50:38"}
+{"shard": "s02", "condition": "evirecall-jev", "reason": "1 unfinished episodes", "redo": "run+judge", "at": "2026-12-12T21:09:27"}
+{"shard": "s03", "condition": "evirecall-jev", "reason": "8 unjudged scenarios", "redo": "judge", "at": "2026-12-12T22:27:21"}
+{"shard": "s03", "condition": "evirecall-jev", "reason": "8 unjudged scenarios", "redo": "judge", "at": "2026-12-12T22:29:49"}
+{"shard": "s05", "condition": "tiered-summary", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-13T00:21:41"}
+{"shard": "s06", "condition": "evirecall-validity-only-off", "reason": "13 unjudged scenarios", "redo": "judge", "at": "2026-12-13T01:19:41"}
+{"shard": "s06", "condition": "evirecall-no-recovery", "reason": "7 unjudged scenarios", "redo": "judge", "at": "2026-12-13T01:19:41"}
+{"shard": "s08", "condition": "bm25", "reason": "1 unjudged scenarios", "redo": "judge", "at": "2026-12-13T03:08:13"}
+{"shard": "s08", "condition": "evirecall-validity-only-off", "reason": "2 unjudged scenarios", "redo": "judge", "at": "2026-12-13T03:08:13"}

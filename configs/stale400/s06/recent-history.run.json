@@ -1,0 +1,23 @@
+{
+  "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+  "memory_backend": "evirecall.memory.baselines:make_recent_history_memory",
+  "condition": "s06-recent-history",
+  "tasks": "../../../data/processed/stale-full-shards/s06/public/tasks.jsonl",
+  "budget": {
+    "max_items": 8,
+    "max_characters": 8000
+  },
+  "limits": {
+    "episode_timeout_s": 900,
+    "run_timeout_s": 10800,
+    "max_calls": 960,
+    "max_events_per_episode": 1000,
+    "max_attempts": 7,
+    "retry_backoff_s": 1.5,
+    "unknown_call_cost_usd": 0.14,
+    "max_cost_usd": 12.78
+  },
+  "repetition": 1,
+  "history_mode": "independent",
+  "max_concurrency": 4
+}
