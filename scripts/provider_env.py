@@ -6,6 +6,7 @@ cost caps from them, so changing the API provider never requires editing a suite
 Non-secret settings (defaults reproduce the DeepSeek setup used for the archived results):
     EVIRECALL_LLM_ENDPOINT / _MODEL / _API_KEY_ENV / _THINKING    answer roles
     EVIRECALL_JUDGE_ENDPOINT / _MODEL / _API_KEY_ENV / _THINKING  judge (falls back to the answer API)
+    EVIRECALL_JUDGE_EXPECTED_MODEL  retry judge responses served by any other reported model
     EVIRECALL_{INPUT,OUTPUT,CACHE_HIT}_USD_PER_M, EVIRECALL_PRICING_SOURCE
     EVIRECALL_PRICE_CURRENCY (default USD)  unit of those prices. Ledger fields keep their *_usd names
                                             but then hold this currency.
@@ -30,6 +31,7 @@ SNAPSHOT_KEYS = (
     "EVIRECALL_LLM_ENDPOINT", "EVIRECALL_LLM_MODEL", "EVIRECALL_LLM_PROVIDER", "EVIRECALL_LLM_THINKING",
     "EVIRECALL_LLM_MAX_TOKENS", "EVIRECALL_LLM_TEMPERATURE", "EVIRECALL_LLM_TIMEOUT_S",
     "EVIRECALL_JUDGE_ENDPOINT", "EVIRECALL_JUDGE_MODEL", "EVIRECALL_JUDGE_THINKING",
+    "EVIRECALL_JUDGE_EXPECTED_MODEL",
     "EVIRECALL_PRICE_CURRENCY", "EVIRECALL_USD_RATE", *DEFAULT_PRICING,
     "JEV_BASE_URL", "JEV_MODEL", "JEV_EXPECTED_MODEL", "JEV_INPUT_USD_PER_M",
 )
@@ -109,6 +111,8 @@ def judge_provider(env: dict[str, str]) -> dict[str, Any]:
     thinking = env.get("EVIRECALL_JUDGE_THINKING") or env.get("EVIRECALL_LLM_THINKING")
     if thinking:
         out["thinking"] = thinking
+    if env.get("EVIRECALL_JUDGE_EXPECTED_MODEL"):
+        out["expected_actual_model"] = env["EVIRECALL_JUDGE_EXPECTED_MODEL"]
     return out
 
 

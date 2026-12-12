@@ -1,0 +1,25 @@
+{
+  "endpoint": "https://open.bohrium.com/openapi/model-gateway/v1/chat/completions",
+  "api_key_env": "BOHRIUM_API_KEY",
+  "model": "deepseek-v4.1-flash-1017",
+  "pricing": {
+    "source": "bohrium-token-portal-2026-12-11-CNY",
+    "input_usd_per_million": 2.0,
+    "output_usd_per_million": 8.0,
+    "cache_hit_usd_per_million": 0.04
+  },
+  "thinking": "disabled",
+  "official_source_dir": "../../vendor/longmemeval",
+  "request_timeout_s": 60,
+  "max_concurrency": 4,
+  "limits": {
+    "episode_timeout_s": 300,
+    "run_timeout_s": 3600,
+    "max_calls": 250,
+    "max_events_per_episode": 1000,
+    "max_attempts": 4,
+    "retry_backoff_s": 2.0,
+    "unknown_call_cost_usd": 0.14,
+    "max_cost_usd": 14.2
+  }
+}

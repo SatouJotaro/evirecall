@@ -63,7 +63,7 @@ def _configuration(config_path):
     path = Path(config_path).resolve()
     config = json.loads(path.read_text(encoding='utf-8-sig'))
     check_fields(config, {'endpoint', 'model', 'official_source_dir', 'request_timeout_s', 'limits'},
-                 {'api_key_env', 'pricing', 'max_concurrency', 'thinking'})
+                 {'api_key_env', 'pricing', 'max_concurrency', 'thinking', 'expected_actual_model'})
     endpoint = require_text(config['endpoint'], 'endpoint')
     parsed = urlsplit(endpoint)
     try:
@@ -79,6 +79,8 @@ def _configuration(config_path):
     require_text(config['model'], 'model')
     if config.get('thinking') not in (None, 'disabled', 'enabled'):
         raise ContractError('thinking must be disabled, enabled, or absent')
+    if config.get('expected_actual_model') is not None:
+        require_text(config['expected_actual_model'], 'expected_actual_model')
     _finite(config['request_timeout_s'], 'request_timeout_s', positive=True)
     check_fields(config['limits'], {'max_calls', 'max_attempts', 'max_cost_usd'},
                  {field.name for field in fields(ExecutionLimits)})
@@ -267,9 +269,14 @@ class JudgeFactory:
                 result = json.loads(body)
                 if not isinstance(result, dict):
                     raise ValueError
-                return result
             except (ValueError, UnicodeDecodeError):
                 raise JudgeHTTPError('invalid_response_json') from None
+            expected = self.config.get('expected_actual_model')
+            if expected and result.get('model') != expected:
+                # A gateway may route one alias to several upstreams; keep one judge per suite.
+                append_jsonl(directory / 'judge/http.jsonl', dict(task_id=task.task_id, status_class='unexpected_judge_model'))
+                raise JudgeRetriableError('unexpected_judge_model')
+            return result
 
         def actual_model(value):
             model = require_text(value.get('model'), 'actual_model')

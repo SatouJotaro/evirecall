@@ -135,7 +135,7 @@ def _configuration(config_path: str | Path):
     check_fields(
         config,
         {"endpoint", "model", "official_source_dir", "request_timeout_s", "limits"},
-        {"api_key_env", "pricing", "max_concurrency", "thinking"},
+        {"api_key_env", "pricing", "max_concurrency", "thinking", "expected_actual_model"},
     )
     endpoint = require_text(config["endpoint"], "endpoint")
     parsed = urlsplit(endpoint)
@@ -155,6 +155,8 @@ def _configuration(config_path: str | Path):
     require_text(config["model"], "model")
     if config.get("thinking") not in (None, "disabled", "enabled"):
         raise ContractError("thinking must be disabled, enabled, or absent")
+    if config.get("expected_actual_model") is not None:
+        require_text(config["expected_actual_model"], "expected_actual_model")
     _finite(config["request_timeout_s"], "request_timeout_s", positive=True)
     check_fields(
         config["limits"],
@@ -247,9 +249,13 @@ class StaleJudgeFactory:
                 parsed = json.loads(body)
                 if not isinstance(parsed, dict):
                     raise ValueError
-                return parsed
             except (ValueError, UnicodeDecodeError):
                 raise JudgeHTTPError("invalid_response_json") from None
+            expected = self.config.get("expected_actual_model")
+            if expected and parsed.get("model") != expected:
+                # A gateway may route one alias to several upstreams; keep one judge per suite.
+                raise JudgeRetriableError("unexpected_judge_model")
+            return parsed
 
         def actual_model(value: dict[str, Any]) -> str:
             model = require_text(value.get("model"), "actual_model")

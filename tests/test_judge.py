@@ -130,6 +130,19 @@ class JudgeTests(unittest.TestCase):
         replay = longmemeval.import_scores(self.root / 'out/inputs', self.root / 'out/official-results.jsonl', self.root / 'replay', allow_partial=True)
         self.assertEqual(replay['official']['overall_accuracy'], 1)
 
+    def test_response_from_another_upstream_model_is_retried(self):
+        from evirecall.evaluation.judge import run_judge
+        limits = dict(max_calls=4, max_attempts=2, max_cost_usd=1, episode_timeout_s=3, run_timeout_s=15,
+                      retry_backoff_s=0, unknown_call_cost_usd=0.01)
+        odd = dict(response(), model='other-upstream')
+        with service([(200, odd, 0), (200, response(), 0)]) as (endpoint, calls):
+            path = self.config(endpoint, limits=limits, expected_actual_model='gpt-4o-2024-08-06')
+            summary = run_judge(self.prepared, path, self.root / 'out')
+        self.assertEqual(len(calls), 2)
+        self.assertEqual(summary['coverage']['scored'], 1)
+        row = json.loads((self.root / 'out/official-results.jsonl').read_text())
+        self.assertEqual(row['autoeval_label']['model'], 'gpt-4o-2024-08-06')
+
     def test_429_unknown_cost_stops_retry_without_fabricating_label(self):
         from evirecall.evaluation.judge import run_judge
         with service([(429, {'error': 'do not retain error bodies'}, 0), (200, response(), 0)]) as (endpoint, calls):
