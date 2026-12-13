@@ -1,13 +1,11 @@
 % EviRecall final report. Course template: NeurIPS 2024 style (Overleaf "NLP-Final-Project-Template").
-% Put neurips_2024.sty from the template next to this file. Without it, a layout with the same text block is used.
+% neurips_2024.sty is the unmodified file from https://media.neurips.cc/Conferences/NeurIPS2024/Styles.zip
 % Numbers: docs/results/. Figures and Table 1: scripts/make_report_assets.py.
 \documentclass{article}
 \PassOptionsToPackage{numbers,sort&compress}{natbib}
-\IfFileExists{neurips_2024.sty}{\usepackage[final]{neurips_2024}}{%
-  \usepackage[letterpaper,textwidth=5.5in,textheight=9in,top=1in]{geometry}
-  \usepackage{times}\usepackage{natbib}
-  \setlength{\parindent}{0pt}\setlength{\parskip}{5.5pt}
-  \renewcommand{\normalsize}{\fontsize{10}{11}\selectfont}\normalsize}
+\usepackage[final]{neurips_2024}
+% The style's footnote names the NeurIPS conference; this is a course report.
+\makeatletter\renewcommand{\@noticestring}{CSC5051/CSC6052/MDS5110 Natural Language Processing, final project, Fall 2026.}\makeatother
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage{booktabs,graphicx,amsmath,xcolor,enumitem,tikz}
@@ -143,11 +141,12 @@ questions count as wrong.
 \section{Results}
 \begin{table}[t]
 \centering\small
-\setlength{\tabcolsep}{4.6pt}
-\input{table_main.tex}
 \caption{Accuracy (\%) with 95\% intervals. SR, PR and PA are the three STALE question types. Req.: model requests per
 question, including failed calls. The last block removes one part of EviRecall.}
 \label{tab:main}
+\vspace{4pt}
+\setlength{\tabcolsep}{4.6pt}
+\input{table_main.tex}
 \end{table}
 
 \textbf{RQ1: EviRecall beats BM25 on both benchmarks, but not the summary baseline on STALE.} Table~\ref{tab:main} gives all
