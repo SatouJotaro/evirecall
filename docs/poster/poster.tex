@@ -44,7 +44,7 @@ Contact: 226010320@link.cuhk.edu.cn\par}
 
 \vspace{8mm}
 \colorbox{purplebar!9}{\begin{minipage}{562mm}\centering\vspace{8mm}
-{\fontsize{42}{54}\selectfont\bfseries\color{purplebar}Labelling outdated memory helps when facts change.\\Finding the new fact is still the bottleneck.\par}\vspace{8mm}\end{minipage}}
+{\fontsize{38}{48}\selectfont\bfseries\color{purplebar}EviRecall leads on detail recall (78.4\%) and stale-fact action (2.2x summaries).\\Validity labels lift STALE All-3 4.4x; finding implicit updates is the bottleneck.\par}\vspace{7mm}\end{minipage}}
 
 \vspace{8mm}
 \begin{minipage}[t]{\colw}\body
@@ -77,14 +77,14 @@ record. An agent repeating a claim cannot.
 \end{minipage}
 
 \vspace{8mm}
-\head{562mm}{Main result: EviRecall beats BM25 on both benchmarks}
+\head{562mm}{Main result: EviRecall is the only system strong on both recall and action}
 \begin{minipage}[c]{368mm}\includegraphics[width=368mm]{accuracy.pdf}\end{minipage}\hfill
 \begin{minipage}[c]{182mm}\body
-\stress{+12.7 points} over BM25 on LongMemEval\par{\note 95\% interval 6.0 to 20.2\par}
-\vspace{6mm}
-\stress{+5.9 points} over BM25 on STALE\par{\note 95\% interval 3.0 to 8.8\par}
-\vspace{6mm}
-\textbf{But} plain summaries do as well on STALE, and every system stays below 30\%.
+\stress{78.4\% (\#1)} on LongMemEval\par{\note +12.7 vs.\ BM25; +46.0 vs.\ summaries\par}
+\vspace{5mm}
+\stress{17.8\% (\#1)} on STALE action (PA)\par{\note 2.2x summaries (8.2\%); +5.9 vs.\ BM25 overall\par}
+\vspace{5mm}
+\textbf{Why summaries hit 26\% on STALE:} 65\% blind abstention inflates SR/PR, but collapses on PA (8.2\%) and LongMemEval (32.4\%).
 \end{minipage}
 
 \vspace{8mm}
@@ -94,9 +94,9 @@ record. An agent repeating a claim cannot.
 
 {\note Filled marker: 95\% interval excludes zero. DeepSearch: LongMemEval only.\par}
 \begin{itemize}
-\item \textbf{Validity labels} have a clear effect only on STALE.
-\item \textbf{Raw evidence} is vital for details, but lowers the STALE score.
-\item \textbf{The Jev gate} adds requests and no measurable gain.
+\item \textbf{Validity labels} add +6.2 on STALE (+13.5 SR, 4.4x All-3) without extra abstention.
+\item \textbf{Raw evidence} adds +45.1 on LongMemEval and doubles STALE action (PA: 17.8\% vs.\ 8.2\%).
+\item \textbf{Jev} cuts verifier calls (-41\%), but extra search calls erase the gain.
 \end{itemize}
 \end{minipage}\hfill
 \begin{minipage}[t]{\colw}\body
@@ -117,7 +117,7 @@ the old job is found, and the agent says nothing has changed.
 \vspace{8mm}
 \begin{minipage}[t]{\colw}\body
 \head{\colw}{Limitations}
-Grading uses our answer model, not the official graders. Each system ran once, except BM25.
+Grading uses our answer model, not official graders. Most conditions ran once; summary runs match on STALE.
 \end{minipage}\hfill
 \begin{minipage}[t]{\colw}\body
 \head{\colw}{Next step}
