@@ -91,6 +91,22 @@ def main(argv: list[str] | None = None) -> int:
     judge_mode = judge.add_mutually_exclusive_group(required=True)
     judge_mode.add_argument('--check', action='store_true', help='Validate locally without sending HTTP requests')
     judge_mode.add_argument('--output', type=Path, help='New evaluator output directory for actual judge execution')
+    prep_stale = commands.add_parser('prepare-stale', help='Prepare local STALE source with public/evaluator separation')
+    prep_stale.add_argument('source', type=Path)
+    prep_stale.add_argument('--revision', required=True)
+    prep_stale.add_argument('--sha256')
+    prep_stale.add_argument('--lme-inventory', type=Path)
+    prep_stale.add_argument('--output', type=Path, required=True)
+    samp_stale = commands.add_parser('sample-stale', help='Sample a stratified T1/T2 STALE evaluation subset')
+    samp_stale.add_argument('prepared', type=Path)
+    samp_stale.add_argument('--per-type', type=int, default=20)
+    samp_stale.add_argument('--seed', type=int, default=0)
+    samp_stale.add_argument('--output', type=Path, required=True)
+    j_stale = commands.add_parser('judge-stale', help='Run official-prompt 3-dimension STALE judge')
+    j_stale.add_argument('run', type=Path)
+    j_stale.add_argument('--references', type=Path, required=True)
+    j_stale.add_argument('--config', type=Path, required=True)
+    j_stale.add_argument('--output', type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":
@@ -132,6 +148,16 @@ def main(argv: list[str] | None = None) -> int:
                 from evirecall.evaluation.judge import inspect_judge_config, run_judge
                 summary = inspect_judge_config(args.prepared, args.config) if args.check else run_judge(
                     args.prepared, args.config, args.output)
+            elif args.command == 'prepare-stale':
+                from evirecall.tasks.stale import prepare_stale
+                summary = prepare_stale(args.source, args.output, revision=args.revision,
+                                        expected_sha256=args.sha256, lme_inventory_path=args.lme_inventory)
+            elif args.command == 'sample-stale':
+                from evirecall.tasks.stale import sample_stale
+                summary = sample_stale(args.prepared, args.output, per_type=args.per_type, seed=args.seed)
+            elif args.command == 'judge-stale':
+                from evirecall.evaluation.stale import run_stale_judge
+                summary = run_stale_judge(args.run, args.references, args.config, args.output)
             else:
                 from evirecall.evaluation.longmemeval import import_scores
                 summary = import_scores(args.prepared, args.scores, args.output, allow_partial=args.allow_partial)

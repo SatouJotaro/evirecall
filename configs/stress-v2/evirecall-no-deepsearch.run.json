@@ -1,0 +1,22 @@
+{
+  "agent_backend": "evirecall.agents.smurfs:make_smurfs_no_deepsearch_agent",
+  "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+  "condition": "stress-v2-evirecall-no-deepsearch",
+  "tasks": "../../data/processed/stress-cross-role-v2/public/tasks.jsonl",
+  "budget": {
+    "max_items": 6,
+    "max_characters": 4000
+  },
+  "max_concurrency": 4,
+  "limits": {
+    "episode_timeout_s": 120,
+    "run_timeout_s": 1200,
+    "max_calls": 250,
+    "max_events_per_episode": 500,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 1.5
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}

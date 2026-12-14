@@ -1,0 +1,26 @@
+% Shared by the report and the poster. Needs tikz with the libraries arrows.meta, positioning and fit.
+\providecommand{\archfont}{\footnotesize}%
+\providecommand{\archgap}{7mm}%
+\begin{tikzpicture}[
+  font=\sffamily\archfont, node distance=3.5mm and \archgap, >={Stealth[length=1.8mm]},
+  box/.style={draw=#1, fill=#1!8, rounded corners=1.5pt, align=center, inner sep=3pt, minimum height=8.5mm},
+  box/.default=archgrey, flow/.style={->, black!65, line width=0.6pt}]
+  \node[box] (turns) {Turns and updates\\from all roles};
+  \node[box, right=of turns, yshift=7.5mm, text width=30mm] (raw) {Raw turns\\(never changed)};
+  \node[box, right=of turns, yshift=-7.5mm, text width=30mm] (sum) {Short summaries\\with source links};
+  \node[box=archblue, right=of raw, text width=30mm, yshift=-7.5mm, minimum height=13mm] (fuse)
+    {\textbf{Validity labels}\\current / uncertain /\\superseded};
+  \node[box, right=of fuse, text width=25mm, minimum height=13mm] (pack) {Evidence\\(8 items)};
+  \node[box, right=of pack, text width=15mm, minimum height=13mm] (ans) {Answer};
+  \node[box=archblue, below=6mm of ans, text width=15mm] (ver) {Verifier};
+  \node[box, below=6mm of pack, text width=25mm] (deep) {DeepSearch};
+  \draw[flow] (turns.east) -- ++(3mm,0) |- (raw.west);
+  \draw[flow] (turns.east) -- ++(3mm,0) |- (sum.west);
+  \draw[flow] (raw.east) -- ++(3mm,0) |- ([yshift=2mm]fuse.west);
+  \draw[flow] (sum.east) -- ++(3mm,0) |- ([yshift=-2mm]fuse.west);
+  \draw[flow] (fuse) -- (pack);
+  \draw[flow] (pack) -- (ans);
+  \draw[flow] ([yshift=-4mm]ans.west) -- ++(-2.5mm,0) |- (deep.east);
+  \draw[flow] (deep) -- (pack);
+  \draw[flow, <->] (ans) -- (ver);
+\end{tikzpicture}

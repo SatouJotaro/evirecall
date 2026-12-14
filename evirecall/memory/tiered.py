@@ -214,9 +214,10 @@ class TieredSummaryMemory:
             return ""
 
         last_row = non_empty[-1] if non_empty else rows[-1]
+        primary_row = next((r for r in reversed(non_empty) if r["is_authoritative"] == 1), last_row)
         # A summary is authoritative ONLY if at least one supporting record is authoritative
         # and the summary's primary writer is authoritative.
-        auth_flag = 1 if any(r["is_authoritative"] == 1 for r in rows) else 0
+        auth_flag = 1 if (any(r["is_authoritative"] == 1 for r in rows) and primary_row["is_authoritative"] == 1) else 0
         max_seq = max(int(r["seq"]) for r in rows)
         self._summary_counter += 1
         summary_id = f"sum-{self._summary_counter:05d}"
@@ -225,7 +226,7 @@ class TieredSummaryMemory:
                 " ".join(
                     [
                         summary_text,
-                        last_row["writer_role"],
+                        primary_row["writer_role"],
                         last_row["timestamp"] or "",
                         last_row["source_time_raw"] or "",
                     ]
@@ -241,7 +242,7 @@ class TieredSummaryMemory:
                 summary_id,
                 summary_text,
                 json.dumps(list(dict.fromkeys(source_ids))),
-                last_row["writer_role"],
+                primary_row["writer_role"],
                 last_row["timestamp"],
                 last_row["source_time_raw"],
                 validity,
@@ -407,7 +408,10 @@ class EviRecallMemory(TieredSummaryMemory):
     """Evidence-aware shared memory: provenance + authority validity filtering + bounded raw recovery.
 
     Ablation switches:
-    - enable_validity=False (-validity): disables authority-based supersession/uncertainty marking.
+    - enable_validity=False (-validity): legacy ablation falling back to plain BM25 raw hits.
+    - keep_pipeline_without_validity=True with enable_validity=False (-validity-only): keeps the full
+      v4 retrieval pipeline (raw anchors, slot-quota summary fusion, neighbor expansion, DeepSearch)
+      while dropping every validity signal, isolating validity cleanly.
     - enable_recovery=False (-recovery): disables bounded raw evidence recovery on affected summaries.
     """
 
@@ -419,15 +423,19 @@ class EviRecallMemory(TieredSummaryMemory):
         authoritative_roles: frozenset[str] = AUTHORITATIVE_ROLES,
         window_turns: int = 4,
         summary_max_chars: int = 640,
+        keep_pipeline_without_validity: bool = False,
     ) -> None:
         super().__init__(window_turns=window_turns, summary_max_chars=summary_max_chars)
         self.enable_validity = bool(enable_validity)
+        self.keep_pipeline_without_validity = bool(keep_pipeline_without_validity)
         self.enable_recovery = bool(enable_recovery)
         self.authoritative_roles = frozenset(r.strip().lower() for r in authoritative_roles)
 
     def _base_route(self) -> str:
         if self.enable_validity and self.enable_recovery:
             return "evirecall"
+        if not self.enable_validity and self.enable_recovery and self.keep_pipeline_without_validity:
+            return "evirecall-validity-only-off"
         if not self.enable_validity and self.enable_recovery:
             return "evirecall-no-validity"
         if self.enable_validity and not self.enable_recovery:
@@ -535,7 +543,7 @@ class EviRecallMemory(TieredSummaryMemory):
             sid = row["source_id"]
             if validity_map and sid in validity_map:
                 validity = validity_map[sid]
-            elif row["kind"] == "update" and row["is_authoritative"]:
+            elif self.enable_validity and row["kind"] == "update" and row["is_authoritative"]:
                 validity = "current"
             else:
                 validity = "unreviewed"
@@ -571,6 +579,16 @@ class EviRecallMemory(TieredSummaryMemory):
                         neighbors.append(nb["source_id"])
         return neighbors
 
+    def _superseded_source_ids(self) -> set[str]:
+        if not self.enable_validity:
+            return set()
+        conn = self._require_conn()
+        rows = conn.execute("SELECT source_ids_json FROM summaries WHERE validity = 'superseded'").fetchall()
+        out: set[str] = set()
+        for row in rows:
+            out.update(json.loads(row["source_ids_json"]))
+        return out
+
     def search_extra(
         self,
         queries: list[str],
@@ -581,6 +599,7 @@ class EviRecallMemory(TieredSummaryMemory):
         """Bounded secondary retrieval (DeepSearch) for expansion queries across raw + summary layers."""
         self._require_conn()
         self._flush()
+        superseded_ids = self._superseded_source_ids()
         candidate_ids: list[str] = []
         combined_terms: list[str] = []
         for q in queries[:3]:
@@ -590,13 +609,13 @@ class EviRecallMemory(TieredSummaryMemory):
             combined_terms.extend(terms)
             for r in self._search_raw(terms, max(budget.max_items * 2, 12)):
                 sid = r["source_id"]
-                if sid not in exclude_ids and sid not in candidate_ids:
+                if sid not in exclude_ids and sid not in superseded_ids and sid not in candidate_ids:
                     candidate_ids.append(sid)
             for srow in self._search_summaries(terms, 4):
                 if srow["validity"] == "superseded" and self.enable_validity:
                     continue
                 for sid in json.loads(srow["source_ids_json"]):
-                    if sid not in exclude_ids and sid not in candidate_ids:
+                    if sid not in exclude_ids and sid not in superseded_ids and sid not in candidate_ids:
                         candidate_ids.append(sid)
         if not candidate_ids:
             return EvidencePacket((), route=f"{self._base_route()}-deepsearch")
@@ -616,18 +635,21 @@ class EviRecallMemory(TieredSummaryMemory):
 
         summary_rows = self._search_summaries(terms, max(budget.max_items * 4, 20))
 
-        # Check if validity filtering is disabled (-validity ablation).
-        if not self.enable_validity:
+        # Check if validity filtering is disabled (legacy -validity ablation).
+        if not self.enable_validity and not self.keep_pipeline_without_validity:
             if not self.enable_recovery:
                 return self._pack_summaries(summary_rows, budget, terms, route=self._base_route())
             # Without validity filtering, recover raw hits by ordinary BM25 without supersession logic.
             raw_rows = self._search_raw(terms, max(budget.max_items * 4, 20))
             return self._pack_raw(raw_rows, budget, terms, route=self._base_route())
 
-        # Validity filtering is ENABLED.
-        affected_rows = [r for r in summary_rows if r["validity"] in ("superseded", "uncertain")]
-        current_rows = [r for r in summary_rows if r["validity"] == "current"]
-        unreviewed_rows = [r for r in summary_rows if r["validity"] == "unreviewed"]
+        # Validity filtering is ENABLED (or -validity-only keeps the full pipeline with all summaries unreviewed).
+        if self.enable_validity:
+            affected_rows = [r for r in summary_rows if r["validity"] in ("superseded", "uncertain")]
+            current_rows = [r for r in summary_rows if r["validity"] == "current"]
+            unreviewed_rows = [r for r in summary_rows if r["validity"] == "unreviewed"]
+        else:
+            affected_rows, current_rows, unreviewed_rows = [], [], list(summary_rows)
 
         # If recovery is disabled (-recovery ablation), filter out superseded summaries
         # and return current/uncertain/unreviewed summaries only (no raw record lookup).
@@ -689,16 +711,26 @@ class EviRecallMemory(TieredSummaryMemory):
             if (r["timestamp"] or r["source_time_raw"])
         }
         has_temporal_span = len(distinct_times) >= 2
-        if has_temporal_span and auth_top:
-            newest_seq = max(int(r["seq"]) for r in auth_top)
+        implicit_update_detected = False
+        if self.enable_validity and has_temporal_span and auth_top:
+            newest_row = max(auth_top, key=lambda r: int(r["seq"]))
+            newest_seq = int(newest_row["seq"])
+            newest_has_cue = _has_update_cue(newest_row["text"])
+            if newest_has_cue:
+                implicit_update_detected = True
             for r in auth_top:
                 sid = r["source_id"]
                 if sid in validity_map:
                     continue
                 if int(r["seq"]) == newest_seq:
                     validity_map[sid] = "current"
-                elif _has_update_cue(r["text"]):
+                elif newest_has_cue or _has_update_cue(r["text"]):
                     validity_map[sid] = "uncertain"
+            if newest_has_cue:
+                for r in top_window:
+                    sid = r["source_id"]
+                    if r["is_authoritative"] != 1 and sid not in validity_map:
+                        validity_map[sid] = "uncertain"
 
         prioritized_ids: list[str] = []
         # 1) Explicit authoritative superseding updates + current summaries (if any).
@@ -706,22 +738,86 @@ class EviRecallMemory(TieredSummaryMemory):
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 
-        # 2) Query-relevant BM25 raw hits (non-superseded first, preserving BM25 relevance order).
-        active_hits = [r["source_id"] for r in raw_hits if r["source_id"] not in superseded_sources]
+        # 2) Query-relevant BM25 raw hits (non-superseded first; when explicit or implicit
+        #    authoritative updates exist, prioritize authoritative hits ahead of non-authoritative repetitions).
+        active_rows = [r for r in raw_hits if r["source_id"] not in superseded_sources]
+        if self.enable_validity and (superseding_ids or implicit_update_detected):
+            active_rows = (
+                [r for r in active_rows if r["is_authoritative"] == 1]
+                + [r for r in active_rows if r["is_authoritative"] != 1]
+            )
+        active_hits = [r["source_id"] for r in active_rows]
         stale_hits = [r["source_id"] for r in raw_hits if r["source_id"] in superseded_sources]
+
+        # 3) Slot-quota fusion: reserve dedicated top-k slots for cross-session summary turns
+        #    and immediate same-session neighbor turns when budget.max_items >= 4 so multi-session
+        #    and multi-turn evidence is actually reachable inside max_items.
+        if budget.max_items >= 6:
+            summary_quota, neighbor_quota = 2, 2
+        elif budget.max_items >= 4:
+            summary_quota, neighbor_quota = 1, 1
+        else:
+            summary_quota, neighbor_quota = 0, 0
+
+        raw_quota = max(
+            1,
+            budget.max_items - len(prioritized_ids) - summary_quota - neighbor_quota,
+        )
+        added_raw = 0
         for sid in active_hits:
+            if added_raw >= raw_quota:
+                break
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
+                added_raw += 1
 
-        # 3) Fuse top non-superseded session-summary sources (improves multi-session recall)
-        #    and immediate same-session neighbor turns for top anchors.
-        summary_fused: list[str] = []
-        for srow in (current_rows + unreviewed_rows)[:3]:
-            for sid in json.loads(srow["source_ids_json"]):
-                if sid not in superseded_sources and sid not in prioritized_ids and sid not in summary_fused:
-                    summary_fused.append(sid)
+        covered_sessions = {_session_bucket(sid) for sid in prioritized_ids}
+        summary_cross_session: list[str] = []
+        summary_other: list[str] = []
+        conn = self._require_conn()
+        for srow in (current_rows + unreviewed_rows)[:6]:
+            sids = [sid for sid in json.loads(srow["source_ids_json"]) if sid not in superseded_sources]
+            if not sids:
+                continue
+            # Prefer authoritative turns within each matched summary.
+            ordered_sids: list[str] = []
+            non_auth_sids: list[str] = []
+            for sid in sids:
+                r = conn.execute("SELECT is_authoritative FROM raw WHERE source_id = ?", (sid,)).fetchone()
+                if r is not None and r["is_authoritative"] == 1:
+                    ordered_sids.append(sid)
+                else:
+                    non_auth_sids.append(sid)
+            for sid in ordered_sids + non_auth_sids:
+                if sid in prioritized_ids or sid in summary_cross_session or sid in summary_other:
+                    continue
+                bucket = _session_bucket(sid)
+                if bucket not in covered_sessions:
+                    summary_cross_session.append(sid)
+                    covered_sessions.add(bucket)
+                    break  # One diverse anchor per novel session first.
+                else:
+                    summary_other.append(sid)
+
+        added_sum = 0
+        for sid in summary_cross_session:
+            if added_sum >= summary_quota:
+                break
+            if sid not in prioritized_ids:
+                prioritized_ids.append(sid)
+                added_sum += 1
+
         neighbors = self._same_session_neighbors(active_hits, limit_anchors=3)
-        for sid in summary_fused + neighbors + stale_hits:
+        added_nb = 0
+        for sid in neighbors:
+            if added_nb >= neighbor_quota:
+                break
+            if sid not in prioritized_ids and sid not in superseded_sources:
+                prioritized_ids.append(sid)
+                added_nb += 1
+
+        # 4) Backfill any remaining slots (if quotas had fewer candidates or items got skipped).
+        for sid in active_hits + summary_cross_session + summary_other + neighbors + stale_hits:
             if sid not in prioritized_ids:
                 prioritized_ids.append(sid)
 
@@ -829,8 +925,13 @@ def make_evirecall_memory() -> EviRecallMemory:
 
 
 def make_evirecall_no_validity_memory() -> EviRecallMemory:
-    """Ablation factory: EviRecall without validity filtering (-validity)."""
+    """Legacy ablation factory: EviRecall without validity filtering (-validity, plain BM25 raw fallback)."""
     return EviRecallMemory(enable_validity=False, enable_recovery=True)
+
+
+def make_evirecall_validity_only_off_memory() -> EviRecallMemory:
+    """Clean ablation factory: full v4 EviRecall pipeline with all validity signals removed (-validity-only)."""
+    return EviRecallMemory(enable_validity=False, enable_recovery=True, keep_pipeline_without_validity=True)
 
 
 def make_evirecall_no_recovery_memory() -> EviRecallMemory:

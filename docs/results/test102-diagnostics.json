@@ -1,0 +1,378 @@
+{
+  "recent-history": {
+    "correct": 8,
+    "gold_session_recall_any": 0.06862745098039216,
+    "gold_session_recall_all": 0.0392156862745098,
+    "error_buckets": {
+      "retrieval_complete_miss": 91,
+      "abstention_false_negative": 3
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 0,
+      "verifier_flagged": 0,
+      "recovery_reanswers": 0,
+      "recovery_revised": 0
+    },
+    "input_tokens": 207600,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 207600
+      }
+    }
+  },
+  "bm25": {
+    "correct": 67,
+    "gold_session_recall_any": 0.9901960784313726,
+    "gold_session_recall_all": 0.8333333333333334,
+    "error_buckets": {
+      "abstention_false_negative": 24,
+      "retrieval_complete_miss": 1,
+      "multi_session_aggregation_error": 4,
+      "temporal_reasoning_error": 2,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1,
+      "answer_reasoning_error": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 0,
+      "verifier_flagged": 0,
+      "recovery_reanswers": 0,
+      "recovery_revised": 0
+    },
+    "input_tokens": 214576,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 214576
+      }
+    }
+  },
+  "bm25-smurfs": {
+    "correct": 68,
+    "gold_session_recall_any": 0.9901960784313726,
+    "gold_session_recall_all": 0.8333333333333334,
+    "error_buckets": {
+      "abstention_false_negative": 23,
+      "retrieval_complete_miss": 1,
+      "retrieval_partial_miss": 1,
+      "multi_session_aggregation_error": 4,
+      "answer_reasoning_error": 1,
+      "temporal_reasoning_error": 1,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 0,
+      "verifier_flagged": 0,
+      "recovery_reanswers": 0,
+      "recovery_revised": 0
+    },
+    "input_tokens": 214576,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 214576
+      }
+    }
+  },
+  "tiered-summary": {
+    "correct": 33,
+    "gold_session_recall_any": 0.9509803921568627,
+    "gold_session_recall_all": 0.7843137254901961,
+    "error_buckets": {
+      "retrieval_complete_miss": 5,
+      "abstention_false_negative": 55,
+      "answer_reasoning_error": 2,
+      "retrieval_partial_miss": 4,
+      "multi_session_aggregation_error": 2,
+      "knowledge_update_stale_error": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 0,
+      "verifier_flagged": 0,
+      "recovery_reanswers": 0,
+      "recovery_revised": 0
+    },
+    "input_tokens": 219202,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 219202
+      }
+    }
+  },
+  "evirecall-no-jev": {
+    "correct": 80,
+    "gold_session_recall_any": 0.9803921568627451,
+    "gold_session_recall_all": 0.8921568627450981,
+    "error_buckets": {
+      "answer_reasoning_error": 3,
+      "retrieval_complete_miss": 2,
+      "retrieval_partial_miss": 2,
+      "abstention_false_negative": 9,
+      "multi_session_aggregation_error": 3,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 31,
+      "deepsearch_found_items": 31,
+      "verifier_triggered": 86,
+      "verifier_flagged": 5,
+      "recovery_reanswers": 5,
+      "recovery_revised": 5
+    },
+    "input_tokens": 397469,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 103,
+        "failed": 1,
+        "input_tokens": 167380
+      },
+      "chat.completions.verify": {
+        "requests": 86,
+        "failed": 0,
+        "input_tokens": 158410
+      },
+      "chat.completions.recovery": {
+        "requests": 5,
+        "failed": 0,
+        "input_tokens": 8584
+      },
+      "chat.completions.expand_query": {
+        "requests": 31,
+        "failed": 0,
+        "input_tokens": 6017
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 31,
+        "failed": 0,
+        "input_tokens": 57078
+      }
+    }
+  },
+  "evirecall-full": {
+    "correct": 77,
+    "gold_session_recall_any": 0.9803921568627451,
+    "gold_session_recall_all": 0.9117647058823529,
+    "error_buckets": {
+      "abstention_false_negative": 12,
+      "retrieval_complete_miss": 2,
+      "retrieval_partial_miss": 2,
+      "multi_session_aggregation_error": 4,
+      "answer_reasoning_error": 1,
+      "unjudged": 1,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1
+    },
+    "role_stats": {
+      "jev_calls": 102,
+      "jev_bypassed": 68,
+      "jev_escalated": 3,
+      "jev_triggered_deepsearch": 31,
+      "deepsearch_calls": 53,
+      "deepsearch_found_items": 53,
+      "verifier_triggered": 51,
+      "verifier_flagged": 2,
+      "recovery_reanswers": 2,
+      "recovery_revised": 2
+    },
+    "input_tokens": 597541,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 107,
+        "failed": 5,
+        "input_tokens": 167380
+      },
+      "jev.verify_gate": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 218947
+      },
+      "chat.completions.expand_query": {
+        "requests": 56,
+        "failed": 3,
+        "input_tokens": 10375
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 53,
+        "failed": 0,
+        "input_tokens": 96433
+      },
+      "chat.completions.verify": {
+        "requests": 53,
+        "failed": 2,
+        "input_tokens": 100648
+      },
+      "chat.completions.recovery": {
+        "requests": 2,
+        "failed": 0,
+        "input_tokens": 3758
+      }
+    }
+  },
+  "evirecall-validity-only-off": {
+    "correct": 78,
+    "gold_session_recall_any": 0.9803921568627451,
+    "gold_session_recall_all": 0.8921568627450981,
+    "error_buckets": {
+      "abstention_false_negative": 10,
+      "retrieval_complete_miss": 2,
+      "retrieval_partial_miss": 5,
+      "multi_session_aggregation_error": 3,
+      "answer_reasoning_error": 1,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 33,
+      "deepsearch_found_items": 33,
+      "verifier_triggered": 28,
+      "verifier_flagged": 3,
+      "recovery_reanswers": 3,
+      "recovery_revised": 3
+    },
+    "input_tokens": 314770,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 177237
+      },
+      "chat.completions.expand_query": {
+        "requests": 33,
+        "failed": 0,
+        "input_tokens": 6458
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 35,
+        "failed": 2,
+        "input_tokens": 65181
+      },
+      "chat.completions.verify": {
+        "requests": 28,
+        "failed": 0,
+        "input_tokens": 59717
+      },
+      "chat.completions.recovery": {
+        "requests": 3,
+        "failed": 0,
+        "input_tokens": 6177
+      }
+    }
+  },
+  "evirecall-no-recovery": {
+    "correct": 34,
+    "gold_session_recall_any": 0.9509803921568627,
+    "gold_session_recall_all": 0.7843137254901961,
+    "error_buckets": {
+      "retrieval_complete_miss": 5,
+      "answer_reasoning_error": 4,
+      "abstention_false_negative": 55,
+      "multi_session_aggregation_error": 1,
+      "retrieval_partial_miss": 2,
+      "knowledge_update_stale_error": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 0,
+      "verifier_flagged": 0,
+      "recovery_reanswers": 0,
+      "recovery_revised": 0
+    },
+    "input_tokens": 219404,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 104,
+        "failed": 2,
+        "input_tokens": 219404
+      }
+    }
+  },
+  "evirecall-no-deepsearch": {
+    "correct": 72,
+    "gold_session_recall_any": 0.9901960784313726,
+    "gold_session_recall_all": 0.8431372549019608,
+    "error_buckets": {
+      "answer_reasoning_error": 1,
+      "abstention_false_negative": 22,
+      "retrieval_complete_miss": 1,
+      "multi_session_aggregation_error": 2,
+      "retrieval_partial_miss": 1,
+      "knowledge_update_stale_error": 2,
+      "abstention_false_positive": 1
+    },
+    "role_stats": {
+      "jev_calls": 0,
+      "jev_bypassed": 0,
+      "jev_escalated": 0,
+      "jev_triggered_deepsearch": 0,
+      "deepsearch_calls": 0,
+      "deepsearch_found_items": 0,
+      "verifier_triggered": 83,
+      "verifier_flagged": 3,
+      "recovery_reanswers": 3,
+      "recovery_revised": 3
+    },
+    "input_tokens": 321341,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 167380
+      },
+      "chat.completions.verify": {
+        "requests": 83,
+        "failed": 0,
+        "input_tokens": 148210
+      },
+      "chat.completions.recovery": {
+        "requests": 3,
+        "failed": 0,
+        "input_tokens": 5751
+      }
+    }
+  }
+}

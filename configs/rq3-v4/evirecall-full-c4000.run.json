@@ -1,0 +1,22 @@
+{
+  "agent_backend": "evirecall.agents.smurfs:make_smurfs_jev_agent",
+  "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+  "condition": "rq3-evirecall-full-c4000",
+  "tasks": "../../data/processed/rq3-v4/tasks-24.jsonl",
+  "budget": {
+    "max_items": 4,
+    "max_characters": 4000
+  },
+  "max_concurrency": 4,
+  "limits": {
+    "episode_timeout_s": 150,
+    "run_timeout_s": 1800,
+    "max_calls": 200,
+    "max_events_per_episode": 2000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 1.2
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}

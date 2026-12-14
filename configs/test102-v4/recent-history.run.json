@@ -1,0 +1,22 @@
+{
+  "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+  "memory_backend": "evirecall.memory.baselines:make_recent_history_memory",
+  "condition": "test102-v4-recent-history",
+  "tasks": "../../data/processed/longmemeval-s-split/test/tasks.jsonl",
+  "budget": {
+    "max_items": 8,
+    "max_characters": 8000
+  },
+  "max_concurrency": 4,
+  "limits": {
+    "episode_timeout_s": 150,
+    "run_timeout_s": 3600,
+    "max_calls": 600,
+    "max_events_per_episode": 2000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.5,
+    "max_cost_usd": 3.0
+  },
+  "repetition": 1,
+  "history_mode": "independent"
+}

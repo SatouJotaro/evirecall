@@ -1,0 +1,22 @@
+{
+  "agent_backend": "evirecall.agents.llm:make_deepseek_agent",
+  "memory_backend": "evirecall.memory.baselines:make_bm25_memory",
+  "condition": "stale40-bm25",
+  "tasks": "../../data/processed/stale-sample-40/public/tasks.jsonl",
+  "budget": {
+    "max_items": 8,
+    "max_characters": 8000
+  },
+  "limits": {
+    "episode_timeout_s": 120,
+    "run_timeout_s": 3600,
+    "max_calls": 720,
+    "max_events_per_episode": 1000,
+    "max_attempts": 2,
+    "retry_backoff_s": 1.0,
+    "max_cost_usd": 1.8
+  },
+  "repetition": 1,
+  "history_mode": "independent",
+  "max_concurrency": 4
+}

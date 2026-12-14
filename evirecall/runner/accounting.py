@@ -83,6 +83,8 @@ def _summary(calls):
     usage = [call.get('usage') or {} for call in calls]
     token_known = sum(all(item.get(key) is not None for key in _USAGE[:2]) for item in usage)
     cost_known = sum(item.get('cost_usd') is not None for item in usage)
+    cached_vals = [item.get('cached_input_tokens') for item in usage]
+    uncached_vals = [item.get('uncached_cost_usd') for item in usage]
     result = {
         'requests': count,
         'known_cost_usd': sum(item.get('cost_usd') or 0 for item in usage),
@@ -93,6 +95,16 @@ def _summary(calls):
         'unfinished_calls': sum(call['event'] == 'call.started' for call in calls),
         'completed_calls': sum(call.get('status') == 'completed' for call in calls),
         'failed_calls': sum(call.get('status') == 'failed' for call in calls),
+        'cached_input_tokens': (
+            sum(v for v in cached_vals if isinstance(v, int))
+            if any(isinstance(v, int) for v in cached_vals)
+            else 0
+        ),
+        'uncached_cost_usd': (
+            sum(uncached_vals)
+            if count and all(v is not None for v in uncached_vals)
+            else None
+        ),
     }
     for key in _USAGE:
         result[key] = sum(item[key] for item in usage) if count and all(item.get(key) is not None for item in usage) else None

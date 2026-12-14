@@ -25,6 +25,9 @@ class ExecutionLimits:
     max_attempts: int = 1
     retry_backoff_s: float = 0.1
     max_cost_usd: float | None = None
+    # Charge reserved against max_cost_usd for each call whose cost is unknown (e.g. a dropped connection).
+    # None keeps the strict policy: an unknown charge under a cost cap stops further calls.
+    unknown_call_cost_usd: float | None = None
 
     def __post_init__(self):
         for key in ('episode_timeout_s', 'run_timeout_s'):
@@ -34,7 +37,7 @@ class ExecutionLimits:
         for key in ('max_calls', 'max_events_per_episode', 'max_attempts'):
             if type(getattr(self, key)) is not int or getattr(self, key) < 1:
                 raise ContractError(f'{key} must be a positive integer')
-        for key in ('retry_backoff_s', 'max_cost_usd'):
+        for key in ('retry_backoff_s', 'max_cost_usd', 'unknown_call_cost_usd'):
             value = getattr(self, key)
             if value is not None and (type(value) not in (int, float)
                                       or not math.isfinite(value) or value < 0):
@@ -42,16 +45,26 @@ class ExecutionLimits:
         if self.retry_backoff_s is None:
             raise ContractError('retry_backoff_s is required')
 
+    def capped_cost(self, summary):
+        """Spend counted against max_cost_usd, or None when unknown charges have no reserve."""
+        if summary['unknown_cost_calls'] and self.unknown_call_cost_usd is None:
+            return None
+        return summary['known_cost_usd'] + summary['unknown_cost_calls'] * (self.unknown_call_cost_usd or 0.0)
+
 
 class RuntimeContext:
-    def __init__(self, task, emit, register, sources, ledger, store_path, limits):
+    def __init__(self, task, emit, register, sources, ledger, store_path, limits, *,
+                 register_batch=None, prior_requests=0, prior_cost_usd=0.0):
         self.task = task
         self._emit = emit
         self._register = register
+        self._register_batch = register_batch
         self.sources = sources
         self.ledger = ledger
         self.store_path = Path(store_path)
         self.limits = limits
+        self._prior_requests = prior_requests
+        self._prior_cost_usd = prior_cost_usd
         self.deadline = time.monotonic() + limits.episode_timeout_s
         self.events = 0
 
@@ -84,6 +97,30 @@ class RuntimeContext:
             self._register(observation)
             self.sources[observation.source_id] = observation
 
+    def register_sources_batch(self, observations):
+        """Durably register a sequence of initial task observations in one batch."""
+        self.check_limits()
+        if self._register_batch is None:
+            for obs in observations:
+                self.register_source(obs)
+            return
+        new_observations = []
+        pending = {}
+        for observation in observations:
+            if not isinstance(observation, Observation):
+                raise ContractError('Expected an Observation')
+            previous = self.sources.get(observation.source_id)
+            if previous is None:
+                previous = pending.get(observation.source_id)
+            if previous is not None and previous != observation:
+                raise ContractError('An immutable source ID cannot be overwritten')
+            if previous is None:
+                pending[observation.source_id] = observation
+                new_observations.append(observation)
+        if new_observations:
+            self._register_batch(new_observations)
+            self.sources.update(pending)
+
     def call(self, request, *, role, operation, phase, provider, model,
              usage_fn=None, actual_model_fn=None, metadata=None, retry_on=(), max_attempts=None):
         """Record physical attempts; adapters must disable hidden SDK retries.
@@ -106,11 +143,11 @@ class RuntimeContext:
         for attempt in range(1, attempts + 1):
             self.check_limits()
             total = self.ledger.summary()
-            if total['requests'] >= self.limits.max_calls:
+            if total['requests'] + self._prior_requests >= self.limits.max_calls:
                 raise ExecutionStopped('budget_exhausted', 'Run request limit reached')
             if self.limits.max_cost_usd is not None:
-                if total['known_cost_usd'] >= self.limits.max_cost_usd or (
-                        total['requests'] and total['cost_usd'] is None):
+                spent = self.limits.capped_cost(total)
+                if spent is None or spent + self._prior_cost_usd >= self.limits.max_cost_usd:
                     raise ExecutionStopped('budget_exhausted', 'Cost cap reached or prior charges unknown')
             call_id = self.ledger.start(task_id=self.task.task_id, role=role, operation=operation,
                                         phase=phase, provider=provider, model=model,

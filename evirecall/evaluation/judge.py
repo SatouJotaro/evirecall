@@ -10,10 +10,10 @@ import hashlib
 import json
 import math
 import os
+from http.client import HTTPException
 from pathlib import Path
 import re
 import shutil
-import socket
 from urllib import error, request
 from urllib.parse import urlsplit
 from uuid import uuid4
@@ -63,7 +63,7 @@ def _configuration(config_path):
     path = Path(config_path).resolve()
     config = json.loads(path.read_text(encoding='utf-8-sig'))
     check_fields(config, {'endpoint', 'model', 'official_source_dir', 'request_timeout_s', 'limits'},
-                 {'api_key_env', 'pricing'})
+                 {'api_key_env', 'pricing', 'max_concurrency', 'thinking', 'expected_actual_model'})
     endpoint = require_text(config['endpoint'], 'endpoint')
     parsed = urlsplit(endpoint)
     try:
@@ -77,6 +77,10 @@ def _configuration(config_path):
     if parsed.scheme == 'http' and not local:
         raise ContractError('HTTP is permitted only for literal loopback offline services')
     require_text(config['model'], 'model')
+    if config.get('thinking') not in (None, 'disabled', 'enabled'):
+        raise ContractError('thinking must be disabled, enabled, or absent')
+    if config.get('expected_actual_model') is not None:
+        require_text(config['expected_actual_model'], 'expected_actual_model')
     _finite(config['request_timeout_s'], 'request_timeout_s', positive=True)
     check_fields(config['limits'], {'max_calls', 'max_attempts', 'max_cost_usd'},
                  {field.name for field in fields(ExecutionLimits)})
@@ -88,10 +92,16 @@ def _configuration(config_path):
     if parsed.scheme == 'https' and env is None:
         raise ContractError('HTTPS requires an explicit api_key_env name')
     if config.get('pricing') is not None:
-        check_fields(config['pricing'], {'source', 'input_usd_per_million', 'output_usd_per_million'})
+        check_fields(config['pricing'], {'source', 'input_usd_per_million', 'output_usd_per_million'},
+                     {'cache_hit_usd_per_million'})
         require_text(config['pricing']['source'], 'pricing.source')
         for name in ('input_usd_per_million', 'output_usd_per_million'):
             _finite(config['pricing'][name], 'pricing.' + name)
+        if config['pricing'].get('cache_hit_usd_per_million') is not None:
+            _finite(config['pricing']['cache_hit_usd_per_million'], 'pricing.cache_hit_usd_per_million')
+    max_concurrency = config.get('max_concurrency', 1)
+    if type(max_concurrency) is not int or max_concurrency < 1:
+        raise ContractError('max_concurrency must be a positive integer')
     require_text(config['official_source_dir'], 'official_source_dir')
     config['official_source_dir'] = str((path.parent / config['official_source_dir']).resolve())
     load_official_prompt(config['official_source_dir'])
@@ -162,12 +172,41 @@ def _usage(payload, pricing):
     prompt, completion = raw.get('prompt_tokens'), raw.get('completion_tokens')
     if any(type(n) is not int or n < 0 for n in (prompt, completion)):
         return None
-    cached = raw.get('prompt_tokens_details')
-    cache_unknown = cached is not None and (not isinstance(cached, dict) or cached.get('cached_tokens', 0) != 0)
+    cached_tokens = 0
+    cache_unknown = False
+    if 'prompt_cache_hit_tokens' in raw:
+        hit = raw.get('prompt_cache_hit_tokens')
+        if type(hit) is not int or hit < 0 or hit > prompt:
+            cache_unknown = True
+        else:
+            cached_tokens = hit
+    elif raw.get('prompt_tokens_details') is not None:
+        details = raw.get('prompt_tokens_details')
+        if not isinstance(details, dict):
+            cache_unknown = True
+        else:
+            hit = details.get('cached_tokens', 0)
+            if type(hit) is not int or hit < 0 or hit > prompt:
+                cache_unknown = True
+            else:
+                cached_tokens = hit
     cost = None
-    if pricing is not None and not cache_unknown:
-        cost = (prompt * pricing['input_usd_per_million'] + completion * pricing['output_usd_per_million']) / 1_000_000
+    uncached_cost = None
+    if pricing is not None:
+        uncached_cost = (prompt * pricing['input_usd_per_million'] + completion * pricing['output_usd_per_million']) / 1_000_000
+        if not cache_unknown:
+            if cached_tokens == 0:
+                cost = uncached_cost
+            elif pricing.get('cache_hit_usd_per_million') is not None:
+                miss_tokens = prompt - cached_tokens
+                cost = (
+                    miss_tokens * pricing['input_usd_per_million']
+                    + cached_tokens * pricing['cache_hit_usd_per_million']
+                    + completion * pricing['output_usd_per_million']
+                ) / 1_000_000
     return dict(input_tokens=prompt, output_tokens=completion, cost_usd=cost,
+                cached_input_tokens=cached_tokens if not cache_unknown else None,
+                uncached_cost_usd=uncached_cost,
                 cost_basis='declared_estimate' if cost is not None else 'unknown',
                 provider_billed_cost_usd=None, pricing_source=pricing['source'] if pricing else None)
 
@@ -185,6 +224,9 @@ class JudgeFactory:
         directory = Path(self.evaluator_dir)
         payload = dict(model=self.config['model'], messages=[dict(role='user', content=task.query)],
                        n=1, temperature=0, max_tokens=10)
+        if self.config.get('thinking'):
+            # The official 10-token limit leaves no room for hidden reasoning tokens.
+            payload['thinking'] = {'type': self.config['thinking']}
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
         request_id = uuid4().hex
         raw = directory / 'judge' / 'raw'; raw.mkdir(parents=True, exist_ok=True)
@@ -213,7 +255,7 @@ class JudgeFactory:
                 if status == 429 or status >= 500:
                     raise JudgeRetriableError(f'http_{status}') from None
                 raise JudgeHTTPError(f'http_{status}') from None
-            except (error.URLError, TimeoutError, socket.timeout):
+            except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
                 append_jsonl(directory / 'judge/http.jsonl', dict(task_id=task.task_id, status_class='network_or_timeout'))
                 raise JudgeRetriableError('network_or_timeout') from None
             # Auth headers are never persisted. Redact any unexpected credential echo.
@@ -227,9 +269,14 @@ class JudgeFactory:
                 result = json.loads(body)
                 if not isinstance(result, dict):
                     raise ValueError
-                return result
             except (ValueError, UnicodeDecodeError):
                 raise JudgeHTTPError('invalid_response_json') from None
+            expected = self.config.get('expected_actual_model')
+            if expected and result.get('model') != expected:
+                # A gateway may route one alias to several upstreams; keep one judge per suite.
+                append_jsonl(directory / 'judge/http.jsonl', dict(task_id=task.task_id, status_class='unexpected_judge_model'))
+                raise JudgeRetriableError('unexpected_judge_model')
+            return result
 
         def actual_model(value):
             model = require_text(value.get('model'), 'actual_model')
@@ -305,7 +352,8 @@ def run_judge(prepared_dir, config_path, output_dir):
             execute_tasks(tasks, output / 'execution', condition='longmemeval-official-judge', limits=limits,
                           history_mode='independent', agent_factory=JudgeFactory(config, str(output), mapping),
                           memory_factory=FixtureMemory,
-                          provenance=dict(evaluator_only=True, official_source_sha256=OFFICIAL_SOURCE_SHA256))
+                          provenance=dict(evaluator_only=True, official_source_sha256=OFFICIAL_SOURCE_SHA256),
+                          max_concurrency=config.get('max_concurrency', 1))
     except Exception as exc:
         execution_error = type(exc).__name__
         write_json(output / 'judge/wrapper-failure.json', dict(error_kind=execution_error))

@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+from http.client import HTTPException
 import json
 import math
 import os
 import re
-import socket
 from typing import Any, Callable
 from urllib import error, request
 from urllib.parse import urlsplit
@@ -142,6 +142,8 @@ def parse_jev_usage(payload: dict[str, Any], config: JevConfig) -> dict[str, Any
         "input_tokens": inp,
         "output_tokens": out,
         "cost_usd": cost,
+        "cached_input_tokens": 0,
+        "uncached_cost_usd": cost,
         "cost_basis": "declared_estimate" if cost is not None else "unknown",
         "provider_billed_cost_usd": None,
         "pricing_source": config.pricing_source if cost is not None else None,
@@ -175,7 +177,7 @@ def _http_post_jev(
         if status == 429 or status >= 500:
             raise JevRetriableError(f"http_{status}") from None
         raise JevHTTPError(f"http_{status}") from None
-    except (error.URLError, TimeoutError, socket.timeout):
+    except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
         raise JevRetriableError("network_or_timeout") from None
     try:
         parsed = json.loads(body)

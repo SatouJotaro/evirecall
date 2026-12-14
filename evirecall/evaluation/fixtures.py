@@ -17,7 +17,7 @@ class FixtureExpectation:
 
 def load_expectations(path: Path) -> dict[str, FixtureExpectation]:
     expectations = {}
-    for line in path.read_text(encoding="utf-8").splitlines():
+    for line in path.read_text(encoding="utf-8").split("\n"):
         if not line.strip():
             continue
         data = json.loads(line)

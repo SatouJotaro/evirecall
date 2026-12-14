@@ -1,0 +1,127 @@
+% EviRecall poster, A1 portrait. Block layout follows the course poster template.
+% Build: pdflatex poster.tex (figures come from scripts/make_report_assets.py).
+\documentclass{article}
+\usepackage[paperwidth=594mm,paperheight=841mm,margin=16mm,top=0mm,bottom=14mm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[scaled]{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,xcolor,tikz,enumitem}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\graphicspath{{../figures/}}
+\definecolor{purplebar}{HTML}{6B2FA0}
+\definecolor{headbg}{HTML}{F3E7B3}
+\definecolor{headfg}{HTML}{8A4B00}
+\definecolor{ink}{HTML}{191919}
+\definecolor{archblue}{HTML}{257DE0}
+\definecolor{archgrey}{HTML}{6E6E6E}
+\pagestyle{empty}\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}
+\color{ink}
+\newcommand{\body}{\fontsize{27}{34.5}\selectfont\raggedright}
+\newcommand{\archfont}{\fontsize{10.5}{12.5}\selectfont}
+\newcommand{\archgap}{5mm}
+\newcommand{\note}{\fontsize{21}{27}\selectfont\color{black!70}}
+\newlength{\colw}\setlength{\colw}{274mm}
+\newcommand{\head}[2]{\colorbox{headbg}{\makebox[\dimexpr#1-2\fboxsep\relax][c]{%
+  \rule[-4mm]{0pt}{15mm}\fontsize{34}{38}\selectfont\bfseries\color{headfg}#2}}\par\vspace{6mm}}
+\newcommand{\stress}[1]{\textbf{\color{purplebar}#1}}
+\setlist[itemize]{leftmargin=11mm,itemsep=3mm,topsep=3mm,parsep=0pt,label=\textcolor{purplebar}{\textbullet}}
+\fboxsep=0pt
+\begin{document}
+\hspace*{-16mm}\colorbox{purplebar}{\makebox[594mm][c]{\rule[-6mm]{0pt}{18mm}\fontsize{28}{32}\selectfont\bfseries\color{white}%
+  CSC5051 / CSC6052 / MDS5110 \ Natural Language Processing \ $\cdot$ \ CUHK-Shenzhen \ $\cdot$ \ Fall 2026}}
+
+\vspace{8mm}
+\begin{minipage}[c]{478mm}
+{\fontsize{66}{76}\selectfont\bfseries EviRecall: When Does Tracking the Validity\\of Shared Memory Help Multi-Agent Systems?\par}
+\vspace{7mm}
+{\fontsize{28}{37}\selectfont Bijun Zeng (226020337) \quad Chengyu Tang (226010320) \quad Xiaochen Bai (225040170)\\
+Contact: chengyutang@link.cuhk.edu.cn\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{68mm}\centering
+\includegraphics[width=58mm]{qr_repo.png}\\[2mm]{\fontsize{20}{24}\selectfont Code and results}
+\end{minipage}
+
+\vspace{6mm}
+\colorbox{purplebar!9}{\begin{minipage}{562mm}\centering\vspace{8mm}
+{\fontsize{38}{48}\selectfont\bfseries\color{purplebar}Labelling outdated memory adds 6.2 points when facts change.\\Finding the new fact is still the bottleneck.\par}\vspace{7mm}\end{minipage}}
+
+\vspace{8mm}
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Question}
+The user cuts the hotel budget. The planner recalls the old plan, the executor repeats it, and the verifier accepts it
+because the others agree. Every step cites a real record, but the record is \stress{no longer valid}.
+
+\vspace{5mm}
+\textbf{Should shared memory track which records still hold?}
+
+\vspace{5mm}
+\textbf{Test:} one answer model, 8 evidence items, 8000 characters.
+\begin{itemize}
+\item \textbf{LongMemEval:} 102 questions on long chats
+\item \textbf{STALE:} 400 scenarios where a later chat overturns an earlier fact, 3 questions each
+\item \textbf{Baselines:} recent history, BM25 search, summaries
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Method}
+\resizebox{\colw}{!}{\input{../figures/architecture.tex}}
+
+\vspace{6mm}
+\begin{itemize}
+\item Keep \textbf{every raw turn}; summaries link back to their sources.
+\item Label evidence \textbf{current, uncertain or superseded}. Only the user, the environment, the system or a tool can overturn a
+record. An agent repeating a claim cannot.
+\item \textbf{Search again} if information is missing, and \textbf{verify} when labels signal a conflict.
+\end{itemize}
+\end{minipage}
+
+\vspace{8mm}
+\head{562mm}{Main result: EviRecall beats BM25 on both benchmarks}
+\begin{minipage}[c]{368mm}\includegraphics[width=368mm]{accuracy.pdf}\end{minipage}\hfill
+\begin{minipage}[c]{182mm}\body
+\stress{+12.7 points} over BM25 on LongMemEval\par{\note 95\% interval 6.0 to 20.2\par}
+\vspace{5mm}
+\stress{+5.9 points} over BM25 on STALE\par{\note 95\% interval 3.0 to 8.8\par}
+\vspace{5mm}
+\textbf{Summaries match us on the STALE total}, mostly with cautious answers. When the agent must \textbf{act} on the new fact, EviRecall
+gets 17.8\%, BM25 11.5\% and summaries 8.2\%.
+\end{minipage}
+
+\vspace{8mm}
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Which parts help?}
+\includegraphics[width=244mm]{poster_effects.pdf}
+
+{\note Filled marker: 95\% interval excludes zero. DeepSearch: LongMemEval only.\par}
+\begin{itemize}
+\item \textbf{Validity labels} add 6.2 points on STALE, with no measurable effect on LongMemEval.
+\item \textbf{Raw evidence} is vital for details. On STALE it helps action (+7.8) but lowers the total.
+\item \textbf{Jev} adds requests but no measurable gain.
+\end{itemize}
+\end{minipage}\hfill
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Why STALE stays hard}
+\includegraphics[width=\colw]{poster_stale.pdf}
+
+\vspace{4mm}
+In \stress{58\%} of these questions, EviRecall finds only the old fact.
+
+\vspace{6mm}
+\textbf{Success.} A user waits before trying new apps, and later says they now grab them at once. Labels point the agent to the later one.
+
+\vspace{5mm}
+\textbf{Failure.} A graphic designer later describes a first day on a hospital floor. That turn never mentions design, so only
+the old job is found, and the agent says nothing has changed.
+\end{minipage}
+
+\vspace{8mm}
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Limitations}
+Grading uses our answer model, not official graders. Most conditions ran once.
+\end{minipage}\hfill
+\begin{minipage}[t]{\colw}\body
+\head{\colw}{Next step}
+Search for what may have \textbf{replaced} a fact, not only for text that resembles the question.
+\end{minipage}
+\end{document}

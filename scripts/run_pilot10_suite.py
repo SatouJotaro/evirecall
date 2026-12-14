@@ -34,7 +34,17 @@ CONDITIONS: list[dict[str, str]] = [
     },
     {
         "name": "evirecall-full",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_jev_agent",
+        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+    },
+    {
+        "name": "evirecall-no-jev",
         "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
+        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
+    },
+    {
+        "name": "evirecall-no-deepsearch",
+        "agent_backend": "evirecall.agents.smurfs:make_smurfs_no_deepsearch_agent",
         "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
     },
     {
@@ -46,16 +56,6 @@ CONDITIONS: list[dict[str, str]] = [
         "name": "evirecall-no-recovery",
         "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
         "memory_backend": "evirecall.memory.tiered:make_evirecall_no_recovery_memory",
-    },
-    {
-        "name": "evirecall-v3",
-        "agent_backend": "evirecall.agents.smurfs:make_smurfs_agent",
-        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
-    },
-    {
-        "name": "evirecall-v3-jev",
-        "agent_backend": "evirecall.agents.smurfs:make_smurfs_jev_agent",
-        "memory_backend": "evirecall.memory.tiered:make_evirecall_memory",
     },
 ]
 
@@ -117,6 +117,7 @@ def write_configs() -> tuple[dict[str, Path], Path]:
             "source": "deepseek-api-docs-declared-2026",
             "input_usd_per_million": 0.28,
             "output_usd_per_million": 0.42,
+            "cache_hit_usd_per_million": 0.028,
         },
         "limits": {
             "episode_timeout_s": 60,
@@ -143,7 +144,7 @@ def run_cli(args: list[str], env: dict[str, str]) -> None:
 
 
 def read_jsonl(path: Path) -> list[dict[str, Any]]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").split("\n") if line.strip()]
 
 
 def summarize_suite() -> dict[str, Any]:

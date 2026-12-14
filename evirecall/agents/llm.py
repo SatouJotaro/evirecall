@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import hashlib
+from http.client import HTTPException
 import json
 import math
 import os
 import re
-import socket
 from typing import Any, Callable
 from urllib import error, request
 from urllib.parse import urlsplit
@@ -84,6 +84,7 @@ class OpenAICompatibleConfig:
     max_tokens: int = 512
     temperature: float = 0.0
     pricing: DeclaredPricing | None = None
+    thinking: str | None = None  # None sends no field (provider default); "disabled" / "enabled" is explicit
 
     def __post_init__(self) -> None:
         parsed = urlsplit(require_text(self.endpoint, "endpoint"))
@@ -116,6 +117,12 @@ class OpenAICompatibleConfig:
             raise ContractError("max_tokens must be a positive integer")
         if isinstance(self.temperature, bool) or not isinstance(self.temperature, (int, float)) or not math.isfinite(self.temperature) or self.temperature < 0:
             raise ContractError("temperature must be finite and nonnegative")
+        if self.thinking not in (None, "disabled", "enabled"):
+            raise ContractError("thinking must be disabled, enabled, or unset")
+
+    def request_options(self) -> dict[str, Any]:
+        """Optional provider fields shared by every chat request."""
+        return {"thinking": {"type": self.thinking}} if self.thinking else {}
 
 
 def _optional_float_env(name: str) -> float | None:
@@ -178,6 +185,7 @@ def resolve_deepseek_config_from_env() -> OpenAICompatibleConfig:
         max_tokens=max_tokens,
         temperature=temperature,
         pricing=pricing,
+        thinking=os.environ.get("EVIRECALL_LLM_THINKING", "").strip() or None,
     )
 
 
@@ -210,25 +218,29 @@ def parse_usage(payload: dict[str, Any], pricing: DeclaredPricing | None) -> dic
                 cached_tokens = hit
 
     cost: float | None = None
-    if pricing is not None and not cache_unknown:
-        if cached_tokens == 0:
-            cost = (
-                prompt * pricing.input_usd_per_million
-                + completion * pricing.output_usd_per_million
-            ) / 1_000_000
-        elif pricing.cache_hit_usd_per_million is not None:
-            miss_tokens = prompt - cached_tokens
-            cost = (
-                miss_tokens * pricing.input_usd_per_million
-                + cached_tokens * pricing.cache_hit_usd_per_million
-                + completion * pricing.output_usd_per_million
-            ) / 1_000_000
+    uncached_cost: float | None = None
+    if pricing is not None:
+        uncached_cost = (
+            prompt * pricing.input_usd_per_million
+            + completion * pricing.output_usd_per_million
+        ) / 1_000_000
+        if not cache_unknown:
+            if cached_tokens == 0:
+                cost = uncached_cost
+            elif pricing.cache_hit_usd_per_million is not None:
+                miss_tokens = prompt - cached_tokens
+                cost = (
+                    miss_tokens * pricing.input_usd_per_million
+                    + cached_tokens * pricing.cache_hit_usd_per_million
+                    + completion * pricing.output_usd_per_million
+                ) / 1_000_000
 
     return {
         "input_tokens": prompt,
         "output_tokens": completion,
         "cost_usd": cost,
         "cached_input_tokens": cached_tokens if not cache_unknown else None,
+        "uncached_cost_usd": uncached_cost,
         "cost_basis": "declared_estimate" if cost is not None else "unknown",
         "provider_billed_cost_usd": None,
         "pricing_source": pricing.source if pricing is not None else None,
@@ -285,7 +297,7 @@ def _http_post_json(
         if status == 429 or status >= 500:
             raise LLMRetriableError(f"http_{status}") from None
         raise LLMHTTPError(f"http_{status}") from None
-    except (error.URLError, TimeoutError, socket.timeout):
+    except (OSError, HTTPException):  # includes URLError, timeouts and dropped connections
         raise LLMRetriableError("network_or_timeout") from None
     try:
         parsed = json.loads(body)
@@ -365,6 +377,7 @@ class DeepSeekAgent:
             ],
             "temperature": config.temperature,
             "max_tokens": config.max_tokens,
+            **config.request_options(),
         }
         encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
         request_sha256 = hashlib.sha256(encoded).hexdigest()
