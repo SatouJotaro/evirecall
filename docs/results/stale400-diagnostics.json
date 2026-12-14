@@ -24,6 +24,11 @@
       "dim1": 400,
       "dim2": 378,
       "dim3": 338
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 1,
+      "dim2": 4,
+      "dim3": 0
     }
   },
   "bm25": {
@@ -79,6 +84,11 @@
       "dim1": 90,
       "dim2": 261,
       "dim3": 283
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 57,
+      "dim2": 77,
+      "dim3": 11
     }
   },
   "bm25-smurfs": {
@@ -134,6 +144,11 @@
       "dim1": 92,
       "dim2": 266,
       "dim3": 280
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 56,
+      "dim2": 67,
+      "dim3": 5
     }
   },
   "tiered-summary": {
@@ -197,6 +212,11 @@
       "dim1": 153,
       "dim2": 317,
       "dim3": 311
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 84,
+      "dim2": 109,
+      "dim3": 11
     }
   },
   "evirecall": {
@@ -244,6 +264,11 @@
       "dim1": 39,
       "dim2": 184,
       "dim3": 241
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 23,
+      "dim2": 55,
+      "dim3": 10
     }
   },
   "evirecall-jev": {
@@ -291,6 +316,11 @@
       "dim1": 36,
       "dim2": 229,
       "dim3": 268
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 28,
+      "dim2": 68,
+      "dim3": 20
     }
   },
   "evirecall-validity-only-off": {
@@ -342,6 +372,11 @@
       "dim1": 34,
       "dim2": 203,
       "dim3": 248
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 22,
+      "dim2": 65,
+      "dim3": 13
     }
   },
   "evirecall-no-recovery": {
@@ -405,6 +440,11 @@
       "dim1": 170,
       "dim2": 311,
       "dim3": 317
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 100,
+      "dim2": 120,
+      "dim3": 18
     }
   }
 }

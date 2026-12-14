@@ -19,7 +19,14 @@
       "recovery_reanswers": 0,
       "recovery_revised": 0
     },
-    "input_tokens": 207600
+    "input_tokens": 207600,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 207600
+      }
+    }
   },
   "bm25": {
     "correct": 67,
@@ -46,7 +53,14 @@
       "recovery_reanswers": 0,
       "recovery_revised": 0
     },
-    "input_tokens": 214576
+    "input_tokens": 214576,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 214576
+      }
+    }
   },
   "bm25-smurfs": {
     "correct": 68,
@@ -74,7 +88,14 @@
       "recovery_reanswers": 0,
       "recovery_revised": 0
     },
-    "input_tokens": 214576
+    "input_tokens": 214576,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 214576
+      }
+    }
   },
   "tiered-summary": {
     "correct": 33,
@@ -100,7 +121,14 @@
       "recovery_reanswers": 0,
       "recovery_revised": 0
     },
-    "input_tokens": 219202
+    "input_tokens": 219202,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 219202
+      }
+    }
   },
   "evirecall-no-jev": {
     "correct": 80,
@@ -127,7 +155,34 @@
       "recovery_reanswers": 5,
       "recovery_revised": 5
     },
-    "input_tokens": 397469
+    "input_tokens": 397469,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 103,
+        "failed": 1,
+        "input_tokens": 167380
+      },
+      "chat.completions.verify": {
+        "requests": 86,
+        "failed": 0,
+        "input_tokens": 158410
+      },
+      "chat.completions.recovery": {
+        "requests": 5,
+        "failed": 0,
+        "input_tokens": 8584
+      },
+      "chat.completions.expand_query": {
+        "requests": 31,
+        "failed": 0,
+        "input_tokens": 6017
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 31,
+        "failed": 0,
+        "input_tokens": 57078
+      }
+    }
   },
   "evirecall-full": {
     "correct": 77,
@@ -155,7 +210,39 @@
       "recovery_reanswers": 2,
       "recovery_revised": 2
     },
-    "input_tokens": 597541
+    "input_tokens": 597541,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 107,
+        "failed": 5,
+        "input_tokens": 167380
+      },
+      "jev.verify_gate": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 218947
+      },
+      "chat.completions.expand_query": {
+        "requests": 56,
+        "failed": 3,
+        "input_tokens": 10375
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 53,
+        "failed": 0,
+        "input_tokens": 96433
+      },
+      "chat.completions.verify": {
+        "requests": 53,
+        "failed": 2,
+        "input_tokens": 100648
+      },
+      "chat.completions.recovery": {
+        "requests": 2,
+        "failed": 0,
+        "input_tokens": 3758
+      }
+    }
   },
   "evirecall-validity-only-off": {
     "correct": 78,
@@ -182,7 +269,34 @@
       "recovery_reanswers": 3,
       "recovery_revised": 3
     },
-    "input_tokens": 314770
+    "input_tokens": 314770,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 177237
+      },
+      "chat.completions.expand_query": {
+        "requests": 33,
+        "failed": 0,
+        "input_tokens": 6458
+      },
+      "chat.completions.deepsearch_answer": {
+        "requests": 35,
+        "failed": 2,
+        "input_tokens": 65181
+      },
+      "chat.completions.verify": {
+        "requests": 28,
+        "failed": 0,
+        "input_tokens": 59717
+      },
+      "chat.completions.recovery": {
+        "requests": 3,
+        "failed": 0,
+        "input_tokens": 6177
+      }
+    }
   },
   "evirecall-no-recovery": {
     "correct": 34,
@@ -208,7 +322,14 @@
       "recovery_reanswers": 0,
       "recovery_revised": 0
     },
-    "input_tokens": 219404
+    "input_tokens": 219404,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 104,
+        "failed": 2,
+        "input_tokens": 219404
+      }
+    }
   },
   "evirecall-no-deepsearch": {
     "correct": 72,
@@ -235,6 +356,23 @@
       "recovery_reanswers": 3,
       "recovery_revised": 3
     },
-    "input_tokens": 321341
+    "input_tokens": 321341,
+    "by_operation": {
+      "chat.completions": {
+        "requests": 102,
+        "failed": 0,
+        "input_tokens": 167380
+      },
+      "chat.completions.verify": {
+        "requests": 83,
+        "failed": 0,
+        "input_tokens": 148210
+      },
+      "chat.completions.recovery": {
+        "requests": 3,
+        "failed": 0,
+        "input_tokens": 5751
+      }
+    }
   }
 }

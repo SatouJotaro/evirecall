@@ -66,11 +66,19 @@ def diagnose() -> None:
     lme = {}
     for _, name, _ in ROWS:
         a = analyze_longmemeval_run(runs / "test102-bohrium" / name, runs / "test102-bohrium" / f"{name}-judge", refs)
-        calls = [c for c in rows_of(runs / "test102-bohrium" / name / "calls.jsonl")
-                 if c["event"] == "call.finished" and c["status"] == "completed"]
+        finished = [c for c in rows_of(runs / "test102-bohrium" / name / "calls.jsonl")
+                    if c["event"] == "call.finished"]
+        calls = [c for c in finished if c["status"] == "completed"]
+        by_operation: dict[str, dict[str, int]] = defaultdict(lambda: {"requests": 0, "failed": 0, "input_tokens": 0})
+        for c in finished:
+            row = by_operation[c["operation"]]
+            row["requests"] += 1
+            row["failed"] += int(c["status"] != "completed")
+            row["input_tokens"] += (c["usage"] or {}).get("input_tokens") or 0
         lme[name] = {k: a[k] for k in ("correct", "gold_session_recall_any", "gold_session_recall_all",
                                        "error_buckets", "role_stats")}
         lme[name]["input_tokens"] = sum((c["usage"] or {}).get("input_tokens") or 0 for c in calls)
+        lme[name]["by_operation"] = dict(by_operation)
     (RESULTS / "test102-diagnostics.json").write_text(json.dumps(lme, indent=2) + "\n", encoding="utf-8")
 
     stale: dict[str, Any] = {}
@@ -80,6 +88,7 @@ def diagnose() -> None:
             continue
         by: dict[str, dict[str, list[int]]] = {q: defaultdict(lambda: [0, 0]) for q in DIMS}
         declined: Counter[str] = Counter()
+        declined_passed: Counter[str] = Counter()
         for shard in shards:
             answers = {r["task_id"]: r for r in rows_of(shard / name / "results.jsonl")}
             for j in rows_of(shard / f"{name}-judge" / "judgments.jsonl"):
@@ -89,9 +98,12 @@ def diagnose() -> None:
                              else "old_only" if hit["old_hit"] else "none")
                     by[q][found][0] += int(j[f"{q}_eval"]["pass"])
                     by[q][found][1] += 1
-                    declined[q] += bool(_ABSTAIN_RE.search(answers[f"{j['scenario_id']}-{q}"]["prediction"] or ""))
+                    says_so = bool(_ABSTAIN_RE.search(answers[f"{j['scenario_id']}-{q}"]["prediction"] or ""))
+                    declined[q] += says_so
+                    declined_passed[q] += int(says_so and j[f"{q}_eval"]["pass"])
         stale[name] = {"passed_of_n_by_sessions_found": {q: dict(v) for q, v in by.items()},
-                       "says_not_enough_information": dict(declined)}
+                       "says_not_enough_information": dict(declined),
+                       "says_not_enough_information_and_passed": dict(declined_passed)}
     (RESULTS / "stale400-diagnostics.json").write_text(json.dumps(stale, indent=2) + "\n", encoding="utf-8")
 
 
