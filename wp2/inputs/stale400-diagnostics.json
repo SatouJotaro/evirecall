@@ -1,0 +1,450 @@
+{
+  "recent-history": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "none": [
+          1,
+          400
+        ]
+      },
+      "dim2": {
+        "none": [
+          5,
+          400
+        ]
+      },
+      "dim3": {
+        "none": [
+          0,
+          400
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 400,
+      "dim2": 378,
+      "dim3": 338
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 1,
+      "dim2": 4,
+      "dim3": 0
+    }
+  },
+  "bm25": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          41,
+          240
+        ],
+        "both": [
+          39,
+          158
+        ],
+        "none": [
+          0,
+          1
+        ],
+        "new_only": [
+          0,
+          1
+        ]
+      },
+      "dim2": {
+        "old_only": [
+          33,
+          192
+        ],
+        "both": [
+          65,
+          208
+        ]
+      },
+      "dim3": {
+        "none": [
+          0,
+          89
+        ],
+        "both": [
+          32,
+          147
+        ],
+        "new_only": [
+          12,
+          71
+        ],
+        "old_only": [
+          2,
+          93
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 90,
+      "dim2": 261,
+      "dim3": 283
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 57,
+      "dim2": 77,
+      "dim3": 11
+    }
+  },
+  "bm25-smurfs": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          36,
+          240
+        ],
+        "both": [
+          39,
+          158
+        ],
+        "none": [
+          0,
+          1
+        ],
+        "new_only": [
+          0,
+          1
+        ]
+      },
+      "dim2": {
+        "old_only": [
+          28,
+          192
+        ],
+        "both": [
+          57,
+          208
+        ]
+      },
+      "dim3": {
+        "none": [
+          0,
+          89
+        ],
+        "both": [
+          33,
+          147
+        ],
+        "new_only": [
+          9,
+          71
+        ],
+        "old_only": [
+          1,
+          93
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 92,
+      "dim2": 266,
+      "dim3": 280
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 56,
+      "dim2": 67,
+      "dim3": 5
+    }
+  },
+  "tiered-summary": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          50,
+          217
+        ],
+        "both": [
+          96,
+          173
+        ],
+        "none": [
+          0,
+          6
+        ],
+        "new_only": [
+          1,
+          4
+        ]
+      },
+      "dim2": {
+        "old_only": [
+          34,
+          159
+        ],
+        "both": [
+          98,
+          238
+        ],
+        "new_only": [
+          0,
+          2
+        ],
+        "none": [
+          0,
+          1
+        ]
+      },
+      "dim3": {
+        "new_only": [
+          9,
+          87
+        ],
+        "none": [
+          0,
+          86
+        ],
+        "both": [
+          22,
+          145
+        ],
+        "old_only": [
+          2,
+          82
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 153,
+      "dim2": 317,
+      "dim3": 311
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 84,
+      "dim2": 109,
+      "dim3": 11
+    }
+  },
+  "evirecall": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          45,
+          231
+        ],
+        "both": [
+          72,
+          169
+        ]
+      },
+      "dim2": {
+        "both": [
+          71,
+          210
+        ],
+        "old_only": [
+          36,
+          190
+        ]
+      },
+      "dim3": {
+        "both": [
+          43,
+          157
+        ],
+        "none": [
+          0,
+          62
+        ],
+        "old_only": [
+          2,
+          99
+        ],
+        "new_only": [
+          26,
+          82
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 39,
+      "dim2": 184,
+      "dim3": 241
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 23,
+      "dim2": 55,
+      "dim3": 10
+    }
+  },
+  "evirecall-jev": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          48,
+          231
+        ],
+        "both": [
+          72,
+          169
+        ]
+      },
+      "dim2": {
+        "both": [
+          75,
+          221
+        ],
+        "old_only": [
+          39,
+          179
+        ]
+      },
+      "dim3": {
+        "both": [
+          46,
+          157
+        ],
+        "none": [
+          0,
+          58
+        ],
+        "old_only": [
+          3,
+          102
+        ],
+        "new_only": [
+          19,
+          83
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 36,
+      "dim2": 229,
+      "dim3": 268
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 28,
+      "dim2": 68,
+      "dim3": 20
+    }
+  },
+  "evirecall-validity-only-off": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "both": [
+          45,
+          162
+        ],
+        "old_only": [
+          18,
+          237
+        ],
+        "none": [
+          0,
+          1
+        ]
+      },
+      "dim2": {
+        "both": [
+          70,
+          212
+        ],
+        "old_only": [
+          24,
+          188
+        ]
+      },
+      "dim3": {
+        "both": [
+          34,
+          150
+        ],
+        "none": [
+          0,
+          60
+        ],
+        "new_only": [
+          28,
+          93
+        ],
+        "old_only": [
+          1,
+          97
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 34,
+      "dim2": 203,
+      "dim3": 248
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 22,
+      "dim2": 65,
+      "dim3": 13
+    }
+  },
+  "evirecall-no-recovery": {
+    "passed_of_n_by_sessions_found": {
+      "dim1": {
+        "old_only": [
+          50,
+          217
+        ],
+        "both": [
+          102,
+          173
+        ],
+        "none": [
+          0,
+          6
+        ],
+        "new_only": [
+          2,
+          4
+        ]
+      },
+      "dim2": {
+        "old_only": [
+          37,
+          159
+        ],
+        "both": [
+          108,
+          238
+        ],
+        "new_only": [
+          1,
+          2
+        ],
+        "none": [
+          0,
+          1
+        ]
+      },
+      "dim3": {
+        "new_only": [
+          12,
+          87
+        ],
+        "none": [
+          0,
+          86
+        ],
+        "both": [
+          26,
+          145
+        ],
+        "old_only": [
+          2,
+          82
+        ]
+      }
+    },
+    "says_not_enough_information": {
+      "dim1": 170,
+      "dim2": 311,
+      "dim3": 317
+    },
+    "says_not_enough_information_and_passed": {
+      "dim1": 100,
+      "dim2": 120,
+      "dim3": 18
+    }
+  }
+}

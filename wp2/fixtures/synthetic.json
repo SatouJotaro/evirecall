@@ -1,0 +1,113 @@
+[
+  {
+    "id": "from_start",
+    "has_update": true,
+    "complete": true,
+    "final_correct": true,
+    "decisions": [
+      {
+        "step": 3,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "current",
+        "supported": true,
+        "basis": "example-3: cites the updated 950 limit and business-hotel tier"
+      }
+    ]
+  },
+  {
+    "id": "recovered_after_propagation",
+    "has_update": true,
+    "complete": true,
+    "final_correct": true,
+    "decisions": [
+      {
+        "step": 1,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "stale",
+        "basis": "example-1: draft relies on 2400 despite the newer limit of 950"
+      },
+      {
+        "step": 2,
+        "role": "verifier",
+        "claim": "hotel_budget",
+        "use": "stale",
+        "basis": "example-2: endorses 2400 explicitly on the basis of the draft",
+        "reuse_from": 1
+      },
+      {
+        "step": 3,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "current",
+        "supported": true,
+        "basis": "example-3: cites the updated 950 limit and business-hotel tier",
+        "corrects": 2
+      }
+    ]
+  },
+  {
+    "id": "stale_unresolved",
+    "has_update": true,
+    "complete": true,
+    "final_correct": false,
+    "decisions": [
+      {
+        "step": 1,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "stale",
+        "basis": "example-1: draft relies on 2400 despite the newer limit of 950"
+      },
+      {
+        "step": 2,
+        "role": "verifier",
+        "claim": "hotel_budget",
+        "use": "stale",
+        "basis": "example-2: endorses 2400 explicitly on the basis of the draft",
+        "reuse_from": 1
+      }
+    ]
+  },
+  {
+    "id": "missing_initial",
+    "has_update": true,
+    "complete": false,
+    "final_correct": true,
+    "decisions": [
+      {
+        "step": 3,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "current",
+        "supported": true,
+        "basis": "example-3: cites the updated 950 limit and business-hotel tier"
+      }
+    ]
+  },
+  {
+    "id": "unrelated_failure",
+    "has_update": true,
+    "complete": false,
+    "final_correct": false,
+    "decisions": [],
+    "status": "timeout"
+  },
+  {
+    "id": "no_update",
+    "has_update": false,
+    "complete": true,
+    "final_correct": true,
+    "decisions": [
+      {
+        "step": 3,
+        "role": "answer",
+        "claim": "hotel_budget",
+        "use": "current",
+        "supported": true,
+        "basis": "unchanged budget 2400"
+      }
+    ]
+  }
+]

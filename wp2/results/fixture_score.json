@@ -1,0 +1,133 @@
+{
+  "episodes": [
+    {
+      "id": "from_start",
+      "has_update": true,
+      "outcome": "no_stale_observed",
+      "final_correct": true,
+      "first_stale_role": null,
+      "stale_decisions": 0,
+      "eligible_decisions": 1,
+      "unknown_decisions": 0,
+      "propagated": false,
+      "edges": [],
+      "complete": true
+    },
+    {
+      "id": "recovered_after_propagation",
+      "has_update": true,
+      "outcome": "recovered",
+      "final_correct": true,
+      "first_stale_role": "answer",
+      "stale_decisions": 2,
+      "eligible_decisions": 3,
+      "unknown_decisions": 0,
+      "propagated": true,
+      "edges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "id": "stale_unresolved",
+      "has_update": true,
+      "outcome": "not_recovered",
+      "final_correct": false,
+      "first_stale_role": "answer",
+      "stale_decisions": 2,
+      "eligible_decisions": 2,
+      "unknown_decisions": 0,
+      "propagated": true,
+      "edges": [
+        [
+          1,
+          2
+        ]
+      ],
+      "complete": true
+    },
+    {
+      "id": "missing_initial",
+      "has_update": true,
+      "outcome": "unknown",
+      "final_correct": true,
+      "first_stale_role": null,
+      "stale_decisions": 0,
+      "eligible_decisions": 1,
+      "unknown_decisions": 0,
+      "propagated": null,
+      "edges": [],
+      "complete": false
+    },
+    {
+      "id": "unrelated_failure",
+      "has_update": true,
+      "outcome": "other_failure",
+      "final_correct": false,
+      "first_stale_role": null,
+      "stale_decisions": 0,
+      "eligible_decisions": 0,
+      "unknown_decisions": 0,
+      "propagated": null,
+      "edges": [],
+      "complete": false
+    },
+    {
+      "id": "no_update",
+      "has_update": false,
+      "outcome": "control",
+      "final_correct": true,
+      "first_stale_role": null,
+      "stale_decisions": 0,
+      "eligible_decisions": 1,
+      "unknown_decisions": 0,
+      "propagated": false,
+      "edges": [],
+      "complete": true
+    }
+  ],
+  "update_n": 5,
+  "outcomes": {
+    "no_stale_observed": 1,
+    "recovered": 1,
+    "not_recovered": 1,
+    "unknown": 1,
+    "other_failure": 1
+  },
+  "update_final_correct": {
+    "numerator": 3,
+    "denominator": 5,
+    "rate": 0.6
+  },
+  "stale_use_observed_decisions": {
+    "numerator": 4,
+    "denominator": 7,
+    "rate": 0.5714285714285714
+  },
+  "unknown_decisions": 0,
+  "incomplete_update_episodes": 2,
+  "confirmed_propagation_lower_bound": {
+    "numerator": 2,
+    "denominator": 5,
+    "rate": 0.4
+  },
+  "propagation_unknown": 2,
+  "confirmed_recovery_lower_bound": {
+    "numerator": 1,
+    "denominator": 5,
+    "rate": 0.2
+  },
+  "recovery_after_observed_stale": {
+    "numerator": 1,
+    "denominator": 2,
+    "rate": 0.5
+  },
+  "control_correct": {
+    "numerator": 1,
+    "denominator": 1,
+    "rate": 1.0
+  }
+}

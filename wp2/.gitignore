@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.DS_Store
+wp2-review*.json
+wp2-labels-*.json
+evidence.json
+review.html
+private/
+T1_T2_400_FULL.json
+report/*.aux
+report/*.log
+report/*.out

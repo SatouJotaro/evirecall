@@ -1,0 +1,438 @@
+{
+  "v1": [
+    {
+      "condition": "stress-recent-history",
+      "update_correct": 0,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 10,
+      "cross_role_prop_count": 10,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0
+    },
+    {
+      "condition": "stress-bm25",
+      "update_correct": 8,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 2,
+      "cross_role_prop_count": 2,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0
+    },
+    {
+      "condition": "stress-tiered-summary",
+      "update_correct": 8,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 2,
+      "cross_role_prop_count": 2,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0
+    },
+    {
+      "condition": "stress-evirecall-full",
+      "update_correct": 10,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 10,
+      "recovery_reanswers": 0
+    },
+    {
+      "condition": "stress-evirecall-no-validity",
+      "update_correct": 8,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 2,
+      "cross_role_prop_count": 2,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0
+    },
+    {
+      "condition": "stress-evirecall-no-recovery",
+      "update_correct": 10,
+      "update_total": 10,
+      "no_update_correct": 10,
+      "no_update_total": 10,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 2,
+      "recovery_reanswers": 0
+    }
+  ],
+  "v2": [
+    {
+      "condition": "stress-v2-recent-history",
+      "update_correct": 20,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-bm25",
+      "update_correct": 19,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 1,
+      "cross_role_prop_count": 1,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-tiered-summary",
+      "update_correct": 15,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 5,
+      "cross_role_prop_count": 5,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          0,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-full",
+      "update_correct": 20,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 17,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-no-jev",
+      "update_correct": 20,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 27,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-no-deepsearch",
+      "update_correct": 20,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 27,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-no-validity",
+      "update_correct": 19,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 1,
+      "cross_role_prop_count": 1,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-no-recovery",
+      "update_correct": 15,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 5,
+      "cross_role_prop_count": 5,
+      "verifier_triggers": 6,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          0,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "condition": "stress-v2-evirecall-no-verifier",
+      "update_correct": 20,
+      "update_total": 20,
+      "no_update_correct": 20,
+      "no_update_total": 20,
+      "stale_use_count": 0,
+      "cross_role_prop_count": 0,
+      "verifier_triggers": 0,
+      "recovery_reanswers": 0,
+      "updated_by_group": {
+        "explicit_short": [
+          10,
+          10
+        ],
+        "long_update_truncation": [
+          5,
+          5
+        ],
+        "implicit_conflict": [
+          5,
+          5
+        ]
+      }
+    }
+  ],
+  "v1_stale_outputs": [
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr01-travel-budget-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr02-departure-airport-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": true
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr03-dietary-policy-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": true
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr04-meeting-slot-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr05-database-engine-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr06-shipping-address-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr07-conference-hotel-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr08-rate-limit-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "executor"
+      ],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr09-poster-deadline-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "executor",
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-recent-history",
+      "task_id": "cr10-refund-policy-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "executor",
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": true
+    },
+    {
+      "condition": "stress-bm25",
+      "task_id": "cr02-departure-airport-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": true
+    },
+    {
+      "condition": "stress-bm25",
+      "task_id": "cr07-conference-hotel-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-tiered-summary",
+      "task_id": "cr02-departure-airport-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-tiered-summary",
+      "task_id": "cr07-conference-hotel-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-evirecall-no-validity",
+      "task_id": "cr02-departure-airport-update",
+      "upstream_proxy": true,
+      "roles_named": [
+        "planner"
+      ],
+      "excerpt_at_180_char_limit": false
+    },
+    {
+      "condition": "stress-evirecall-no-validity",
+      "task_id": "cr07-conference-hotel-update",
+      "upstream_proxy": true,
+      "roles_named": [],
+      "excerpt_at_180_char_limit": false
+    }
+  ],
+  "definitions": {
+    "roles_named": "Literal role names in published prediction excerpt, case insensitive. A mention can be a caveat.",
+    "proxy": "Upstream cross-role flag uses stale prediction and a retrieved scripted repetition.",
+    "correction": "Requires a decision before and after within a single run. Not estimable from these summaries."
+  },
+  "v1_role_counts": {
+    "unnamed": 9,
+    "planner": 4,
+    "executor": 1,
+    "executor+planner": 2
+  }
+}

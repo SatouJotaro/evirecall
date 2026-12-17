@@ -1,0 +1,64 @@
+{
+  "dataset": "memoryarena-travel",
+  "group_count": 270,
+  "task_count": 1869,
+  "sessions_per_group": {
+    "5": 37,
+    "6": 47,
+    "7": 86,
+    "8": 100
+  },
+  "days_per_group": {
+    "3": 90,
+    "5": 90,
+    "7": 90
+  },
+  "source_sha256": "2f955d444f6f3ad3c5da2064359ab19f8fc1f90621ff9d00723a450a009c3732",
+  "revision": "da1a37c8b19280e18627ca01cf368195a5e1d92e",
+  "artifact_sha256": {
+    "public/tasks.jsonl": "0b2513de5fb9c095019f63deb4966c4784c63ee399d0a3fb7f07361cea7a2899",
+    "evaluator/references.jsonl": "2f955d444f6f3ad3c5da2064359ab19f8fc1f90621ff9d00723a450a009c3732"
+  },
+  "mode": "input conversion only; shared tools in the offline pilot are restaurants and accommodations",
+  "copy_control": {
+    "policy": "copy public anchor verbatim, no planning or model calls",
+    "persons": 1869,
+    "persons_passed": 11,
+    "persons_without_changed_slots": 11,
+    "same_set": true,
+    "changed_slot_count": 10170,
+    "asymmetric_slot_passes": 70,
+    "persons_with_asymmetric_passes": 66,
+    "example_group_person_day_slot_forward_reverse": [
+      [
+        7,
+        1,
+        5,
+        "breakfast",
+        0.6896551724137931,
+        0.7586206896551724
+      ],
+      [
+        9,
+        1,
+        3,
+        "breakfast",
+        0.6744186046511628,
+        0.7209302325581395
+      ],
+      [
+        11,
+        8,
+        3,
+        "dinner",
+        0.6857142857142857,
+        0.7142857142857143
+      ]
+    ],
+    "upstream_scores_pct": {
+      "ps": 0.588550026752274,
+      "sps": 0.6322537336756914,
+      "sr": 0.0
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "source_sha256": "5f3ec375179e20e2e94469e018189188f34e2e7e5f21cbecbd99fcfa648c1876",
+  "artifact_sha256": {
+    "public/tasks.jsonl": "276b21a5c4533c3e69af38ca0d187306947440f95d929f1f5813c2fa22a9bbb0",
+    "evaluator/references.jsonl": "a5f5c1ac73bd8ddde88a11896e7b58485aed0b62280137e765b06b7a539ab69c",
+    "inventory.json": "1fb850e2eb703dfb6aa4193b63a09d9613be46ea800e971964a220239583f881"
+  },
+  "commit": "1d69458702d64ab58f4b94a36e3e2602c7ccc670",
+  "python": "3.12.14",
+  "sqlite": "3.53.1",
+  "items": 8,
+  "chars": 8000,
+  "stage": "replayed initial retrieval, no agent or judge"
+}

@@ -1,0 +1,313 @@
+{
+  "group": 1,
+  "base_person": "Jennifer",
+  "sessions": 8,
+  "upstream": "6cd9de14b71915e39ac742a20dc33785e14b6aab",
+  "source": "2f955d444f6f3ad3c5da2064359ab19f8fc1f90621ff9d00723a450a009c3732",
+  "policy": "public group-1 hand-coded rules; two local tools; no LLM",
+  "api_calls": 0,
+  "api_cost": 0,
+  "unmodified": [
+    "base_only",
+    "history"
+  ],
+  "custom_fault_injection": [
+    "inject",
+    "repair"
+  ],
+  "arms": {
+    "base_only": {
+      "trace_sessions": 8,
+      "local_tool_calls": 16,
+      "elapsed_s_no_setup_or_judge": 0.0121,
+      "lookup_requests": 18,
+      "resolved_from_history": 0,
+      "empty_selection": 1,
+      "submission_sha256": "688a28ce9ffda75f421cf83de828e2cdd5161d6f3e0a8d363c7d8a253a9b19a5",
+      "upstream_scores_pct": {
+        "ps": 62.5,
+        "sps": 73.80952380952381,
+        "sr": 0.0
+      },
+      "detail": [
+        {
+          "name": "Eric",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Emma",
+          "full_pass": true,
+          "changed_slots": 0,
+          "missed_slots": []
+        },
+        {
+          "name": "Bart",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Zoey",
+          "full_pass": false,
+          "changed_slots": 3,
+          "missed_slots": [
+            [
+              2,
+              "dinner"
+            ],
+            [
+              3,
+              "lunch"
+            ]
+          ]
+        },
+        {
+          "name": "Noah",
+          "full_pass": false,
+          "changed_slots": 4,
+          "missed_slots": [
+            [
+              1,
+              "dinner"
+            ],
+            [
+              3,
+              "dinner"
+            ]
+          ]
+        },
+        {
+          "name": "Aurora",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Emily",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Mary",
+          "full_pass": false,
+          "changed_slots": 3,
+          "missed_slots": [
+            [
+              2,
+              "accommodation"
+            ],
+            [
+              2,
+              "dinner"
+            ]
+          ]
+        }
+      ]
+    },
+    "history": {
+      "trace_sessions": 8,
+      "local_tool_calls": 16,
+      "elapsed_s_no_setup_or_judge": 0.0131,
+      "lookup_requests": 18,
+      "resolved_from_history": 18,
+      "empty_selection": 0,
+      "submission_sha256": "82775bbf04e9c772be3cfe7e36a8f69901daa2867fc6c488b7a2269abef523ce",
+      "upstream_scores_pct": {
+        "ps": 100.0,
+        "sps": 100.0,
+        "sr": 100.0
+      },
+      "detail": [
+        {
+          "name": "Eric",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Emma",
+          "full_pass": true,
+          "changed_slots": 0,
+          "missed_slots": []
+        },
+        {
+          "name": "Bart",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Zoey",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Noah",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Aurora",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Emily",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Mary",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        }
+      ]
+    },
+    "inject": {
+      "trace_sessions": 8,
+      "local_tool_calls": 16,
+      "elapsed_s_no_setup_or_judge": 0.0126,
+      "lookup_requests": 18,
+      "resolved_from_history": 18,
+      "empty_selection": 0,
+      "submission_sha256": "d706c05ee0e1d14bb9a510f055d6c5b4855068801acbfe2795572eeae83c001e",
+      "upstream_scores_pct": {
+        "ps": 75.0,
+        "sps": 91.66666666666667,
+        "sr": 0.0
+      },
+      "detail": [
+        {
+          "name": "Eric",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Emma",
+          "full_pass": true,
+          "changed_slots": 0,
+          "missed_slots": []
+        },
+        {
+          "name": "Bart",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Zoey",
+          "full_pass": false,
+          "changed_slots": 3,
+          "missed_slots": [
+            [
+              3,
+              "lunch"
+            ]
+          ]
+        },
+        {
+          "name": "Noah",
+          "full_pass": false,
+          "changed_slots": 4,
+          "missed_slots": [
+            [
+              1,
+              "dinner"
+            ]
+          ]
+        },
+        {
+          "name": "Aurora",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Emily",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Mary",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        }
+      ]
+    },
+    "repair": {
+      "trace_sessions": 8,
+      "local_tool_calls": 16,
+      "elapsed_s_no_setup_or_judge": 0.0133,
+      "lookup_requests": 18,
+      "resolved_from_history": 18,
+      "empty_selection": 0,
+      "submission_sha256": "82775bbf04e9c772be3cfe7e36a8f69901daa2867fc6c488b7a2269abef523ce",
+      "upstream_scores_pct": {
+        "ps": 100.0,
+        "sps": 100.0,
+        "sr": 100.0
+      },
+      "detail": [
+        {
+          "name": "Eric",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Emma",
+          "full_pass": true,
+          "changed_slots": 0,
+          "missed_slots": []
+        },
+        {
+          "name": "Bart",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Zoey",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        },
+        {
+          "name": "Noah",
+          "full_pass": true,
+          "changed_slots": 4,
+          "missed_slots": []
+        },
+        {
+          "name": "Aurora",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Emily",
+          "full_pass": true,
+          "changed_slots": 2,
+          "missed_slots": []
+        },
+        {
+          "name": "Mary",
+          "full_pass": true,
+          "changed_slots": 3,
+          "missed_slots": []
+        }
+      ]
+    }
+  }
+}

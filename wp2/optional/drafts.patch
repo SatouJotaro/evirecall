@@ -1,0 +1,29 @@
+--- a/evirecall/agents/smurfs.py
++++ b/evirecall/agents/smurfs.py
+@@ -361,6 +361,14 @@
+             prompt_sha256=ANSWER_PROMPT_SHA256,
+             user_prompt=answer_prompt,
+         )
++        # Optional audit copy of the visible draft answer, never hidden reasoning.
++        # Contains answer text. Keep these traces local to the review team.
++        audit_drafts = os.environ.get("EVIRECALL_WP2_DRAFTS") == "1"
++        if audit_drafts:
++            emit("answer", "wp2.draft", {
++                "stage": "initial", "answer": draft_answer,
++                "source_ids": [sid for item in evidence.items for sid in item.source_ids],
++            })
+         usages: list[Usage] = [answer_usage]
+         final_answer = draft_answer
+         final_evidence = evidence
+@@ -477,6 +485,11 @@
+                     user_prompt=ds_prompt,
+                 )
+                 usages.append(ds_usage)
++                if audit_drafts:
++                    emit("answer", "wp2.draft", {
++                        "stage": "post_deepsearch", "answer": ds_answer,
++                        "source_ids": [sid for item in merged.items for sid in item.source_ids],
++                    })
+                 draft_answer = ds_answer
+                 final_answer = ds_answer
+                 final_evidence = merged

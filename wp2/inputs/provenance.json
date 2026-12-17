@@ -1,0 +1,21 @@
+{
+  "main": "1d69458702d64ab58f4b94a36e3e2602c7ccc670",
+  "solo": "8ca967963e9554e4e297eae955b9cb1efff65d68",
+  "hf": "617c51dc200b5ab09970834144c7e51c77959af0",
+  "sha256": "5f3ec375179e20e2e94469e018189188f34e2e7e5f21cbecbd99fcfa648c1876",
+  "repository": "https://github.com/SatouJotaro/evirecall",
+  "source": "https://huggingface.co/datasets/STALEproj/STALE",
+  "main_blob_sha1": {
+    "docs/results/stale400-diagnostics.json": "f694f0475e766a585f4e89981ff367a57837ec6d",
+    "docs/results/stale400-reruns.jsonl": "89096b9fae9e72d3dd231fa3825acfa7d8eb6436",
+    "docs/results/stale400.json": "c341d83e8f1689ca5ab06c71fa3e15d3c719b66f",
+    "evirecall/agents/llm.py": "b1fe2c2a8c379d8cc255c462affd9939fe87713f",
+    "evirecall/agents/smurfs.py": "f6fefebe3fdbc63329fb44925776d3e4c220569e",
+    "evirecall/memory/baselines.py": "951110608d6ecc690a2d55e6a66252b707f0d2b3",
+    "evirecall/memory/tiered.py": "16bcf307c4aeace7903da759d9e163bf564bc9ea",
+    "evirecall/tasks/stale.py": "6ab6344056b79278a4a0ab0b917a916e821f456c",
+    "results/stress-v1/comparison.json": "66ba5639fe600995e843edb6f8d60fd03773c695",
+    "scripts/build_cross_role_stress.py": "183a99b1384f289fcd82d3297ccc8b362d386b78"
+  },
+  "solo_blob_sha1": "b193f201d5b85a84cf2bea3da23611e1ad9b3d2c"
+}

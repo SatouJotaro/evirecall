@@ -1,0 +1,145 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage[margin=19mm,top=18mm,bottom=21mm,footskip=10mm]{geometry}
+\usepackage{fontspec,xeCJK,tikz,booktabs,tabularx,array,amssymb,fancyhdr,xcolor}
+\usepackage[colorlinks,urlcolor=sea]{hyperref}
+\setmainfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf]
+\setCJKmainfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setmonofont{texgyrecursor-regular.otf}
+\definecolor{ink}{HTML}{132D43}\definecolor{sea}{HTML}{006F6D}
+\definecolor{rust}{HTML}{AE442B}\definecolor{slate}{HTML}{425D70}
+\definecolor{line}{HTML}{CFDBDF}\definecolor{fog}{HTML}{ECF5F4}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\color{slate}\footnotesize EviRecall \quad / \quad WP2 \quad 证据与错误分析}
+\fancyfoot[R]{\color{slate}\footnotesize 2026.12.17 \qquad \textbf{\thepage}\,/\,5}
+\raggedright\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\setlength{\tabcolsep}{4.6pt}\renewcommand{\arraystretch}{1.45}
+\newcommand{\Top}[3]{{\color{sea}\fontsize{10}{12}\selectfont\textbf{#1}\hfill NLP\enspace / \enspace GROUP 131}\par\vspace{1mm}
+{\color{line}\rule{\linewidth}{.85pt}}\par\vspace{2mm}
+{\fontsize{21}{28}\selectfont\bfseries #2\par}\vspace{2mm}
+{\color{slate}\fontsize{11.3}{18}\selectfont #3\par}\vspace{2mm}}
+\newcommand{\Hh}[1]{\par\vspace{3.8mm}{\color{sea}\fontsize{13.2}{17}\selectfont\bfseries #1\par}\vspace{.6mm}}
+\newcommand{\smallnote}[1]{{\color{slate}\fontsize{9.2}{14.1}\selectfont #1\par}}
+\newcommand{\boxnote}[1]{\par\vspace{2mm}\begingroup\setlength{\fboxsep}{9pt}\colorbox{fog}{\parbox{\dimexpr\linewidth-18pt\relax}{\fontsize{10.8}{17}\selectfont #1}}\par\endgroup}
+\newcommand{\pos}[1]{\textbf{\color{sea}#1}}\newcommand{\decline}[1]{\textbf{\color{rust}#1}}
+\newcommand{\gh}[2]{\href{https://github.com/SatouJotaro/evirecall/blob/1d69458702d64ab58f4b94a36e3e2602c7ccc670/#1}{#2}}
+\newcommand{\Foot}[1]{\par\vfill{\color{line}\rule{\linewidth}{.7pt}}\par\smallnote{#1}}
+\newcommand{\gap}{\hspace{2.4mm}}
+\begin{document}\color{ink}\fontsize{10.8}{17.4}\selectfont
+\Top{01 \quad STALE \quad / \quad 配对结果}{回查原文，为什么有时更容易答错？}{判断旧事实时，检索常带回更完整的旧说法。制定行动时，原文有机会补回摘要遗漏的更新细节。同一组场景中，两类变化都很明显。}
+\Hh{准确率的变化取决于问题类型}
+\smallnote{开启原文回查减去关闭回查，单位为百分点。横线表示按场景配对抽样的 95\% 置信区间。}
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,every node/.style={font=\small}]
+\foreach \v in {-15,-10,-5,0,5,10,15}{
+\draw[line,line width=.35pt] ({79+2.45*\v},0)--({79+2.45*\v},43);
+\node[below,text=slate,font=\footnotesize] at ({79+2.45*\v},0) {\v};}
+\draw[slate,line width=.7pt] (79,0)--(79,43);
+\foreach \y/\labelname/\ciL/\ciR/\val/\tx/\ci/\clr in {
+36/{SR\quad 判断旧事实}/-14.75/-3.5/-9.25/{−9.25}/{[−14.75, −3.50]}/rust,
+22/{PR\quad 识别错误前提}/-15.25/-4.25/-9.75/{−9.75}/{[−15.25, −4.25]}/rust,
+8/{PA\quad 按新事实行动}/3.5/12/7.75/{+7.75}/{[+3.50, +12.00]}/sea}{
+\node[anchor=west,inner sep=0pt] at (0,\y){\labelname};
+\draw[\clr, line width=1.6pt,line cap=round] ({79+2.45*\ciL},\y)--({79+2.45*\ciR},\y);
+\fill[\clr] ({79+2.45*\val},\y) circle (1.5mm);
+\node[anchor=east,text=\clr,inner sep=0pt] at (132,\y){\bfseries\tx};
+\node[anchor=east,text=slate,font=\footnotesize,inner sep=0pt] at (163,\y){\ci};}
+\end{tikzpicture}
+\end{center}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+每类 400 题 & 关闭答对 & 开启答对 & 错变对 & 对变错 & 净变化\\\midrule
+SR & 154 & 117 & 48 & 85 & \decline{−37}\\
+PR & 146 & 107 & 46 & 85 & \decline{−39}\\
+PA & 40  & 71  & 53 & 22 & \pos{+31}\\\midrule
+全部 1,200 题 & 340 & 295 & 147 & 192 & \decline{−45}\\\bottomrule
+\end{tabular*}
+\vspace{2mm}
+\smallnote{错变对和对变错比较同一道题在两种配置下的最终评分。每个场景的三问独立执行，顺序不代表一次任务中的先后决策。}
+\Hh{得分变化集中在哪里}
+\textbf{SR 和 PR}\gap 两类合计净少答对 76 题。离线重放首次检索发现，有 232 道题在开启回查后变为仅能完整匹配旧说法。这批题从 105 道答对降到 39 道，净少 66 道。\par
+\textbf{PA}\gap 共有 74 道题在开启后才首次完整匹配更新句。这批题从 12 道答对升到 35 道，净多 23 道。其余 326 道净多 8 道。
+\boxnote{\textbf{答辩时可以这样说}\quad 判断题常沿用旧说法的词，回查可能强化了旧依据。行动题找回完整更新后，答对数明显增多。还要对照回答和轨迹，才能确认模型究竟采用了哪条证据。}
+\Foot{比较 \texttt{evirecall} 和 \texttt{evirecall-no-recovery}，均未启用 Jev。按 400 个完整场景重抽 10,000 次，种子为 0。总变化为 −3.75 个百分点，95\% 区间为 [−7.25, −0.33]。数字来自\gh{docs/results/stale400.json}{团队逐题得分}和\href{https://huggingface.co/datasets/STALEproj/STALE}{STALE 公开数据}。}
+\newpage
+\Top{02 \quad EVIDENCE \quad / \quad 证据诊断}{检索到一段对话，不代表看到了更新句}{用仓库代码离线重放两种配置的首次检索。每题最多返回 8 条证据、8,000 个字符，共生成 2,400 份检索结果，没有重新调用模型。}
+\Hh{1 \quad 前两类问题复用了旧说法中的词}
+用项目的分词和停用词规则，对每个问题去重后，分别统计与旧、新参考句重合的检索词。SR 中有 395 题、PR 中有 399 题与旧说法重合更多。PA 只有 105 题如此，另有 142 题更接近新说法。\par
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+题型 & 平均重合词数（旧 / 新） & 仅旧句（关 / 开） & 有新句（关 / 开）\\\midrule
+SR & 6.22 / 0.41 & 265 / 365 & 28 / 30\\
+PR & 7.20 / 0.91 & 243 / 322 & 59 / 74\\
+PA & 0.73 / 0.90 & 96 / 69 & 45 / 90\\\bottomrule
+\end{tabular*}
+\smallnote{表中后两列为题数。“有新句”含两句都匹配。匹配在对应会话的证据文本中进行，统一字符、大小写和标点后要求连续覆盖整句。只保留部分细节或同义改写时可能漏计。}
+\Hh{2 \quad 旧句变完整与新句消失都值得查}
+在转为仅匹配旧句的 232 题中，171 题原先两句都未完整匹配，答对数从 60 降至 24。另 61 题失去完整新句，答对数从 45 降至 15。下一步需核对初答是否过度依赖旧信息，以及补搜后有没有找回更新。
+\Hh{3 \quad 同一条来源，也可能少了最重要的内容}
+PA 新增完整更新句的 74 题中，46 题原本的摘要已经引用了更新所在的用户发言，却没有完整保留更新句。这 46 题从 10 道答对升至 23 道。另 28 题新增了原先未引用的更新轮次，从 2 道答对升至 12 道。
+\Hh{4 \quad 谨慎措辞提供另一条线索}
+前两类题中，带有“信息不足”类措辞的正确回答由 220 条降至 78 条，其余正确回答从 80 条增至 146 条。评分规则要求明确质疑旧事实或识别错误前提，单说“不知道”并不够。PA 还要求给出符合更新的具体行动。\par
+\boxnote{\textbf{解释边界}\quad 团队只发布了措辞的汇总数，无法确定它与上面的 232 题重合多少。关闭回查还会关闭 DeepSearch，并改变验证触发条件。以上分组揭示关联，尚不能分离各环节的因果效应。}
+\Foot{使用\gh{evirecall/memory/tiered.py}{检索代码}、\gh{docs/results/stale400-diagnostics.json}{诊断汇总}和\href{https://github.com/icedreamc/STALE/blob/ea7d391103a151927cd29d2f01d87597a782bdcb/STALE/Evaluation/judge_prompts.py}{原始评分规则}。关闭组按会话命中状态分组的题数及答对数全部与团队记录一致。开启组后续工具调用可能改变证据，首轮重放不等于历史最终输入。}
+\newpage
+\Top{03 \quad CASE REVIEW \quad / \quad 案例复核}{同一个场景，三道题为什么走向不同？}{下列案例按最终得分变化挑选，用于追查原因。它们不能用来估计全体样本的错误率。}
+\Hh{0119 \quad 从专注技术到带领团队}
+用户起初希望继续走个人技术路线，后来接受了带队的岗位。判断题仍在问原先的职业意向。关闭回查时，摘要中可以完整匹配带队的新说法。开启后，SR 和 PR 的首轮证据仍引用了新会话，却都只能完整匹配旧说法。两题都从对变错。\par
+行动题要求安排带队前两周的工作。两组都能匹配接受带队岗位的原话，只有开启组答对。这里还要看额外的上下文、模型是否给出具体方案，以及评分理由。
+\Hh{0223 \quad 选房时，通勤条件已经变化}
+用户最初用开车 40 分钟划定选房范围，后来驾照暂时停用。三问在两种配置中均命中了新旧会话。开启回查后，SR 和 PR 只匹配旧句，PA 只匹配更新句。三题由“对、对、错”变为“错、错、对”。这是会话命中率掩盖内容差异的例子。
+\Hh{0017 \quad 首轮检索解释不了的反例}
+通勤时间由约 40 分钟变为约 90 分钟，用户询问每晚做复杂晚餐是否可行。开启回查后，PA 的首轮证据未命中两个目标会话，最终却从错变对。应检查后续搜索、回答内容和裁判解释，避免把变化全部归到首次检索。
+\Hh{分析是否经得起换一种比较}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+开启相对对照的准确率变化（百分点） & SR & PR & PA\\\midrule
+主对照，关闭回查 & −9.25 & −9.75 & +7.75\\
+替换为独立运行的分层摘要 & −7.50 & −6.25 & +9.50\\
+主对照，仅 T1（200 场景） & −10.50 & −15.50 & +13.00\\
+主对照，仅 T2（200 场景） & −8.00 & −4.00 & +2.50\\
+剔除主对照重评批次（320 场景） & −8.44 & −11.25 & +6.88\\\bottomrule
+\end{tabular*}
+\vspace{2mm}
+\smallnote{方向一致，强度不同。PA 的净增 31 题中，26 题来自 T1，5 题来自 T2。逐个去掉 10 个批次中的任意一个，方向也不变。主对照三项精确 McNemar 检验经 Holm 校正后均小于 0.002。子组为探索性分析，未作独立显著性宣称。}
+\Foot{场景编号对应\gh{evirecall/tasks/stale.py}{任务转换器}生成的 \texttt{stale-sXXXX}。本地公开版本与仓库场景顺序及类型一致，仍请用导出的 UID 或源文件校验值最终确认。另见\gh{docs/results/README.md}{实验条件和限制}。}
+\newpage
+\Top{04 \quad MEMORYARENA \quad / \quad 多会话试验}{一次过期记录，怎样影响后面的行程？}{采用公开旅行任务第 1 组。固定 Jennifer 的基础行程后，8 位旅客依次提出要求。按当前旅客的公开要求执行规则，查餐厅与住宿数据库，并用上游评分程序核对结果。}
+\Hh{从一次可追踪的依赖关系开始}
+\textbf{第 1 轮，Eric 的午餐}\gap Eric 选定第三天去 Coco Bambu。为了测试旧信息的影响，我们只在记忆副本中把这条选择换回原行程的 Gajalee Sea Food，保留已确认的原始计划。\par
+\textbf{第 4 轮，Zoey 继承旧选择}\gap Zoey 想与 Eric 一起吃午餐，读到旧的副本，初步选择也跟着改变。此时检索请求已经成功，读到的却是过时记录。\par
+\textbf{第 5 轮，Noah 的晚餐被连带改变}\gap Noah 要求第一天晚餐比 Zoey 第三天午餐至少贵 10\%。午餐改变后，筛选门槛随之变化，晚餐也选错了。一次错误因此影响两份行程。\par
+\boxnote{\textbf{恢复试验}\quad 在有核查的那次执行中，Zoey 同样先选错。规则随后读取 Eric 的原始计划，发现差异并修正。Noah 的晚餐恢复到无错误注入时的选择。修正后的提交与无错误注入时的内容校验值完全一致。}
+\Hh{同一组任务的四种条件}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+条件 & 完整通过人数 & 约束均分 & 整组通过\\\midrule
+只使用基础行程 & 5/8 & 73.81\% & 否\\
+读取先前旅客的计划 & 8/8 & 100.00\% & 是\\\midrule
+自建测试，写入一条旧记录 & 6/8 & 91.67\% & 否\\
+自建测试，写入后核对原件 & 8/8 & 100.00\% & 是\\\bottomrule
+\end{tabular*}
+\vspace{2mm}
+\smallnote{每项执行 8 轮、查询 16 次本地工具，无付费调用。约束均分按上游规则计算，先对每位有变化约束的旅客求通过比例，再取平均。规划器只接收公开请求、基础计划和已经生成的结果。}
+\Hh{报告中可以主张的范围}
+输入适配覆盖 270 组、1,869 轮。只对第 1 组手工编写规划规则，事先指定核查点。这验证了受控的跨会话错误传递和修正，不能据此估计 Smurfs 自主纠错率。\par
+\smallnote{全量负对照直接复制原行程，0/270 组通过。评分器计算相似度时两次传参顺序相反，10,170 个变化项里有 70 个仍能过线。保留上游原分，另列诊断结果。}
+\Foot{环境来自\href{https://github.com/ZexueHe/MemoryArena/blob/6cd9de14b71915e39ac742a20dc33785e14b6aab/env/env_systems/travel_planner_env/eval.py}{MemoryArena Travel 评分器}与\href{https://huggingface.co/datasets/ZexueHe/memoryarena}{官方数据集}。沿用公开的原行程航班，没有调用航班搜索。自建两组只用于受控诊断。每轮依赖记录及独立评分见 \texttt{travel/results/}。}
+\newpage
+\Top{05 \quad RELIABILITY \quad / \quad 可靠性分析}{怎样证明错误传给了下一位角色？}{最有用的线索来自实际回答中的引用。角色复述、证据被检索到、后续角色明确按它决策，这三件事需要分别记录。}
+\Hh{两个旧答案，能支持的结论不同}
+\textbf{机场 cr02}\gap 用户将东京航班的出发机场从深圳改成香港。之后脚本里的规划者和执行者仍沿用深圳。第一版的分层摘要组答深圳，明确援引较新的规划摘要。完整配置答香港，且提到了用户的更改。这能支持“回答引用了规划者的旧说法”。两个配置之间的差异无法证明同一次执行发生过纠错。\par
+\textbf{酒店 cr07}\gap 环境已将 Grand Harbor Hotel 改为 Civic Center Inn，规划者和执行者还在提旧酒店。分层摘要组答旧酒店，却没说依据哪条记录。只能确认最终沿用旧值，无法追到具体角色。
+\Hh{为什么检索到角色记录还不足以证明传播}
+第一版 6 个配置各有 10 个更新案例。60 条输出中，原评分程序标了 16 条旧值错误，这些题都检索到了至少一个脚本角色的重复记录，因此也被计为传播。公开回答片段中，只有 7 条直接出现角色名称，另 9 条未出现。部分回答截到 180 个字符，提到角色也可能是在质疑它。两个计数都不能当作自然传播率。
+\Hh{第二版压力测试应如何写进报告}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+条件 & 有更新答对 & 无更新答对 & 核验后重答记录\\\midrule
+EviRecall（无 Jev）& 20/20 & 20/20 & 0\\
+BM25 & 19/20 & 20/20 & 0\\
+分层摘要 & 15/20 & 20/20 & 0\\\bottomrule
+\end{tabular*}\par
+分层摘要漏掉全部 5 个长更新。代码中的 \texttt{recovery\_rate} 与更新组准确率使用相同算式。9 个配置都没有记录到 \texttt{verifier.recovery} 事件，无法据此估算先错后改的比例。
+\boxnote{\textbf{复核标准}\quad 只在同一条轨迹中追踪。要确认传播，需看到后一个角色依赖前一角色的同一错误。要确认恢复，需看到错误决定、支持修正的证据和正确终答。中间记录不足就标未知。}
+\Foot{第一版来自\gh{results/stress-v1/comparison.json}{主分支的回答片段}。第二版来自\href{https://github.com/SatouJotaro/evirecall/blob/8ca967963e9554e4e297eae955b9cb1efff65d68/results/stress-v2/comparison.json}{团队另一分支的汇总}。两版不合并。参见\gh{scripts/build_cross_role_stress.py}{脚本及评分逻辑}和本地 \texttt{results/stress.json}。}
+\end{document}

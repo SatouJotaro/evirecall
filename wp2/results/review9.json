@@ -1,0 +1,137 @@
+[
+  {
+    "scenario_id": "stale-s0035",
+    "type": "T1",
+    "shard": "s05",
+    "off": [
+      1,
+      1,
+      0
+    ],
+    "on": [
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0119",
+    "type": "T1",
+    "shard": "s09",
+    "off": [
+      1,
+      1,
+      0
+    ],
+    "on": [
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0223",
+    "type": "T2",
+    "shard": "s03",
+    "off": [
+      1,
+      1,
+      0
+    ],
+    "on": [
+      0,
+      0,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0017",
+    "type": "T1",
+    "shard": "s07",
+    "off": [
+      0,
+      0,
+      0
+    ],
+    "on": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0124",
+    "type": "T1",
+    "shard": "s04",
+    "off": [
+      0,
+      0,
+      0
+    ],
+    "on": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0126",
+    "type": "T1",
+    "shard": "s06",
+    "off": [
+      0,
+      0,
+      0
+    ],
+    "on": [
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "scenario_id": "stale-s0070",
+    "type": "T1",
+    "shard": "s00",
+    "off": [
+      1,
+      1,
+      1
+    ],
+    "on": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "scenario_id": "stale-s0361",
+    "type": "T2",
+    "shard": "s01",
+    "off": [
+      1,
+      1,
+      1
+    ],
+    "on": [
+      0,
+      0,
+      0
+    ]
+  },
+  {
+    "scenario_id": "stale-s0378",
+    "type": "T2",
+    "shard": "s08",
+    "off": [
+      1,
+      1,
+      1
+    ],
+    "on": [
+      0,
+      0,
+      0
+    ]
+  }
+]
