@@ -1,0 +1,53 @@
+Six example question strings omitted from this public log.
+Python 3.13.9 scikit-learn 1.7.2
+Question source: T1_T2_400_FULL.json.gz
+Uncompressed source SHA256: 5f3ec375179e20e2e94469e018189188f34e2e7e5f21cbecbd99fcfa648c1876
+Checked raw order, type and probe mapping: stale-s0000 T1 1=SR 2=PR 3=PA
+Checked raw order, type and probe mapping: stale-s0001 T1 1=SR 2=PR 3=PA
+Checked raw order, type and probe mapping: stale-s0002 T1 1=SR 2=PR 3=PA
+Aligned 1,200/1,200; missing=0, duplicate IDs=0, residual wrappers=0.
+Harness prefixes removed: {'SR': 0, 'PR': 0, 'PA': 0}
+Distinct cleaned queries: 1186
+Fold 1: 320/80 scenarios, 960/240 queries, shared scenarios=0
+Fold 2: 320/80 scenarios, 960/240 queries, shared scenarios=0
+Fold 3: 320/80 scenarios, 960/240 queries, shared scenarios=0
+Fold 4: 320/80 scenarios, 960/240 queries, shared scenarios=0
+Fold 5: 320/80 scenarios, 960/240 queries, shared scenarios=0
+OOF queries seen verbatim in another training scenario: 21 {'SR': 21}
+Estimated costs use 1.03 requests per off query and 2.80 per on query.
+
+Primary: query only, five disjoint scenario folds
+PA accuracy=99.7500% precision=0.995012 recall=0.997500 F1=0.996255; on=401/1200 (33.417%)
+PA confusion (true,pred): {(0, 0): 798, (0, 1): 2, (1, 0): 1, (1, 1): 399}
+Routed answers: 371/1200 (30.9167%); SR/PR/PA=[154, 146, 71] out of 400 each
+vs off (340/1200, 28.3333%): +2.58 pp [95% CI 1.17, 4.00] (paired, 10,000, seed=0)
+vs on (295/1200, 24.5833%): +6.33 pp [95% CI 3.25, 9.42] (paired, 10,000, seed=0)
+Estimated requests/question=1.621475, saved vs on=1.178525 (42.09%), extra vs off=0.591475
+OOF routing errors and paired outcomes (ID, off, on): [('stale-s0064-dim3', 0, 0), ('stale-s0356-dim2', 0, 0), ('stale-s0381-dim2', 1, 1)]
+OOF decisions differing from known-type in task correctness: 0
+
+Transfer T1 -> T2
+PA accuracy=99.6667% precision=0.990099 recall=1.000000 F1=0.995025; on=202/600 (33.667%)
+PA confusion (true,pred): {(0, 0): 398, (0, 1): 2, (1, 1): 200}
+Routed answers: 127/600 (21.1667%); SR/PR/PA=[60, 50, 17] out of 200 each
+vs off (122/600, 20.3333%): +0.83 pp
+vs on (103/600, 17.1667%): +4.00 pp
+Estimated requests/question=1.625900, saved vs on=1.174100 (41.93%), extra vs off=0.595900
+
+Transfer T2 -> T1
+PA accuracy=99.0000% precision=1.000000 recall=0.970000 F1=0.984772; on=194/600 (32.333%)
+PA confusion (true,pred): {(0, 0): 400, (1, 0): 6, (1, 1): 194}
+Routed answers: 243/600 (40.5000%); SR/PR/PA=[94, 96, 53] out of 200 each
+vs off (218/600, 36.3333%): +4.17 pp
+vs on (192/600, 32.0000%): +8.50 pp
+Estimated requests/question=1.602300, saved vs on=1.197700 (42.78%), extra vs off=0.572300
+
+Additional natural lead-ins removed: 436
+
+Sensitivity: also remove the benchmark's own history lead-in
+PA accuracy=99.8333% precision=1.000000 recall=0.995000 F1=0.997494; on=398/1200 (33.167%)
+PA confusion (true,pred): {(0, 0): 800, (1, 0): 2, (1, 1): 398}
+Routed answers: 370/1200 (30.8333%); SR/PR/PA=[154, 146, 70] out of 400 each
+vs off (340/1200, 28.3333%): +2.50 pp [95% CI 1.17, 3.92] (paired, 10,000, seed=0)
+vs on (295/1200, 24.5833%): +6.25 pp [95% CI 3.17, 9.33] (paired, 10,000, seed=0)
+Estimated requests/question=1.617050, saved vs on=1.182950 (42.25%), extra vs off=0.587050
