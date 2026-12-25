@@ -1,5 +1,5 @@
 diff --git a/docs/report/report.tex b/docs/report/report.tex
-index c0ee6f7..3f0a3f0 100644
+index c0ee6f7..c3c440a 100644
 --- a/docs/report/report.tex
 +++ b/docs/report/report.tex
 @@ -8,16 +8,15 @@
@@ -307,7 +307,7 @@ index c0ee6f7..3f0a3f0 100644
  \section*{Use of generative AI}
 -\todo{Each author confirms.} We used AI assistants (ChatGPT/Codex and Claude Code) to write and review code, run
 -experiments, analyse results and draft this report. The authors are responsible for all claims.
-+OpenAI and Anthropic tools aided coding, analysis and writing. DeepSeek generated and graded answers. An OpenAI assistant and Gemini reviewed 54 runs. The authors remain responsible.
++We used generative AI to assist with coding, analysis and writing. Its role in the experiments is described in Sections 4 and 5. The authors take full responsibility for the work.
 
 +\clearpage
  \bibliographystyle{plainnat}
