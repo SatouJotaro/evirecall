@@ -1,7 +1,7 @@
-% STALE findings for the team report. Use in place of the summary discussion.
-\emph{Why do summaries score well?} Tiered summary and EviRecall retrieve both relevant sessions at similar rates (46.3\% vs.\ 44.7\%). A regular expression for missing information matches 65.1\% of tiered answers and 38.7\% of EviRecall answers (781 vs.\ 464 of 1,200). Among answers without this wording, EviRecall gets 207 correct and tiered summary 108. This wording is an imperfect proxy for caution. An answer can mention missing information and still provide advice. Recent history uses such wording 93\% of the time and scores only 0.5\%.
+% STALE findings and follow-up. Place the improvement subsection after resource costs.
+\emph{Why do summaries score well?} Tiered summary and EviRecall find both sessions similarly (46.3\% vs.\ 44.7\%). A missing-information regex matches 65.1\% of tiered answers (66.5\% \texttt{no-recovery}) vs.\ 38.7\% for EviRecall; among unmarked answers, EviRecall gets 207 correct vs.\ 108 (102). Recent history matches 93\% and scores 0.5\%.
 
-\emph{Which fact comes back?} For 794 of 800 SR/PR questions, more query terms overlap the old statement than the update. We compared EviRecall with the separate summary-only ablation using first retrieval. Ordered source IDs matched the logs for 2,399 of 2,400 runs. The exception falls outside Table~\ref{tab:shift}. We looked for each full reference statement in an item linked to its session, ignoring case, punctuation and spacing. This misses paraphrases.
+\emph{Which fact comes back?} On 794 of 800 SR/PR questions, more query terms match the old statement than the update. We replayed first retrieval for EviRecall and its summary-only ablation. Ordered source IDs matched 2,399 of 2,400 logs. The exception falls outside Table~\ref{tab:shift}. We matched full statements within items from their source session, ignoring case, punctuation and spacing. Paraphrases can be missed.
 
 \begin{table}[t]
 \centering\small
@@ -19,12 +19,23 @@ PA gains a match to the update & 74 & 12 & 35 & 4 & 27 & $+23$ \\
 \end{tabular*}
 \end{table}
 
-The 232 questions that switch to matching only the old fact account for 66 of 76 net SR/PR losses. The missing-information marker disappears in 109 of these questions, accounting for 38 of the 66 net losses. On PA, which requires a concrete action, 74 questions gain a complete update and account for 23 of 31 net gains. In 46 of them the summary already linked to the right turn but omitted part of the update. When the marker disappears, accuracy falls on the 109 SR/PR questions (51 to 13 correct) and rises on the 28 PA questions (4 to 23). Regrouping by final evidence yields similar directions overall (SR/PR, 110 to 37 out of 240, and PA, 11 to 42 out of 65). These exploratory comparisons cannot isolate causal effects.
+In Table~\ref{tab:shift}, 232 switches to the old fact alone account for 66 of 76 net SR/PR losses. Where the marker disappears, correct answers fall from 51 to 13. On PA, 74 new matches account for 23 of 31 net gains. In 46, summaries linked to the right turn but omitted part of the update. Grouping by final evidence gives similar results (SR/PR, 110 to 37 of 240, and PA, 11 to 42 of 65). These associations cannot establish causality.
 
-\textbf{Where errors persist.} We examined 54 runs from nine scenarios selected by score changes. Normalising curly apostrophes changes four wording flags, so losing a marker need not imply confidence. In 0070 (SR), the summary questions whether car payments continue. EviRecall retrieves the old loan statement and says they do. In 0223 (SR), the verifier endorses a 40-minute driving limit. The evidence mentions car-free travel but omits the licence suspension. On the independent PA probe, EviRecall retrieves the suspension and prioritises public transport.
+In 0070 (SR), the old loan record turns uncertainty into a claim that payments continue. In 0223 (SR), the verifier accepts a 40-minute driving limit without seeing the licence suspension. On PA, EviRecall finds the suspension and recommends public transport.
 
-\textbf{Revision versus recovery.} Of 1,200 EviRecall runs, 773 triggered verification. Of 83 revised answers, 66 passed. Recovery requires a stale decision followed by a correction grounded in current evidence and a correct final answer within the same run.
+\textbf{Does a passing answer have support?} Two AI reviewers (no human calibration) rated support in 54 runs from nine score-change scenarios; one had seen some outcomes. They agreed on 45/54 (83.3\%, $\kappa=0.74$) and both rated 6/9 PA answers sufficiently supported with EviRecall vs.\ 0/9 with summaries in this sample.
 
-Of 27 selected EviRecall runs, 11 used DeepSearch and 13 triggered verification. Six answers cleared verification but failed grading. The two revised answers both passed PR. In 0124 the verifier says the draft missed a switch from trains to driving. In 0017 it says the draft already recognised a longer commute. Neither draft was logged. Our audit draws on logs and model grades without independent human labels. The missing drafts prevent confirmation of recovery or reliable estimates of cross-role propagation.
+Both flagged 15 SR/PR answers with insufficient support and an uncorrected claim. One passed (0126, PR). Despite retrieving the shift to marathon training, the verifier and final answer still named cycling as the main hobby. The grader rewarded refusal to prescribe a cycling plan.
 
-\textbf{Controlled propagation.} One rule-based MemoryArena Travel pilot~\cite{memoryarena2026} solves 5/8 tasks with the base itinerary and 8/8 with history. Injecting an old lunch choice changes two dependent plans (6/8). A scripted check restores 8/8, leaving autonomous recovery untested.
+\textbf{Revision versus recovery.} Verification ran in 773/1,200 cases. Of 83 revisions, 66 passed. Recovery requires a stale decision and a grounded, correct revision in one run. Of 27 selected EviRecall runs, 11 used DeepSearch and 13 triggered verification. Six passed verification but failed grading. Both PR revisions passed. The verifier reported a missed update in 0124 and prior recognition in 0017.
+
+Without logged drafts, neither confirmed recovery. Agreement including \emph{unknown} was 16/54 on origin ($\kappa=0.20$), 3/54 on propagation ($\kappa=0$) and 18/54 on recovery ($\kappa=0.23$), as one defaulted to \emph{unknown} (14/16 and 16/16 agreed on jointly rated runs).
+
+\textbf{Controlled propagation.} In a rule-based (non-LLM) MemoryArena Travel pilot~\cite{memoryarena2026}, history lifts success from 5/8 to 8/8; a stale lunch choice drops it to 6/8 and a repair rule restores 8/8. LLM recovery remains untested.
+
+\subsection{From error analysis to system improvement}
+\textbf{Pre-benchmark pilot fix.} In early development (\href{https://github.com/SatouJotaro/evirecall/blob/1d69458702d64ab58f4b94a36e3e2602c7ccc670/docs/engineering-log.md\#L61-L70}{ENG-005}, active in Table~\ref{tab:main}), cues like \emph{now} caused false write-time updates. Restricting write-time replacement to explicit authoritative updates and checking chat validity at query time raised dev accuracy from 1/10 to 5/10 on LongMemEval.
+
+\textbf{Oracle task-type upper bound.} Post hoc STALE routing (\texttt{no-recovery} for SR/PR, EviRecall for PA) gives $154{+}146{+}71{=}371/1{,}200$ (30.9\%): $+2.58$ \ci{1.17}{4.00} over \texttt{no-recovery} (28.3\%, T1 $+26/600$, T2 $+5/600$) and $+6.33$ \ci{3.25}{9.42} over EviRecall (24.6\%); even/odd split selection keeps $+2.0$ points. It uses benchmark labels; automatic routing is untested.
+
+\textbf{Next test.} EviRecall missed the update session in 231/400 SR runs. Post-STALE fixes would route raw recovery by query intent, reserve a slot for premise-overturning events (0223), verify premises against updates (0126) and log drafts on unseen scenarios.

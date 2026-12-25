@@ -4,7 +4,7 @@
 
 ## 最终执行记录已核对
 
-[12 月 25 日分析与表 2](FINAL.md)汇总了 2,400 条标记和 54 份组内轨迹。109 道 SR/PR 题由命中“信息不足”措辞变为未命中，答对数从 51 降至 13。对应的 28 道 PA 题从 4 升至 23。前者首轮转为仅完整匹配旧句，后者新增完整更新句。两类均为事后分组。当前没有独立人工标注和同次运行纠错率。
+[12 月 25 日分析与表 2](FINAL.md)汇总了 2,400 条标记和 54 份组内轨迹。109 道 SR/PR 题由命中“信息不足”措辞变为未命中，答对数从 51 降至 13。对应的 28 道 PA 题从 4 升至 23。前者首轮转为仅完整匹配旧句，后者新增完整更新句。两类均为事后分组。另有 54 条双模型复核，证据支持度有 45 条一致。该结果不代表人工标注。缺少初答，无法估计同次运行的纠错率。
 
 ## 组内重建导出
 
@@ -24,12 +24,16 @@ python wp2/collect_wp2.py --root .
 python wp2/analyze.py
 python wp2/stress.py
 python wp2/report/table.py --check docs/report/report.tex
+python wp2/report/agreement.py
+python wp2/report/check_routing.py
 python -m unittest discover -s wp2 -p 'test_*.py'
 ```
 
 | 需要的内容 | 去哪里看 |
 |---|---|
 | 逐题得分和重放特征 | [1,200 行配对记录](results/probes.jsonl) 与 [分层统计](results/paired.json) |
+| 按已知题型组合成绩 | [第 5.1 节复算](report/check_routing.py) 使用 [逐题评分](results/probes.jsonl)，输出配对 Bootstrap 区间和奇偶分半结果，未测试自动路由 |
+| 双模型复核 | [汇总格数](results/ai_review.json)、[复算一致率及 κ](report/agreement.py) |
 | 人工复核 | [案例和标注规则](rubric.md)、[选出的 9 个场景](results/review9.json) |
 | 运行记录核对 | [最终分析](FINAL.md)、[汇总格数](results/run_audit.json)、[复算表 2](report/table.py) |
 | 重建组内导出 | [数据提取说明](team-request.md)、[独立提取脚本](collect_wp2.py) |

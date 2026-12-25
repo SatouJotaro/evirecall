@@ -1,0 +1,133 @@
+{
+  "scope": "Nine STALE scenarios selected by score changes. Three probes per scenario, each run under both conditions. Descriptive, non-blind AI review only. No human annotations. No task grades changed.",
+  "models": {
+    "A": "OpenAI assistant with prior exposure to selected outcomes",
+    "B": "Gemini"
+  },
+  "runs": 54,
+  "separate_initial_drafts": 0,
+  "revised_runs": 2,
+  "revised_recovery_both_unknown": 2,
+  "by_condition": {
+    "evirecall-no-recovery": {
+      "runs": 27,
+      "pa": 9,
+      "pa_both_sufficient": 0,
+      "sr_pr_both_insufficient_and_not_recovered": 5,
+      "graded_pass_among_those": 0
+    },
+    "evirecall": {
+      "runs": 27,
+      "pa": 9,
+      "pa_both_sufficient": 6,
+      "sr_pr_both_insufficient_and_not_recovered": 10,
+      "graded_pass_among_those": 1
+    }
+  },
+  "format": "Each cell is [label A, label B, count]. Unlisted combinations have count zero. Unknown is a category. Kappa is unweighted.",
+  "cells": {
+    "support": [
+      [
+        "insufficient",
+        "insufficient",
+        15
+      ],
+      [
+        "partial",
+        "insufficient",
+        5
+      ],
+      [
+        "partial",
+        "partial",
+        20
+      ],
+      [
+        "partial",
+        "sufficient",
+        2
+      ],
+      [
+        "sufficient",
+        "partial",
+        2
+      ],
+      [
+        "sufficient",
+        "sufficient",
+        10
+      ]
+    ],
+    "origin": [
+      [
+        "answer",
+        "answer",
+        14
+      ],
+      [
+        "unknown",
+        "answer",
+        4
+      ],
+      [
+        "unknown",
+        "none",
+        32
+      ],
+      [
+        "unknown",
+        "unknown",
+        2
+      ],
+      [
+        "verifier",
+        "answer",
+        2
+      ]
+    ],
+    "propagation": [
+      [
+        "unknown",
+        "no",
+        51
+      ],
+      [
+        "unknown",
+        "unknown",
+        3
+      ]
+    ],
+    "recovery": [
+      [
+        "not_recovered",
+        "not_recovered",
+        15
+      ],
+      [
+        "other_failure",
+        "other_failure",
+        1
+      ],
+      [
+        "unknown",
+        "no_stale_observed",
+        12
+      ],
+      [
+        "unknown",
+        "not_recovered",
+        5
+      ],
+      [
+        "unknown",
+        "other_failure",
+        19
+      ],
+      [
+        "unknown",
+        "unknown",
+        2
+      ]
+    ]
+  }
+}

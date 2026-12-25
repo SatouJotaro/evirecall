@@ -40,7 +40,7 @@ EviRecall keeps each original turn and tracks whether its claims still apply. We
 \textbf{RQ2.} How much do validity labels contribute?
 \textbf{RQ3.} When do raw evidence, further search and verification justify their cost?
 
-We connect this memory to an answer--verify loop, compare it with three baselines on two benchmarks and ablate individual components. We then pair answers with retrieved evidence to explain why summaries can score well on state questions yet give poor advice when the user's circumstances change.
+We connect this memory to a role-separated answer--verify loop on single-model benchmarks, compare it with three baselines, ablate components and test cross-role propagation in a scripted travel fixture. Pairing answers with retrieved evidence explains why summaries score well on state checks yet fail when updates require action.
 
 \section{Related work}
 \textbf{Memory for agents.} Mem0~\cite{mem02025} and A-Mem~\cite{amem2025} reorganise histories into notes. Compression can remove details needed later, so we follow TierMem~\cite{tiermem2026} in linking summaries back to their sources.
@@ -57,25 +57,20 @@ We connect this memory to an answer--verify loop, compare it with three baseline
 
 \textbf{Memory.} Given a question and a history of dated turns with writer roles, EviRecall selects evidence within an item and character budget (Figure~\ref{fig:arch}). It stores every turn in SQLite with a full-text index. It also groups every four turns within a session into a short extractive summary linked to its sources.
 
-\textbf{Validity labels.} Users, the environment, the system and tools are authoritative writers. Planners, executors
-and assistants are not. An explicit update from an authoritative writer marks earlier summaries with overlapping content as
-\emph{superseded}, or \emph{uncertain} if the overlap is weak. A claim repeated by another agent never gains this
-power. Ordinary chat has no explicit updates, so at question time EviRecall also compares the best-matching
-authoritative turns. The newest is labelled \emph{current}, and older ones become \emph{uncertain} if either turn contains wording that signals
-change, such as ``switched'' or ``now''. When the newest turn carries such a cue, non-authoritative turns in the window are also marked \emph{uncertain} and ranked behind authoritative ones. Nothing is deleted.
+\textbf{Validity labels.} Only users, tools, the system and the environment can issue authoritative updates. An explicit update marks earlier summaries \emph{superseded} for strong overlap or \emph{uncertain} for weak overlap. Nothing is deleted. For ordinary chat, we compare the best matching authoritative turns at query time. We label the newest \emph{current}. Older turns become \emph{uncertain} if either signals change (e.g., \emph{now}). A cue in the newest turn also demotes non-authoritative turns in the window and marks them \emph{uncertain}.
 
-\textbf{Filling the budget.} Most slots go to raw turns that match the question. Two are reserved for turns that
-summaries point to in other sessions, and two for neighbours of the best matches. Superseded turns go last.
+\textbf{Filling the budget.} At budget $K{=}8$, up to four slots go to top-matching raw turns, two to turns cited by
+summaries from other sessions and two to adjacent turns. Superseded turns go last.
 
-\textbf{Agent loop.} The agent answers from the labelled evidence. If it reports missing information, a planner writes up to three new queries and the agent answers again (\emph{DeepSearch}). Uncertain or superseded evidence triggers a verifier check. Multiple authoritative timestamps also trigger a check when evidence carries a current label or follows DeepSearch. If the verifier flags stale or unsupported claims, the agent can recover raw turns and answer again. An optional hosted classifier, Jev 1.14.0~\cite{jev2026}, helps decide when to search and verify.
+\textbf{Agent loop.} If the answer reports missing information, a planner issues up to three queries before a second answer (\emph{DeepSearch}). Uncertain or superseded evidence triggers verification, as do multiple authoritative timestamps after DeepSearch or with a current label. If the verifier finds stale or unsupported claims, the agent can recover raw turns and revise. Jev 1.14.0~\cite{jev2026} optionally helps decide when to search or verify.
 
 \section{Experimental setup}
 \label{sec:setup}
-\textbf{Data.} We split the 500 LongMemEval\_S questions by shared history or evidence (seed 0), reserving ten groups for development and testing on 102 questions in 61 groups. STALE has 400 scenarios, each with about 594 turns in 50 sessions. A later session implicitly overturns a fact. We run three independent probes per scenario. State resolution (SR) asks whether the old fact still holds. Premise resistance (PR) tests a request that assumes it does. Policy adaptation (PA) requires action under the new constraint. Separately, we test 20 scripted repetitions of an old value after a user or environment update, each paired with a no-update control (6 items, 4,000 characters).
+\textbf{Data.} We group 500 LongMemEval\_S questions by shared history or evidence (seed 0), reserving ten groups for development and testing on 102 questions in 61 groups. In 400 STALE scenarios (about 594 turns over 50 sessions each), a later event implicitly overturns a fact. Three independent questions test whether it still holds (state resolution, SR), challenge a request assuming it does (premise resistance, PR) or require action under the update (policy adaptation, PA). We also pair 20 scripted repetitions of an old value after user or environment updates with no-update controls (6 items, 4,000 characters).
 
-\textbf{Comparisons.} We compare recent history, BM25 over raw turns and tiered summary with EviRecall and its ablations. Removing validity labels keeps the retrieval slots, DeepSearch and verifier. Removing raw evidence leaves only summaries, disables DeepSearch and leaves no verifier trigger on these data. This \texttt{no-recovery} ablation and tiered summary receive identical evidence. We treat them as repeated runs. BM25 in our loop triggers neither search nor verification and sends identical requests to plain BM25, also a repeat.
+\textbf{Comparisons.} Baselines are recent history, BM25 and tiered summary. Removing validity labels preserves retrieval slots, DeepSearch and verification. Removing raw turns disables DeepSearch and leaves no verifier trigger here. This \texttt{no-recovery} ablation receives the same evidence as tiered summary. BM25 in our loop triggers neither step and sends identical requests to plain BM25. We treat each pair as repeated runs.
 
-\textbf{Models and budget.} For both benchmarks we request \texttt{deepseek-v4.1-flash-1017} via Bohrium for the generative roles, with temperature 0, thinking disabled, and up to 8 items and 8,000 characters of evidence. We use the same model to grade answers with the benchmark prompts. The official graders use different models, so scores are not directly comparable.
+\textbf{Models and budget.} We request \texttt{deepseek-v4.1-flash-1017} via Bohrium (temperature 0, thinking off, up to 8 items and 8,000 characters). The same model grades with benchmark prompts. Official graders use different models, limiting comparability.
 
 \textbf{Statistics.} We bootstrap whole LongMemEval groups or STALE scenarios (10,000 draws, seed 0) for 95\% intervals on accuracy and paired differences, without multiplicity correction. Missing answers or grades count as errors. Differences are in percentage points.
 
@@ -84,7 +79,7 @@ summaries point to in other sessions, and two for neighbours of the best matches
 \section{Results}
 \begin{table}[t]
 \centering\small
-\caption{Accuracy (\%) with 95\% intervals. Req.\ counts model requests per question, including failed calls. The last block removes one part of EviRecall at a time.}
+\caption{Accuracy (\%) with 95\% intervals. Req.\ counts model requests per question, including failed calls. Removing raw evidence also disables DeepSearch and verification.}
 \label{tab:main}
 \vspace{4pt}
 \setlength{\tabcolsep}{4.6pt}
@@ -94,7 +89,7 @@ summaries point to in other sessions, and two for neighbours of the best matches
 \textbf{RQ1. EviRecall outperforms BM25 on both benchmarks.} Table~\ref{tab:main} shows gains of 12.7 points on LongMemEval \ci{6.0}{20.2} and 5.9 on STALE \ci{3.0}{8.8} (11.8 and 7.7 against the BM25 repeat). On LongMemEval, false claims of missing information fall from 24 to 9, and correct answers about time rise from 15 to 21 of 23.
 
 Against tiered summary, EviRecall gains 46.0 points on LongMemEval. On STALE the overall difference is unclear (24.6\% vs.\ 26.0\%, $-1.4$ \ci{-4.8}{1.9}). Summaries lead on SR and PR. EviRecall leads on PA (71 vs.\ 33 of 400, $+9.5$ \ci{5.5}{13.8}), also beating BM25 ($+6.2$ \ci{2.8}{9.8}). Its PA differences from its variants without labels ($+2.0$ \ci{-1.0}{5.0}) and with Jev ($+0.8$ \ci{-2.5}{4.0}) remain uncertain.
-No method answers all three questions correctly in more than 3.8\% of scenarios. EviRecall does so in 14 of 400, compared with 10 for BM25 (McNemar $p=0.39$) and 9 for tiered summary ($p=0.38$).
+No tested system solves all three probes in over 3.8\% of scenarios. EviRecall solves 14/400, BM25 10 (McNemar $p=0.39$) and tiered summary 9 ($p=0.38$).
 
 \begin{figure}[t]
 \centering
@@ -105,9 +100,9 @@ No method answers all three questions correctly in more than 3.8\% of scenarios.
 
 \textbf{RQ2. Validity labels help most on state questions.} Enabling labels adds 6.2 points on STALE \ci{3.7}{8.8} and has no clear effect on LongMemEval ($+2.0$ \ci{-2.5}{7.0}). On STALE, SR improves by 13.5 points \ci{9.5}{17.5}, and the number of scenarios with all three answers correct rises from 3 to 14 (McNemar $p=0.003$). Missing-information wording occurs in 38.7\% of answers with labels and 40.4\% without.
 
-Figure~\ref{fig:stale} splits SR by the sessions in the final evidence. With both sessions present, accuracy rises from 28\% to 43\%. With only the old session present, it rises from 8\% to 19\%. The rubric can reward a specific challenge to an old fact even if the agent cannot state its replacement.
+On SR (Figure~\ref{fig:stale}), labels lift accuracy from 28\% to 43\% with both sessions and 8\% to 19\% with only the old one, as the rubric credits doubting an outdated state without naming the update.
 
-In the scripted update tests, EviRecall scores 20/20, BM25 19/20 and tiered summary 15/20. Summaries miss all five long updates. All three score 20/20 on controls. No verifier requested a new answer in these tests, so the scores measure final decisions.
+On scripted updates, EviRecall and recent history score 20/20, BM25 and no-label EviRecall 19/20, and tiered summary 15/20 (missing all five long updates); controls score 20/20 without verifier revisions.
 
 \begin{figure}[t]
 \centering
@@ -116,11 +111,13 @@ In the scripted update tests, EviRecall scores 20/20, BM25 19/20 and tiered summ
 \label{fig:stale}
 \end{figure}
 
-\textbf{RQ3. Raw evidence helps action but can reinforce old facts.} On LongMemEval, EviRecall gains 45.1 points \ci{34.1}{56.7} over the summary-only ablation and 7.8 \ci{2.1}{13.9} over the variant without DeepSearch. On STALE, moving from the summary-only ablation to EviRecall costs 3.75 points overall (340 to 295 correct, \ci{-7.25}{-0.33}). SR loses 9.25 points and PR loses 9.75, while PA gains 7.75. This comparison includes changes in search and verification.
+\textbf{RQ3. Raw evidence helps action but can reinforce old facts.} LongMemEval gains are 45.1 points \ci{34.1}{56.7} over summaries alone and 7.8 \ci{2.1}{13.9} over EviRecall without DeepSearch.
 
-\emph{Why do summaries score well?} Tiered summary and EviRecall retrieve both relevant sessions at similar rates (46.3\% vs.\ 44.7\%). A regular expression for missing information matches 65.1\% of tiered answers and 38.7\% of EviRecall answers (781 vs.\ 464 of 1,200). Among answers without this wording, EviRecall gets 207 correct and tiered summary 108. This wording is an imperfect proxy for caution. An answer can mention missing information and still provide advice. Recent history uses such wording 93\% of the time and scores only 0.5\%.
+On STALE, moving from \texttt{no-recovery} to EviRecall costs 3.75 points overall (340 to 295, \ci{-7.25}{-0.33}; vs.\ identical-input tiered summary, $-1.42$ \ci{-4.8}{1.9}, reflecting 2.3-point run variance). SR loses 9.25 and PR 9.75 while PA gains 7.75, coupling raw turns with search and verification.
 
-\emph{Which fact comes back?} For 794 of 800 SR/PR questions, more query terms overlap the old statement than the update. We compared EviRecall with the separate summary-only ablation using first retrieval. Ordered source IDs matched the logs for 2,399 of 2,400 runs. The exception falls outside Table~\ref{tab:shift}. We looked for each full reference statement in an item linked to its session, ignoring case, punctuation and spacing. This misses paraphrases.
+\emph{Why do summaries score well?} Tiered summary and EviRecall find both sessions similarly (46.3\% vs.\ 44.7\%). A missing-information regex matches 65.1\% of tiered answers (66.5\% \texttt{no-recovery}) vs.\ 38.7\% for EviRecall; among unmarked answers, EviRecall gets 207 correct vs.\ 108 (102). Recent history matches 93\% and scores 0.5\%.
+
+\emph{Which fact comes back?} On 794 of 800 SR/PR questions, more query terms match the old statement than the update. We replayed first retrieval for EviRecall and its summary-only ablation. Ordered source IDs matched 2,399 of 2,400 logs. The exception falls outside Table~\ref{tab:shift}. We matched full statements within items from their source session, ignoring case, punctuation and spacing. Paraphrases can be missed.
 
 \begin{table}[t]
 \centering\small
@@ -138,34 +135,39 @@ PA gains a match to the update & 74 & 12 & 35 & 4 & 27 & $+23$ \\
 \end{tabular*}
 \end{table}
 
-The 232 questions that switch to matching only the old fact account for 66 of 76 net SR/PR losses. The missing-information marker disappears in 109 of these questions, accounting for 38 of the 66 net losses. On PA, which requires a concrete action, 74 questions gain a complete update and account for 23 of 31 net gains. In 46 of them the summary already linked to the right turn but omitted part of the update. When the marker disappears, accuracy falls on the 109 SR/PR questions (51 to 13 correct) and rises on the 28 PA questions (4 to 23). Regrouping by final evidence yields similar directions overall (SR/PR, 110 to 37 out of 240, and PA, 11 to 42 out of 65). These exploratory comparisons cannot isolate causal effects.
+In Table~\ref{tab:shift}, 232 switches to the old fact alone account for 66 of 76 net SR/PR losses. Where the marker disappears, correct answers fall from 51 to 13. On PA, 74 new matches account for 23 of 31 net gains. In 46, summaries linked to the right turn but omitted part of the update. Grouping by final evidence gives similar results (SR/PR, 110 to 37 of 240, and PA, 11 to 42 of 65). These associations cannot establish causality.
 
-\textbf{Where errors persist.} We examined 54 runs from nine scenarios selected by score changes. Normalising curly apostrophes changes four wording flags, so losing a marker need not imply confidence. In 0070 (SR), the summary questions whether car payments continue. EviRecall retrieves the old loan statement and says they do. In 0223 (SR), the verifier endorses a 40-minute driving limit. The evidence mentions car-free travel but omits the licence suspension. On the independent PA probe, EviRecall retrieves the suspension and prioritises public transport.
+In 0070 (SR), the old loan record turns uncertainty into a claim that payments continue. In 0223 (SR), the verifier accepts a 40-minute driving limit without seeing the licence suspension. On PA, EviRecall finds the suspension and recommends public transport.
 
-\textbf{Revision versus recovery.} Of 1,200 EviRecall runs, 773 triggered verification. Of 83 revised answers, 66 passed. Recovery requires a stale decision followed by a correction grounded in current evidence and a correct final answer within the same run.
+\textbf{Does a passing answer have support?} Two AI reviewers (no human calibration) rated support in 54 runs from nine score-change scenarios; one had seen some outcomes. They agreed on 45/54 (83.3\%, $\kappa=0.74$) and both rated 6/9 PA answers sufficiently supported with EviRecall vs.\ 0/9 with summaries in this sample.
 
-Of 27 selected EviRecall runs, 11 used DeepSearch and 13 triggered verification. Six answers cleared verification but failed grading. The two revised answers both passed PR. In 0124 the verifier says the draft missed a switch from trains to driving. In 0017 it says the draft already recognised a longer commute. Neither draft was logged. Our audit draws on logs and model grades without independent human labels. The missing drafts prevent confirmation of recovery or reliable estimates of cross-role propagation.
+Both flagged 15 SR/PR answers with insufficient support and an uncorrected claim. One passed (0126, PR). Despite retrieving the shift to marathon training, the verifier and final answer still named cycling as the main hobby. The grader rewarded refusal to prescribe a cycling plan.
 
-\textbf{Controlled propagation.} One rule-based MemoryArena Travel pilot~\cite{memoryarena2026} solves 5/8 tasks with the base itinerary and 8/8 with history. Injecting an old lunch choice changes two dependent plans (6/8). A scripted check restores 8/8, leaving autonomous recovery untested.
+\textbf{Revision versus recovery.} Verification ran in 773/1,200 cases. Of 83 revisions, 66 passed. Recovery requires a stale decision and a grounded, correct revision in one run. Of 27 selected EviRecall runs, 11 used DeepSearch and 13 triggered verification. Six passed verification but failed grading. Both PR revisions passed. The verifier reported a missed update in 0124 and prior recognition in 0017.
 
-\textbf{Resource costs.} Jev has no clear accuracy effect ($-2.9$ \ci{-10.3}{4.7} on LongMemEval and $+0.6$ \ci{-1.9}{3.1} on STALE). On LongMemEval, verification calls fall from 86 to 51 but searches rise from 31 to 53. The untuned gate accounts for 102 of 117 extra requests. EviRecall without Jev costs CNY 0.93 for 102 questions at uncached prices, versus 0.47 for BM25.
+Without logged drafts, neither confirmed recovery. Agreement including \emph{unknown} was 16/54 on origin ($\kappa=0.20$), 3/54 on propagation ($\kappa=0$) and 18/54 on recovery ($\kappa=0.23$), as one defaulted to \emph{unknown} (14/16 and 16/16 agreed on jointly rated runs).
 
-On 24 test questions, budgets of 4, 8 and 14 items (4k, 8k and 16k characters) yield 71\%, 75\% and 83\% for EviRecall with Jev and 58\%, 63\% and 58\% for BM25. On 12 development tasks, BM25 throughput rises from 13.4 to 40.5 tasks per minute with one versus four workers. Both samples are small.
+\textbf{Controlled propagation.} In a rule-based (non-LLM) MemoryArena Travel pilot~\cite{memoryarena2026}, history lifts success from 5/8 to 8/8; a stale lunch choice drops it to 6/8 and a repair rule restores 8/8. LLM recovery remains untested.
+
+\textbf{Resource costs.} Jev shows no clear accuracy effect ($-2.9$ \ci{-10.3}{4.7}; $+0.6$ \ci{-1.9}{3.1}). On LongMemEval, verification falls from 86 to 51 calls while searches rise from 31 to 53; the untuned gate adds 102 of 117 extra calls. Uncached execution costs CNY 0.93 without Jev vs.\ 0.47 for BM25 (excluding grading).
+
+On 24 test questions, EviRecall with Jev scores 71\%, 75\% and 83\% at 4, 8 and 14 items (4k, 8k and 16k characters). BM25 scores 58\%, 63\% and 58\%. On 12 development tasks, BM25 throughput rises from 13.4 to 40.5 tasks per minute with one versus four workers. Both samples are small.
+
+\subsection{From error analysis to system improvement}
+\textbf{Pre-benchmark pilot fix.} In early development (\href{https://github.com/SatouJotaro/evirecall/blob/1d69458702d64ab58f4b94a36e3e2602c7ccc670/docs/engineering-log.md\#L61-L70}{ENG-005}, active in Table~\ref{tab:main}), cues like \emph{now} caused false write-time updates. Restricting write-time replacement to explicit authoritative updates and checking chat validity at query time raised dev accuracy from 1/10 to 5/10 on LongMemEval.
+
+\textbf{Oracle task-type upper bound.} Post hoc STALE routing (\texttt{no-recovery} for SR/PR, EviRecall for PA) gives $154{+}146{+}71{=}371/1{,}200$ (30.9\%): $+2.58$ \ci{1.17}{4.00} over \texttt{no-recovery} (28.3\%, T1 $+26/600$, T2 $+5/600$) and $+6.33$ \ci{3.25}{9.42} over EviRecall (24.6\%); even/odd split selection keeps $+2.0$ points. It uses benchmark labels; automatic routing is untested.
+
+\textbf{Next test.} EviRecall missed the update session in 231/400 SR runs. Post-STALE fixes would route raw recovery by query intent, reserve a slot for premise-overturning events (0223), verify premises against updates (0126) and log drafts on unseen scenarios.
 
 \section{Limitations and conclusion}
-One model family answers and grades. Regrading STALE yields about 95\% agreement. On LongMemEval, EviRecall with Jev scored 77.5\% on first grading and 75.5\% on regrading, counting one ungraded answer as wrong. We had tested an earlier model version on these questions and kept the method unchanged.
-
-The provider pinned the grader but routed some answers through other versions. Outages led to higher retry limits and reruns of incomplete STALE conditions solely for missing outputs. Apart from the repeats, each condition ran once. We did not isolate DeepSearch on STALE or compare with the STALE authors' method.
-
-Validity labels add 6.2 points on STALE, yet EviRecall misses the update session on 231 of 400 state questions. Retrieval should seek events that could invalidate a claim. Logging decisions before and after verification would distinguish prevention from correction.
+One model family answered and graded, though an independent Jev grader agreed on 94.7\% of LongMemEval ($\kappa{=}0.89$) and STALE regrading agreed ${\sim}95\%$. LongMemEval+Jev scored 77.5\% initially and 75.5\% on regrading (one missing grade counted wrong). Earlier dev-era runs left the method unchanged; provider sub-versions and retries varied while grading was fixed, most arms ran once, and STALE omitted isolated DeepSearch and native baselines. EviRecall beats BM25 at matched budgets (RQ1), validity labels aid implicit updates (RQ2), and raw turns aid action adaptation while hurting lexical-echo checks unless routed selectively (RQ3).
 
 \section*{Author contributions}
-\textbf{Xiaochen Bai} implemented shared memory, validity labels, DeepSearch, the Jev gate, the agent loop and the STALE pipeline.
-\textbf{Chengyu Tang} built the evaluation harness, integrated the system, ran the final experiments and performed the statistical analysis.
-\textbf{Bijun Zeng} replayed STALE retrieval, analysed paired errors and execution traces, audited the stress tests, built the Travel pilot and wrote the reliability analysis.
+\textbf{Xiaochen Bai}: shared memory, validity labels, DeepSearch, Jev, agent loop and STALE pipeline. \textbf{Chengyu Tang}: evaluation harness, integration, final runs and statistical analysis. \textbf{Bijun Zeng}: 2,400-run STALE retrieval replay and flip analysis, 54-trace and stress-test audits, Travel fixture, error and reliability analyses.
 
 \section*{Use of generative AI}
-OpenAI and Anthropic assistants helped with code, data processing, evaluation checks and report drafts. DeepSeek generated and graded answers. The authors take responsibility for the findings.
+OpenAI and Anthropic tools aided coding, analysis and writing. DeepSeek generated and graded answers. An OpenAI assistant and Gemini reviewed 54 runs. The authors remain responsible.
 
 \clearpage
 \bibliographystyle{plainnat}
