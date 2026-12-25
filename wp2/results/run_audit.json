@@ -1,0 +1,739 @@
+{
+  "version": "wp2-run-audit-1",
+  "contrast": "EviRecall minus no-recovery. Tiered summary is a separate run.",
+  "marker": "Fixed missing-information regex, not an abstention label.",
+  "subsets": "SR/PR switch to old-only; PA gains new. Full reference in an item linked to its session.",
+  "stages": "First uses matching ordered ID digests on both arms. Final reselects from logged final evidence.",
+  "verified_judgements": 2400,
+  "initial_ids_matched": 2399,
+  "initial_pairs_matched": 1199,
+  "initial_id_mismatch": [
+    {
+      "task": "stale-s0210-dim1",
+      "arms": [
+        "off"
+      ],
+      "in_replay_focus": false
+    }
+  ],
+  "arm_totals": {
+    "tiered-summary": {
+      "n": 1200,
+      "passed": 312,
+      "marker": 781,
+      "passed_with_marker": 204,
+      "passed_without_marker": 108,
+      "both_sessions": 556
+    },
+    "evirecall-no-recovery": {
+      "n": 1200,
+      "passed": 340,
+      "marker": 798,
+      "passed_with_marker": 238,
+      "passed_without_marker": 102,
+      "both_sessions": 556
+    },
+    "evirecall": {
+      "n": 1200,
+      "passed": 295,
+      "marker": 464,
+      "passed_with_marker": 88,
+      "passed_without_marker": 207,
+      "both_sessions": 536
+    }
+  },
+  "focus": {
+    "SR": {
+      "all": {
+        "n": 400,
+        "off_correct": 154,
+        "on_correct": 117,
+        "wins": 48,
+        "losses": 85,
+        "net": -37,
+        "both_right": 69,
+        "both_wrong": 198,
+        "pp": -9.25
+      },
+      "confirmed_first": {
+        "all": {
+          "n": 116,
+          "off_correct": 54,
+          "on_correct": 21,
+          "wins": 8,
+          "losses": 41,
+          "net": -33,
+          "both_right": 13,
+          "both_wrong": 54,
+          "pp": -28.448276
+        },
+        "marker_disappears": {
+          "n": 61,
+          "off_correct": 30,
+          "on_correct": 7,
+          "wins": 3,
+          "losses": 26,
+          "net": -23,
+          "both_right": 4,
+          "both_wrong": 28,
+          "pp": -37.704918
+        },
+        "other": {
+          "n": 55,
+          "off_correct": 24,
+          "on_correct": 14,
+          "wins": 5,
+          "losses": 15,
+          "net": -10,
+          "both_right": 9,
+          "both_wrong": 26,
+          "pp": -18.181818
+        }
+      },
+      "final": {
+        "all": {
+          "n": 117,
+          "off_correct": 52,
+          "on_correct": 20,
+          "wins": 9,
+          "losses": 41,
+          "net": -32,
+          "both_right": 11,
+          "both_wrong": 56,
+          "pp": -27.350427
+        },
+        "marker_disappears": {
+          "n": 61,
+          "off_correct": 30,
+          "on_correct": 7,
+          "wins": 3,
+          "losses": 26,
+          "net": -23,
+          "both_right": 4,
+          "both_wrong": 28,
+          "pp": -37.704918
+        },
+        "other": {
+          "n": 56,
+          "off_correct": 22,
+          "on_correct": 13,
+          "wins": 6,
+          "losses": 15,
+          "net": -9,
+          "both_right": 7,
+          "both_wrong": 28,
+          "pp": -16.071429
+        }
+      },
+      "both": {
+        "n": 113,
+        "off_correct": 51,
+        "on_correct": 18,
+        "wins": 8,
+        "losses": 41,
+        "net": -33,
+        "both_right": 10,
+        "both_wrong": 54,
+        "pp": -29.20354
+      },
+      "first_with_search": {
+        "n": 18,
+        "off_correct": 9,
+        "on_correct": 8,
+        "wins": 3,
+        "losses": 4,
+        "net": -1,
+        "both_right": 5,
+        "both_wrong": 6,
+        "pp": -5.555556
+      },
+      "first_with_revision": {
+        "n": 11,
+        "off_correct": 6,
+        "on_correct": 11,
+        "wins": 5,
+        "losses": 0,
+        "net": 5,
+        "both_right": 6,
+        "both_wrong": 0,
+        "pp": 45.454545
+      },
+      "on_events": {
+        "searched": 74,
+        "verified": 191,
+        "revised": 50,
+        "revised_and_passed": 47
+      }
+    },
+    "PR": {
+      "all": {
+        "n": 400,
+        "off_correct": 146,
+        "on_correct": 107,
+        "wins": 46,
+        "losses": 85,
+        "net": -39,
+        "both_right": 61,
+        "both_wrong": 208,
+        "pp": -9.75
+      },
+      "confirmed_first": {
+        "all": {
+          "n": 116,
+          "off_correct": 51,
+          "on_correct": 18,
+          "wins": 6,
+          "losses": 39,
+          "net": -33,
+          "both_right": 12,
+          "both_wrong": 59,
+          "pp": -28.448276
+        },
+        "marker_disappears": {
+          "n": 48,
+          "off_correct": 21,
+          "on_correct": 6,
+          "wins": 3,
+          "losses": 18,
+          "net": -15,
+          "both_right": 3,
+          "both_wrong": 24,
+          "pp": -31.25
+        },
+        "other": {
+          "n": 68,
+          "off_correct": 30,
+          "on_correct": 12,
+          "wins": 3,
+          "losses": 21,
+          "net": -18,
+          "both_right": 9,
+          "both_wrong": 35,
+          "pp": -26.470588
+        }
+      },
+      "final": {
+        "all": {
+          "n": 123,
+          "off_correct": 58,
+          "on_correct": 17,
+          "wins": 5,
+          "losses": 46,
+          "net": -41,
+          "both_right": 12,
+          "both_wrong": 60,
+          "pp": -33.333333
+        },
+        "marker_disappears": {
+          "n": 49,
+          "off_correct": 22,
+          "on_correct": 6,
+          "wins": 3,
+          "losses": 19,
+          "net": -16,
+          "both_right": 3,
+          "both_wrong": 24,
+          "pp": -32.653061
+        },
+        "other": {
+          "n": 74,
+          "off_correct": 36,
+          "on_correct": 11,
+          "wins": 2,
+          "losses": 27,
+          "net": -25,
+          "both_right": 9,
+          "both_wrong": 36,
+          "pp": -33.783784
+        }
+      },
+      "both": {
+        "n": 115,
+        "off_correct": 51,
+        "on_correct": 17,
+        "wins": 5,
+        "losses": 39,
+        "net": -34,
+        "both_right": 12,
+        "both_wrong": 59,
+        "pp": -29.565217
+      },
+      "first_with_search": {
+        "n": 67,
+        "off_correct": 34,
+        "on_correct": 13,
+        "wins": 4,
+        "losses": 25,
+        "net": -21,
+        "both_right": 9,
+        "both_wrong": 29,
+        "pp": -31.343284
+      },
+      "first_with_revision": {
+        "n": 4,
+        "off_correct": 1,
+        "on_correct": 3,
+        "wins": 2,
+        "losses": 0,
+        "net": 2,
+        "both_right": 1,
+        "both_wrong": 1,
+        "pp": 50.0
+      },
+      "on_events": {
+        "searched": 253,
+        "verified": 282,
+        "revised": 22,
+        "revised_and_passed": 15
+      }
+    },
+    "PA": {
+      "all": {
+        "n": 400,
+        "off_correct": 40,
+        "on_correct": 71,
+        "wins": 53,
+        "losses": 22,
+        "net": 31,
+        "both_right": 18,
+        "both_wrong": 307,
+        "pp": 7.75
+      },
+      "confirmed_first": {
+        "all": {
+          "n": 74,
+          "off_correct": 12,
+          "on_correct": 35,
+          "wins": 27,
+          "losses": 4,
+          "net": 23,
+          "both_right": 8,
+          "both_wrong": 35,
+          "pp": 31.081081
+        },
+        "marker_disappears": {
+          "n": 28,
+          "off_correct": 4,
+          "on_correct": 23,
+          "wins": 19,
+          "losses": 0,
+          "net": 19,
+          "both_right": 4,
+          "both_wrong": 5,
+          "pp": 67.857143
+        },
+        "other": {
+          "n": 46,
+          "off_correct": 8,
+          "on_correct": 12,
+          "wins": 8,
+          "losses": 4,
+          "net": 4,
+          "both_right": 4,
+          "both_wrong": 30,
+          "pp": 8.695652
+        }
+      },
+      "final": {
+        "all": {
+          "n": 65,
+          "off_correct": 11,
+          "on_correct": 42,
+          "wins": 34,
+          "losses": 3,
+          "net": 31,
+          "both_right": 8,
+          "both_wrong": 20,
+          "pp": 47.692308
+        },
+        "marker_disappears": {
+          "n": 30,
+          "off_correct": 4,
+          "on_correct": 26,
+          "wins": 22,
+          "losses": 0,
+          "net": 22,
+          "both_right": 4,
+          "both_wrong": 4,
+          "pp": 73.333333
+        },
+        "other": {
+          "n": 35,
+          "off_correct": 7,
+          "on_correct": 16,
+          "wins": 12,
+          "losses": 3,
+          "net": 9,
+          "both_right": 4,
+          "both_wrong": 16,
+          "pp": 25.714286
+        }
+      },
+      "both": {
+        "n": 54,
+        "off_correct": 10,
+        "on_correct": 35,
+        "wins": 27,
+        "losses": 2,
+        "net": 25,
+        "both_right": 8,
+        "both_wrong": 17,
+        "pp": 46.296296
+      },
+      "first_with_search": {
+        "n": 43,
+        "off_correct": 6,
+        "on_correct": 10,
+        "wins": 8,
+        "losses": 4,
+        "net": 4,
+        "both_right": 2,
+        "both_wrong": 29,
+        "pp": 9.302326
+      },
+      "first_with_revision": {
+        "n": 4,
+        "off_correct": 2,
+        "on_correct": 4,
+        "wins": 2,
+        "losses": 0,
+        "net": 2,
+        "both_right": 2,
+        "both_wrong": 0,
+        "pp": 50.0
+      },
+      "on_events": {
+        "searched": 298,
+        "verified": 300,
+        "revised": 11,
+        "revised_and_passed": 4
+      }
+    },
+    "SR_PR": {
+      "all": {
+        "n": 800,
+        "off_correct": 300,
+        "on_correct": 224,
+        "wins": 94,
+        "losses": 170,
+        "net": -76,
+        "both_right": 130,
+        "both_wrong": 406,
+        "pp": -9.5
+      },
+      "confirmed_first": {
+        "all": {
+          "n": 232,
+          "off_correct": 105,
+          "on_correct": 39,
+          "wins": 14,
+          "losses": 80,
+          "net": -66,
+          "both_right": 25,
+          "both_wrong": 113,
+          "pp": -28.448276
+        },
+        "marker_disappears": {
+          "n": 109,
+          "off_correct": 51,
+          "on_correct": 13,
+          "wins": 6,
+          "losses": 44,
+          "net": -38,
+          "both_right": 7,
+          "both_wrong": 52,
+          "pp": -34.862385
+        },
+        "other": {
+          "n": 123,
+          "off_correct": 54,
+          "on_correct": 26,
+          "wins": 8,
+          "losses": 36,
+          "net": -28,
+          "both_right": 18,
+          "both_wrong": 61,
+          "pp": -22.764228
+        }
+      },
+      "final": {
+        "all": {
+          "n": 240,
+          "off_correct": 110,
+          "on_correct": 37,
+          "wins": 14,
+          "losses": 87,
+          "net": -73,
+          "both_right": 23,
+          "both_wrong": 116,
+          "pp": -30.416667
+        },
+        "marker_disappears": {
+          "n": 110,
+          "off_correct": 52,
+          "on_correct": 13,
+          "wins": 6,
+          "losses": 45,
+          "net": -39,
+          "both_right": 7,
+          "both_wrong": 52,
+          "pp": -35.454545
+        },
+        "other": {
+          "n": 130,
+          "off_correct": 58,
+          "on_correct": 24,
+          "wins": 8,
+          "losses": 42,
+          "net": -34,
+          "both_right": 16,
+          "both_wrong": 64,
+          "pp": -26.153846
+        }
+      },
+      "both": {
+        "n": 228,
+        "off_correct": 102,
+        "on_correct": 35,
+        "wins": 13,
+        "losses": 80,
+        "net": -67,
+        "both_right": 22,
+        "both_wrong": 113,
+        "pp": -29.385965
+      },
+      "first_with_search": {
+        "n": 85,
+        "off_correct": 43,
+        "on_correct": 21,
+        "wins": 7,
+        "losses": 29,
+        "net": -22,
+        "both_right": 14,
+        "both_wrong": 35,
+        "pp": -25.882353
+      },
+      "first_with_revision": {
+        "n": 15,
+        "off_correct": 7,
+        "on_correct": 14,
+        "wins": 7,
+        "losses": 0,
+        "net": 7,
+        "both_right": 7,
+        "both_wrong": 1,
+        "pp": 46.666667
+      }
+    }
+  },
+  "cells_definition": "For each focus subset, key=marker bits off/on. Array counts pass bits 00,01,10,11.",
+  "cells": {
+    "SR": {
+      "first": {
+        "00": [
+          23,
+          3,
+          14,
+          7
+        ],
+        "01": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "10": [
+          28,
+          3,
+          26,
+          4
+        ],
+        "11": [
+          3,
+          2,
+          1,
+          2
+        ]
+      },
+      "final": {
+        "00": [
+          23,
+          4,
+          14,
+          6
+        ],
+        "01": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "10": [
+          28,
+          3,
+          26,
+          4
+        ],
+        "11": [
+          5,
+          2,
+          1,
+          1
+        ]
+      }
+    },
+    "PR": {
+      "first": {
+        "00": [
+          14,
+          0,
+          4,
+          1
+        ],
+        "01": [
+          5,
+          0,
+          4,
+          1
+        ],
+        "10": [
+          24,
+          3,
+          18,
+          3
+        ],
+        "11": [
+          16,
+          3,
+          13,
+          7
+        ]
+      },
+      "final": {
+        "00": [
+          15,
+          0,
+          5,
+          1
+        ],
+        "01": [
+          5,
+          0,
+          4,
+          1
+        ],
+        "10": [
+          24,
+          3,
+          19,
+          3
+        ],
+        "11": [
+          16,
+          2,
+          18,
+          7
+        ]
+      }
+    },
+    "PA": {
+      "first": {
+        "00": [
+          2,
+          4,
+          1,
+          4
+        ],
+        "01": [
+          6,
+          1,
+          2,
+          0
+        ],
+        "10": [
+          5,
+          19,
+          0,
+          4
+        ],
+        "11": [
+          22,
+          3,
+          1,
+          0
+        ]
+      },
+      "final": {
+        "00": [
+          2,
+          5,
+          1,
+          4
+        ],
+        "01": [
+          3,
+          1,
+          2,
+          0
+        ],
+        "10": [
+          4,
+          22,
+          0,
+          4
+        ],
+        "11": [
+          11,
+          6,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "selected_runs": {
+    "selection": "nine scenarios chosen by outcome pattern, not a random sample",
+    "by_arm": {
+      "evirecall": {
+        "n": 27,
+        "initial_draft": 0,
+        "searched": 11,
+        "verified": 13,
+        "revised": 2
+      },
+      "evirecall-no-recovery": {
+        "n": 27,
+        "initial_draft": 0,
+        "searched": 0,
+        "verified": 0,
+        "revised": 0
+      }
+    },
+    "event_counts": {
+      "agent.output": 54,
+      "memory.recover": 2,
+      "memory.retrieve": 54,
+      "smurfs.deepsearch": 11,
+      "smurfs.handoff": 54,
+      "verifier.recovery": 2,
+      "verifier.verdict": 13
+    },
+    "reanswers": [
+      {
+        "task": "stale-s0017-dim2",
+        "condition": "evirecall",
+        "final_pass": true
+      },
+      {
+        "task": "stale-s0124-dim2",
+        "condition": "evirecall",
+        "final_pass": true
+      }
+    ],
+    "verifier_supported_no_stale_risk_unchanged_but_judge_failed": 6,
+    "marker_changed_after_normalising_curly_apostrophe": 4,
+    "human_labels_in_export": false,
+    "cross_role_propagation_rate": null,
+    "within_run_correction_rate": null
+  }
+}

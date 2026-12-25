@@ -6,7 +6,9 @@
 
 **Evidence-aware memory for long-horizon multi-agent tasks.** A three-person NLP course project investigating evidence reuse, stale-memory propagation, and recovery under limited resources.
 
-**Stage (2026-12-11, `solo/full-pipeline`): WP1 memory, TypeSafe Jev client, and Smurfs multi-role backends implemented (117/117 offline tests passing with `PYTHONUTF8=1`); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md); WP1 handoff checklist in [`docs/team-handoff.md`](docs/team-handoff.md) (X-01..X-03).
+**Final evaluation (2026-12-25).** EviRecall gains 12.7 percentage points over BM25 on 102 LongMemEval questions and 5.9 on 1,200 STALE probes. On STALE the overall difference from tiered summary is inconclusive. The action score improves by 9.5 points. See the [final report (PDF)](docs/report/GROUP131-EviRecall-Report.pdf), [LaTeX source](docs/report/report.tex), [team results](docs/results/README.md), [evidence analysis](wp2/FINAL.md) and [reproduction instructions](wp2/README.md). Run `python wp2/report/table.py --check docs/report/report.tex` to verify Table 2 from text-free counts.
+
+**Earlier milestone (2026-12-11, `solo/full-pipeline`): WP1 memory, TypeSafe Jev client, and Smurfs multi-role backends implemented (117/117 offline tests passing with `PYTHONUTF8=1`); real DeepSeek experiments completed on LongMemEval `pilot-10` (RQ1 + ablations), Controlled Cross-Role Update/No-Update Stress Suite (RQ2), and Retrieval Budget Sensitivity (RQ3).** Aggregate metrics and vector SVG figures are versioned under `results/` (see [`results/eval-registry.json`](results/eval-registry.json)); engineering pitfalls and systems measurements are recorded in [`docs/engineering-log.md`](docs/engineering-log.md); WP1 handoff checklist in [`docs/team-handoff.md`](docs/team-handoff.md) (X-01..X-03).
 
 ### Implemented WP1 Backends (`module:factory_name`)
 
@@ -23,7 +25,7 @@
   - `evirecall.agents.smurfs:make_smurfs_agent` — Smurfs-style multi-role handoff (`Answer → bounded DeepSearch → Verifier → Recovery`)
   - `evirecall.agents.smurfs:make_smurfs_jev_agent` — Smurfs multi-role agent with TypeSafe Jev System One (`jev-1.14.0`) sufficiency/staleness gate
 
-### Latest Archived Results (`results/eval-registry.json`)
+### Earlier pilot results (`results/eval-registry.json`)
 
 - **LongMemEval `pilot-10` (RQ1 + Ablations, DeepSeek, budget 8 items / 8k chars)**: `EviRecall (Full v2)` **50.0%** (`knowledge-update` **3/3**) vs `BM25` 40.0%, `Tiered Summary` 30.0%, `Recent History` 0.0%, `-validity` 40.0%, `-recovery` 30.0% ([`results/pilot10-v2/comparison.md`](results/pilot10-v2/comparison.md)).
 - **Controlled Cross-Role Update/No-Update Stress Suite (RQ2, 10 pairs = 20 episodes, budget 2 items / 600 chars)**: `EviRecall (Full)` **100% Recovery / 0% Stale-Use / 0% Cross-Role Propagation / 100% No-Update Control** vs `BM25` & `-validity` (80% Recovery / 20% Stale-Use) and `Recent History` (0% Recovery / 100% Stale-Use) ([`results/stress-v1/comparison.md`](results/stress-v1/comparison.md)).
@@ -122,7 +124,9 @@ The proposal is finalized for submission to [Natural Language Processing (CSC505
 
 EviRecall 是三人合作的自然语言处理课程项目，研究长程多智能体任务中的证据复用、过期记忆传播和资源受限下的恢复。项目背景、方法与实验设计见[英文提案](docs/proposal.md)（[提交 PDF](output/pdf/EviRecall_Project_Proposal.pdf) · [LaTeX](docs/proposal.tex)），分工与里程碑见[执行计划](docs/plan.md)。[参考文献索引](docs/references.md)和 [BibTeX](docs/references.bib)提供相关资料，早期中文文档保留在[归档](archive/README.md)。
 
-**当前状态（2026-12-11，`solo/full-pipeline`）：WP1 记忆后端、TypeSafe Jev 客户端与 Smurfs 多角色交接适配器已升级至 v3（117/117 离线测试通过，含跨 session 融合、有界 DeepSearch 与 `make_smurfs_jev_agent`），并已完成三组真实实验闭环：** LongMemEval `pilot-10`（RQ1 + 消融）、受控跨角色 Update/No-Update 配对压力测试（RQ2）与检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑记录见 [`docs/engineering-log.md`](docs/engineering-log.md)，WP1 验收条目见 [`docs/team-handoff.md`](docs/team-handoff.md)。Windows 运行单测与 CLI 时请设置 `PYTHONUTF8=1`。
+**最终评测（2026-12-25）**　与 BM25 相比，EviRecall 在 LongMemEval 和 STALE 上分别提升 12.7 和 5.9 个百分点。相比独立的分层摘要基线，STALE 总分差异不明确，行动题提升 9.5 个百分点。见[英文报告 PDF](docs/report/GROUP131-EviRecall-Report.pdf)、[LaTeX 源码](docs/report/report.tex)、[团队汇总](docs/results/README.md)、[证据分析](wp2/FINAL.md)和[复算步骤](wp2/README.md)。
+
+**早期进度（2026-12-11，`solo/full-pipeline`）：WP1 记忆后端、TypeSafe Jev 客户端与 Smurfs 多角色交接适配器已升级至 v3（117/117 离线测试通过，含跨 session 融合、有界 DeepSearch 与 `make_smurfs_jev_agent`），并已完成三组真实实验闭环：** LongMemEval `pilot-10`（RQ1 + 消融）、受控跨角色 Update/No-Update 配对压力测试（RQ2）与检索预算敏感性实验（RQ3）。聚合指标、版本登记表与矢量图表归档在 [`results/`](results/eval-registry.json)，工程踩坑记录见 [`docs/engineering-log.md`](docs/engineering-log.md)，WP1 验收条目见 [`docs/team-handoff.md`](docs/team-handoff.md)。Windows 运行单测与 CLI 时请设置 `PYTHONUTF8=1`。
 
 ### 安装与离线运行
 

@@ -34,13 +34,13 @@ textarea{resize:vertical;font-size:15px}article .grid{gap:10px;margin-bottom:10p
 <body><main>
 <header><div><p class="tag">EviRecall　/　WP2　·　STALE</p><h1>原文回查前后，答案依据变了吗？</h1></div>
 <div><strong id="counter" aria-live="polite"></strong><p class="muted">9 个场景 · 27 道独立问题 · 54 份回答待核</p></div></header>
-<details id="datafiles"><summary>导入组内运行记录或继续上次标注</summary>
-<div class="grid"><label>运行记录 · wp2-review.json<input type="file" id="run" accept=".json"></label>
+<details id="datafiles"><summary id="resumeTitle">导入组内运行记录或继续上次标注</summary>
+<div class="grid"><label id="runLabel">运行记录 · wp2-review.json<input type="file" id="run" accept=".json"></label>
 <label>个人标注 · wp2-labels-*.json<input type="file" id="resume" accept=".json"></label></div>
-<p class="muted">仅在本机读取。继续上次标注时请重新加载原运行记录。两位复核者分开填写，先独立标注，再查看裁判结果。</p></details>
+<p id="resumeHelp" class="muted">仅在本机读取。继续上次标注时请重新加载原运行记录。两位复核者分开填写，先独立标注，再查看裁判结果。</p></details>
 <p id="status" role="status">当前展示离线首轮检索和团队评分。导入真实运行记录后可对回答做标注。</p><p id="err" role="alert"></p>
 <nav id="nav" class="flex"><div class="flex"><select id="case" aria-label="场景"></select><select aria-label="题型" id="dim"><option value="1">SR　判断旧事实</option><option value="2">PR　识别错误前提</option><option value="3">PA　按更新行动</option></select></div>
-<div class="flex"><small id="pos"></small><button id="prev">上一题</button><button id="next">下一题</button></div></nav>
+<div class="flex"><small id="pos"></small><button id="prev">上一题</button><button id="next">下一题</button><button id="missing">找未完成</button><button id="quick">导出进度</button></div></nav>
 <div class="question"><p class="muted" id="info"></p><p id="query" lang="en"></p>
 <div class="grid"><div class="fact"><h3 class="old">旧说法</h3><p id="old" lang="en"></p></div><div class="fact now"><h3 class="em">后续更新</h3><p id="new" lang="en"></p></div></div>
 <details><summary>数据集给出的变化说明与场景 UID</summary><p id="why" lang="en"></p><code id="uid"></code></details></div>
@@ -63,7 +63,15 @@ const fields={support:["最终证据",{sufficient:"充分",partial:"部分支持
 origin:["首个可见的错误角色",{answer:"回答者",planner:"规划者",verifier:"核验者",executor:"执行者",memory:"记忆写入",other:"其他",none:"未见采纳旧值",unknown:"未知"}],
 propagation:["跨角色沿用",{yes:"已观察到",no:"完整轨迹中未见",unknown:"未知"}],
 recovery:["同次运行的恢复",{recovered:"已纠正",not_recovered:"未纠正",no_stale_observed:"全程未见旧值采纳",other_failure:"其他失败",unknown:"未知"}]};
-let run={},labels={},dirty=false;
+let run=db.runs||{},labels={},dirty=false;
+if(db.runs){
+ $("reviewer").value=db.reviewer;$("reviewer").readOnly=true;
+ $("runLabel").hidden=true;$("runLabel").style.display="none";
+ $("resumeTitle").textContent="继续我的标注 · 载入已导出的 JSON";
+ $("resumeHelp").textContent="只导入你自己从本页导出的文件。关闭前点导出进度，内容仅保存在本机下载文件中。";
+ $("status").textContent="复核者 "+db.reviewer+"　·　54 份真实运行已载入，已隐藏原评分。请独立填写每一侧的四个判断和一句依据。缺少初答时，无法追溯的环节选未知。";
+ document.title+=" · "+db.reviewer;
+}
 const keys=new Map();
 ids.forEach((id,i)=>{$("case").add(new Option(id.slice(-4)+"　"+titles[i],id));for(const [tid,p] of Object.entries(cases[id].probes)) for(const arm of ["off","on"])keys.set(tid+"|"+name[arm],{sid:id,tid,arm,pass:p.scores[arm]})});
 function fold(parent,title){const d=el("details");d.append(el("summary",title));parent.append(d);return d}
@@ -104,18 +112,26 @@ function render(){
    card.append(el("h3","实际回答 · "+r.status),el("p",r.prediction||"记录缺少回答","copy"));
    packet(fold(card,"最终证据　"+r.items.length+" 条"),r.items,false);
    const trace=fold(card,"执行轨迹　"+r.events.length+" 条");
-   if(!r.events.some(e=>e.operation==="wp2.draft"&&e.payload?.stage==="initial"))trace.append(el("p","没有保存初答文本。若无法确认是否曾采纳旧信息，请标未知。","old"));
+   if(!r.events.some(e=>e.operation==="wp2.draft"&&e.payload?.stage==="initial"))trace.append(el("p","没有保存初答文本。核验意见是间接证据。若无法确认是否曾采纳旧信息，请标未知。","old"));
    for(const ev of r.events){const div=el("div",null,"line");div.append(el("strong",[ev.sequence,ev.role,ev.operation].join(" · ")),el("code",JSON.stringify(ev.payload,null,2)));trace.append(div)}
   }else card.append(el("p","待补实际回答、最终证据及执行轨迹。","muted"));
   controls(card,key,!!r?.prediction);
-  const d=fold(card,"查看团队评分及裁判理由");d.append(el("strong",s[arm]?"通过":"未通过",s[arm]?"em":"old"),el("p",r?.judge?.reasoning||"未导入裁判解释。","copy"));
+  if(!db.runs){const d=fold(card,"查看团队评分及裁判理由");d.append(el("strong",s[arm]?"通过":"未通过",s[arm]?"em":"old"),el("p",r?.judge?.reasoning||"未导入裁判解释。","copy"));}
  }
  progress()
 }
 function move(by){const i=ids.indexOf($("case").value)*3+Number($("dim").value)-1+by;if(i<0||i>=27)return;$("case").value=ids[Math.floor(i/3)];$("dim").value=String(i%3+1);render()}
 $("case").onchange=render;$("dim").onchange=render;$("prev").onclick=()=>move(-1);$("next").onclick=()=>move(1);
 function check(cond,msg){if(!cond)throw Error(msg)}
-for(const mode of ["run","resume"]) $(mode).onchange=async ev=>{
+$("quick").onclick=()=>$("export").click();
+$("missing").onclick=()=>{
+ for(const [key,i] of keys)if(!complete(labels[key]||{})){
+  $("case").value=i.sid;$("dim").value=i.tid.slice(-1);render();
+  $(i.arm).querySelector("fieldset").scrollIntoView({block:"center"});return
+ }
+ $("status").textContent="54 份标注已填齐，请导出个人标注。"
+};
+for(const mode of (db.runs?["resume"]:["run","resume"])) $(mode).onchange=async ev=>{
  const f=ev.target.files[0];if(!f)return;ev.target.value="";$("err").textContent="";
  try{
   const obj=JSON.parse(await f.text());
@@ -134,6 +150,7 @@ for(const mode of ["run","resume"]) $(mode).onchange=async ev=>{
    run={...run,...next};$("status").textContent="已载入 "+Object.keys(run).length+" / 54 份运行记录。"+(obj.warnings?.length?"导出时有 "+obj.warnings.length+" 条提醒，请查看原 JSON 的 warnings。":"");
   }else{
    check(obj.schema==="wp2-labels-1"&&obj.reviewer?.trim()&&obj.labels&&obj.source===db.source,"请使用本页导出的个人标注。");
+   if(db.runs)check(obj.reviewer===db.reviewer&&obj.run_hash===db.run_hash,"复核者或运行记录不匹配。");
    check(!Object.keys(labels).length,"已有个人标注，先导出后在新页面继续。");
    for(const [key,row] of Object.entries(obj.labels)){
     check(keys.has(key)&&row&&typeof row==="object","标注编号有误");
@@ -146,10 +163,10 @@ for(const mode of ["run","resume"]) $(mode).onchange=async ev=>{
 };
 $("export").onclick=()=>{
  const reviewer=$("reviewer").value.trim();$("err").textContent="";
- if(!reviewer||!Object.keys(labels).length){$("err").textContent="请先填写复核者代号和至少一项标注。";return}
- const file=new Blob([JSON.stringify({schema:"wp2-labels-1",source:db.source,reviewer,labels},null,2)],{type:"application/json"});
+ if(!reviewer||!Object.keys(labels).length){$("err").textContent="请先填写复核者代号和至少一项标注。";$("err").scrollIntoView({block:"center"});return}
+ const file=new Blob([JSON.stringify({schema:"wp2-labels-1",source:db.source,run_hash:db.run_hash,reviewer,labels},null,2)],{type:"application/json"});
  const url=URL.createObjectURL(file),a=el("a");a.download="wp2-labels-"+reviewer.replace(/[^A-Za-z0-9一-龥_-]/g,"_")+".json";a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
- dirty=false;$("saved").textContent="已请求下载，请确认保存成功。"
+ dirty=false;$("saved").textContent="已请求下载，请确认保存成功。";$("status").textContent=$("counter").textContent+"。请确认下载已完成。";
 };
 window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=""}});
 render();

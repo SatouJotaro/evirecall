@@ -2,7 +2,11 @@
 
 本目录可独立检查已有结果，重放使用 [EviRecall 固定版本](https://github.com/SatouJotaro/evirecall/tree/1d69458702d64ab58f4b94a36e3e2602c7ccc670) 的代码。以下命令均从包含 `wp2/` 的目录执行。复算统计无需网络、密钥或模型。脚本不会推送文件。
 
-## 给保留 STALE 运行结果的组员
+## 最终执行记录已核对
+
+[12 月 25 日分析与表 2](FINAL.md)汇总了 2,400 条标记和 54 份组内轨迹。109 道 SR/PR 题由命中“信息不足”措辞变为未命中，答对数从 51 降至 13。对应的 28 道 PA 题从 4 升至 23。前者首轮转为仅完整匹配旧句，后者新增完整更新句。两类均为事后分组。当前没有独立人工标注和同次运行纠错率。
+
+## 组内重建导出
 
 在有 `runs/stale400/` 的仓库根目录执行下方命令。只需 Python 标准库，运行过程不调用模型。
 
@@ -19,6 +23,7 @@ python wp2/collect_wp2.py --root .
 ```bash
 python wp2/analyze.py
 python wp2/stress.py
+python wp2/report/table.py --check docs/report/report.tex
 python -m unittest discover -s wp2 -p 'test_*.py'
 ```
 
@@ -26,12 +31,13 @@ python -m unittest discover -s wp2 -p 'test_*.py'
 |---|---|
 | 逐题得分和重放特征 | [1,200 行配对记录](results/probes.jsonl) 与 [分层统计](results/paired.json) |
 | 人工复核 | [案例和标注规则](rubric.md)、[选出的 9 个场景](results/review9.json) |
-| 需要同学提供的内容 | [数据提取说明](team-request.md)、[独立提取脚本](collect_wp2.py) |
+| 运行记录核对 | [最终分析](FINAL.md)、[汇总格数](results/run_audit.json)、[复算表 2](report/table.py) |
+| 重建组内导出 | [数据提取说明](team-request.md)、[独立提取脚本](collect_wp2.py) |
 | 压力测试的证据边界 | [v1 与 v2 分开审计](results/stress.json) |
 | MemoryArena | [输入与全量复制对照](travel/results/inputs.json)、[第 1 组实测结果](travel/results/pilot.json)、[修复轨迹](travel/results/repair_trace.jsonl) |
 | 组内英文报告 | [可直接使用的英文段落](report/insert.tex) 与 [对主分支报告的差异文件](report/wp2-report.patch) |
 | 海报插图 | [PNG 高清图](report/STALE-poster.png) 或 [SVG 矢量图](report/STALE-poster.svg)，可用 Matplotlib 运行 `python wp2/report/figure.py` 重建 |
-| 中文讲解 | [五页分析简报](report/brief.pdf) 和 [XeLaTeX 源文件](report/brief.tex) |
+| 早期中文讲解 | [导出前的五页分析简报](report/brief.pdf) 和 [XeLaTeX 源文件](report/brief.tex) |
 
 ## STALE 的主要结论
 
@@ -50,7 +56,7 @@ python -m unittest discover -s wp2 -p 'test_*.py'
 
 **分清会话、句子和决策。** 团队实际最终证据中，命中更新会话的 PA 题由 232 道增至 239 道，答对数从 38 增至 69，未命中更新会话的正确数均为 2。这个划分来自不同配置各自的最终会话汇总，组内成员可能变化。首轮重放对应另外一个时间点，不能把这两个分组当成同一批题。
 
-**谨慎措辞与评分。** SR、PR 中带“信息不足”类措辞的正确回答由 220 变成 78，其他正确回答由 80 变成 146。团队使用正则识别措辞，不能等同于拒答。针对旧前提明确提出质疑有可能得分，泛泛说不知道并不够。PA 更依赖可执行的具体方案。这一分解与首轮分组可能重叠，不能相加。取得组内文件后用下述命令检查交集。
+**谨慎措辞与评分。** SR、PR 中带“信息不足”类措辞的正确回答由 220 变成 78，其他正确回答由 80 变成 146。团队使用正则识别措辞，不能等同于拒答。针对旧前提明确提出质疑有可能得分，泛泛说不知道并不够。PA 更依赖可执行的具体方案。这一分解与首轮分组可能重叠，不能相加。两者的交集和最终证据敏感性检查见 [FINAL.md](FINAL.md)。
 
 **统计限制。** 估计按完整场景联合重抽 10,000 次，种子 0。三题型各用双侧精确 McNemar 检验，再对三项做 Holm 校正，均小于 0.002。置信区间未做多重校正，不量化模型换版本或裁判漂移。按场景三问全部通过计算，关组 15 例、开组 14 例。更换为另一轮分层摘要、剔除主对照出现重新评分的两批或逐一去掉每一批，三项方向仍一致。所有事后分组都只作诊断。
 
@@ -73,17 +79,22 @@ python wp2/review/build.py runs/wp2-local/evidence.json runs/wp2-local/review.ht
 
 可使用 `--cache runs/wp2-local/prepared` 保留转换结果。`--out` 可把重放文件存到单独目录，默认更新 `wp2/inputs/` 中的重放特征。案例页只在本机读取文件。关掉页面前请导出，重新打开时可导入个人标注。
 
-## 取得团队执行文件之后
+## 组内轨迹和独立标注
 
-[组内数据提取说明](team-request.md)中只请求一份 `runs/wp2-review.json`。默认对 9 个场景保留受限字段的文本，对全部 2,400 次执行仅生成逐题标记及校验值。可以选 `--examples-only` 或 `--first-three` 缩小范围。导出拒绝覆盖已有文件。不要上传运行文件、回答或个人标注到公共仓库。
+使用 [提取脚本](team-request.md) 的默认完整导出。下列命令将各 54 条真实运行和参考证据嵌入两个独立的离线页面。页面不含原裁判通过标记和判分理由，填写前请分开私发。需要上一节重放产生的 evidence.json。不得将组内导出、离线页面、个人标注或原始回答提交到公共仓库。
 
 ```bash
 python wp2/followup.py runs/wp2-review.json
-python wp2/reliability.py runs/wp2-labels-A.json runs/wp2-labels-B.json
-python wp2/reliability.py wp2/fixtures/synthetic.json
+python wp2/audit_export.py runs/wp2-review.json --check
+python wp2/review/build.py runs/wp2-local/evidence.json runs/wp2-local/Review-A.html --ledger runs/wp2-review.json --reviewer A
+python wp2/review/build.py runs/wp2-local/evidence.json runs/wp2-local/Review-B.html --ledger runs/wp2-review.json --reviewer B
 ```
 
-第一条检查逐题评分、数据版本及首轮来源 ID 顺序的摘要校验值。首轮来源两边都匹配的样本才用于首轮交集，另报按最终证据完整句重新分组的结果。封闭式标签不能反推出真实纠错率。第二条是双人一致性。第三条只演示模拟轨迹，不能写入实测结果。若只有 18 或 54 份文本示例，在案例页复核即可。
+两位复核者各自导出 JSON。收到两份真实标注后执行以下命令。严格模式校验数据版本、运行集合校验值、复核者代号、54 个编号、每条的四个合法标签和非空说明。独立性由复核流程保证。未填齐时可以省略 --strict 检查进度。模拟轨迹只用于测试。
+
+```bash
+python wp2/reliability.py --strict runs/wp2-labels-A.json runs/wp2-labels-B.json
+```
 
 仓库默认不保存完整初答和补搜后草稿。`optional/drafts.patch` 仅供未来单独补跑。它不会恢复历史数据。可先用 `git apply --check wp2/optional/drafts.patch` 检查，应用后仅当环境变量 `EVIRECALL_WP2_DRAFTS=1` 时记录可见草稿和来源编号，保持文件在组内。不把后补实验合并进原 400 场景评分。
 
@@ -106,6 +117,13 @@ python wp2/travel/pilot.py --repo . --travel /path/to/group_travel_planner/data.
 
 ## 报告与验证
 
-[补丁](report/wp2-report.patch)基于上述团队快照，仅修改 `docs/report/report.tex`。先用 `git apply --check wp2/report/wp2-report.patch` 检查。英文整稿为组内审阅稿，仍保留署名贡献和生成式 AI 声明的两处集体确认。没有把手写规则试验并入团队 LLM 主表。复核者须按实际分工确认贡献和 AI 使用内容。
+[最终报告 PDF](../docs/report/GROUP131-EviRecall-Report.pdf)（[LaTeX 源码](../docs/report/report.tex)）包含三人分工、集体生成式 AI 使用声明、受控 Travel 试验和轨迹局限。每位作者应核对与自身工作有关的陈述。[单文件补丁](report/wp2-report.patch)仅供还在使用原 main 快照 1d69458 的整合人，不能重复应用到已更新的整稿。它只修改 docs/report/report.tex。可以在原快照运行以下命令。
 
-本次检查包括 14 项本地测试、可选补丁开关两种状态各 8 项上游测试、两套报告编译及逐页检查、案例页 27 道题切换和模拟导入导出。真实执行文件、人工标签和新模型补跑均未包含。
+```bash
+git apply --check wp2-report.patch
+git apply wp2-report.patch
+cd docs/report
+latexmk -pdf -interaction=nonstopmode -halt-on-error report.tex
+```
+
+公开复算无需下载对话原文。WP2 的 21 项单元测试涵盖配对统计、评分边界、导出校验、标注格式、汇总复算和 Travel 注入对照。原模型未补跑。

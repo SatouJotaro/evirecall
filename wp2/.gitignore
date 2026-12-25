@@ -12,3 +12,6 @@ T1_T2_400_FULL.json
 report/*.aux
 report/*.log
 report/*.out
+Review-*.html
+AI-Audit-*.html
+wp2-agreement*.json

@@ -106,16 +106,47 @@ def score(rows):
     }
 
 
-def compare(left, right):
-    if not left.get("reviewer") or not right.get("reviewer") or left["reviewer"] == right["reviewer"]:
+OPTIONS = {
+    "support": {"sufficient", "partial", "insufficient", "unknown"},
+    "origin": {"answer", "planner", "verifier", "executor", "memory", "other", "none", "unknown"},
+    "propagation": {"yes", "no", "unknown"},
+    "recovery": {"recovered", "not_recovered", "no_stale_observed", "other_failure", "unknown"},
+}
+
+
+def complete_review(obj, keys):
+    """Require a full, attributed form generated from the same set of 54 runs."""
+    directory = Path(__file__).resolve().parent
+    source = json.loads((directory / "inputs/provenance.json").read_text(encoding="utf-8"))
+    if obj.get("schema") != "wp2-labels-1" or obj.get("source") != source["sha256"]:
+        raise ValueError("Expected an independent WP2 review of the pinned dataset")
+    digest = obj.get("run_hash")
+    if not isinstance(digest, str) or len(digest) != 64 or set(digest) - set("0123456789abcdef"):
+        raise ValueError("Missing or invalid review packet hash")
+    if obj["labels"].keys() != keys:
+        raise ValueError("Incomplete form. Each reviewer must finish all 54 records")
+    for k, row in obj["labels"].items():
+        if not isinstance(row.get("note"), str) or not row["note"].strip():
+            raise ValueError("Missing evidence note " + k)
+        for field, choices in OPTIONS.items():
+            if row.get(field) not in choices:
+                raise ValueError("Missing or invalid " + field + " at " + k)
+
+
+def compare(left, right, *, strict=False):
+    reviewers = [r.get("reviewer", "") for r in (left, right)]
+    if any(not isinstance(s, str) or not s.strip() for s in reviewers) or len(
+        {s.strip().casefold() for s in reviewers}
+    ) != 2:
         raise ValueError("Use distinct reviewer identifiers")
     a, b = left["labels"], right["labels"]
     ids = sorted(set(a) | set(b))
-    if left.get("schema") or right.get("schema"):
+    if strict or left.get("schema") or right.get("schema"):
         if (
             left.get("schema") != "wp2-labels-1"
             or right.get("schema") != "wp2-labels-1"
             or left.get("source") != right.get("source")
+            or left.get("run_hash") != right.get("run_hash")
         ):
             raise ValueError("Incompatible reviews")
         cases = json.loads(
@@ -129,9 +160,12 @@ def compare(left, right):
         }
         if not set(ids) <= keys:
             raise ValueError("Unexpected review IDs")
+        if strict:
+            for packet in (left, right):
+                complete_review(packet, keys)
         ids = sorted(keys)
     summary = {}
-    for field in ("support", "origin", "propagation", "recovery"):
+    for field in OPTIONS:
         vals = [(k, a.get(k, {}).get(field), b.get(k, {}).get(field)) for k in ids]
         valid = [(k, x, y) for k, x, y in vals if x and y]
         n = len(valid)
@@ -145,6 +179,8 @@ def compare(left, right):
             "missing_pair": len(ids) - n,
             "agreement": ratio(agree, n),
             "both_known": len(known),
+            "both_unknown": sum(x == y == "unknown" for _, x, y in valid),
+            "one_unknown": sum((x == "unknown") != (y == "unknown") for _, x, y in valid),
             "agreement_excluding_unknown": ratio(sum(x == y for _, x, y in known), len(known)),
             "kappa": (agree / n - pe) / (1 - pe) if n and pe < 1 else None,
             "disagreements": [[k, x, y] for k, x, y in valid if x != y],
@@ -161,11 +197,15 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("file", type=Path, help="JSON list of episodes, or first review JSON")
     p.add_argument("other", type=Path, nargs="?", help="Second independent review")
+    p.add_argument("--strict", action="store_true", help="Require two complete 54-row independent review forms")
     a = p.parse_args()
+    if a.strict and not a.other:
+        p.error("--strict requires two independent reviews")
     obj = json.loads(a.file.read_text(encoding="utf-8"))
     print(
         json.dumps(
-            compare(obj, json.loads(a.other.read_text(encoding="utf-8"))) if a.other else score(obj),
+            compare(obj, json.loads(a.other.read_text(encoding="utf-8")), strict=a.strict)
+            if a.other else score(obj),
             ensure_ascii=False,
             indent=2,
         )

@@ -1,5 +1,7 @@
 # STALE 运行数据提取与复核
 
+最终完整导出已收到并通过核对。以下步骤用于复现。
+
 这一步由保留了最后一轮 `runs/stale400/` 的组员执行。只使用 Python 标准库。脚本在本机读取结果，不联网、不调用模型、不修改已有任务。
 
 ## 一条命令导出
@@ -22,6 +24,6 @@ python wp2/collect_wp2.py --root .
 
 ## WP2 收到文件后
 
-1. 用 `python wp2/followup.py runs/wp2-review.json` 核对默认导出的逐题标记。只导出示例时跳过此命令。
-2. 按 [README](README.md) 生成离线复核页，加载组内文件，在展开裁判评分前先独立判断。参见 [标注手册](rubric.md)。
-3. 两位复核者用各自代号导出 JSON。用 `python wp2/reliability.py runs/wp2-labels-A.json runs/wp2-labels-B.json` 汇总一致性与分歧。
+1. 运行 `python wp2/audit_export.py runs/wp2-review.json --check`，核对完整导出及 54 份案例。只有示例时无法做全量检查。
+2. 按 [README](README.md) 生成两份无裁判分数的离线页。分别发给两人，按[标注标准](rubric.md)独立判断。
+3. 两份标注齐全后，运行 `python wp2/reliability.py --strict runs/wp2-labels-A.json runs/wp2-labels-B.json`。保留两份原文件，分歧另行讨论。
